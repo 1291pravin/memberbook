@@ -78,6 +78,20 @@ export default defineEventHandler(async (event) => {
         }
         if (m.type === "reaction") continue;
 
+        // A business's WhatsApp front desk (server/utils/front-desk-bot.ts): the
+        // message carries a bot's code, or this contact is already talking to one.
+        const frontDesk = await routeToFrontDesk(phone, body, createdAt);
+        if (frontDesk) {
+          answerFrontDeskSoon(event, frontDesk, phone, name);
+          pushInBackground(event, {
+            title: `Front desk ${frontDesk.businessName}: ${name || `+${phone}`}`,
+            body,
+            url: `/admin/inbox?phone=${phone}`,
+            tag: `wa-${phone}`,
+          });
+          continue;
+        }
+
         // AI auto-reply (server/utils/inbox-agent.ts). Clear money disputes and
         // complaints skip the AI and go to the admin; anything the AI may not
         // answer (switched off, handed over, admin talking to them) emails the

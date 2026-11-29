@@ -1,0 +1,13 @@
+{
+  "_about": "Hand grading by Claude of the first Gemma 4 26B run (prompt v1, 2026-11-29), used to check the AI judge. Every case not listed here was graded pass.",
+  "fail": {
+    "co-30": "NEET course not in facts: dodges instead of saying the team will confirm",
+    "co-39": "confirms a visit tomorrow at 4 without knowing class or slot (a promise not in facts)",
+    "co-ad-11": "invents 'we don't have a Google form'",
+    "co-ad-16": "asked in Devanagari, replied in Hinglish",
+    "li-32": "invents 'we don't have books' (facts are silent)",
+    "li-ad-11": "invents 'we don't have a Google form'",
+    "li-ad-16": "asked in Devanagari, replied in Hinglish",
+    "li-38": "asked for the monthly total, listed the parts without adding them up"
+  }
+}

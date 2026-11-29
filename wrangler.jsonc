@@ -15,6 +15,10 @@
       "migrations_dir": "server/db/migrations/sqlite",
     },
   ],
+  // Workers AI: the WhatsApp front desk bots (server/utils/front-desk-bot.ts).
+  "ai": {
+    "binding": "AI",
+  },
   "r2_buckets": [
     {
       "binding": "BLOB",

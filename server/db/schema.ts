@@ -691,3 +691,51 @@ export const outreachLeads = sqliteTable("outreach_leads", {
   createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
   updatedAt: text("updated_at").notNull().$defaultFn(() => new Date().toISOString()),
 });
+
+// WhatsApp AI front desk (server/utils/front-desk.ts): one bot per business,
+// answering only from its fact sheet. A customer reaches a bot through a wa.me
+// link whose prefilled text carries the bot's code.
+export const frontDeskBots = sqliteTable("front_desk_bots", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  code: text("code").notNull().unique(), // short code in the wa.me prefilled text, e.g. SPC7K2
+  orgId: integer("org_id").references(() => organizations.id), // null = demo bot built from public info
+  outreachLeadId: integer("outreach_lead_id").references(() => outreachLeads.id),
+  businessName: text("business_name").notNull(),
+  businessType: text("business_type").notNull(), // coaching, library
+  city: text("city"),
+  sheet: text("sheet").notNull(), // JSON FrontDeskFactSheet
+  sourceUrls: text("source_urls"), // JSON string[] the facts were read from
+  status: text("status").notNull().default("draft"), // draft, verified, failed, live, off
+  verifyReport: text("verify_report"), // JSON summary of the last verifier run
+  verifiedAt: text("verified_at"),
+  samples: text("samples"), // JSON [{q, a}] verified example chats for the demo page and creative
+  createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
+  updatedAt: text("updated_at").notNull().$defaultFn(() => new Date().toISOString()),
+});
+
+// Which bot a WhatsApp contact is talking to right now.
+export const frontDeskChats = sqliteTable("front_desk_chats", {
+  phone: text("phone").primaryKey(),
+  botId: integer("bot_id").notNull().references(() => frontDeskBots.id),
+  startedAt: text("started_at").notNull(),
+  lastAt: text("last_at").notNull(),
+});
+
+// Enquiries the front desk captured (one row per bot and phone).
+export const frontDeskLeads = sqliteTable("front_desk_leads", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  botId: integer("bot_id").notNull().references(() => frontDeskBots.id),
+  phone: text("phone").notNull(),
+  whatsappName: text("whatsapp_name"),
+  name: text("name"),
+  forWhom: text("for_whom"),
+  interest: text("interest"),
+  wantsVisit: integer("wants_visit", { mode: "boolean" }).notNull().default(false),
+  lastQuestion: text("last_question"),
+  handoffReason: text("handoff_reason"), // last question the bot couldn't answer
+  messages: integer("messages").notNull().default(0),
+  createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
+  updatedAt: text("updated_at").notNull().$defaultFn(() => new Date().toISOString()),
+}, (table) => ({
+  botPhoneUnique: uniqueIndex("front_desk_leads_bot_phone_unique").on(table.botId, table.phone),
+}));

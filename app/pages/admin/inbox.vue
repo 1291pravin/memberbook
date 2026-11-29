@@ -213,6 +213,7 @@
                 <p class="mt-1 text-right text-[11px] text-slate-600">
                   <span v-if="m.direction === 'out' && m.sentBy === 'ai'" class="mr-1 rounded bg-primary-100 px-1 font-semibold text-primary-800">AI</span>
                   <span v-else-if="m.direction === 'out' && m.sentBy === 'system'" class="mr-1 rounded bg-slate-200 px-1 font-semibold text-slate-700">Auto</span>
+                  <span v-else-if="m.direction === 'out' && m.sentBy === 'front_desk'" class="mr-1 rounded bg-amber-100 px-1 font-semibold text-amber-800">Front desk</span>
                   {{ formatTime(m.createdAt) }}
                   <template v-if="m.direction === 'out'"> &middot; {{ m.status }}</template>
                 </p>

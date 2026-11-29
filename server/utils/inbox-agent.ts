@@ -212,6 +212,8 @@ export async function listWaitingChats(now = Date.now()): Promise<WaitingChat[]>
       (SELECT c.contact_name FROM whatsapp_messages c WHERE c.phone = m.phone AND c.contact_name IS NOT NULL ORDER BY c.created_at DESC LIMIT 1) AS name
     FROM whatsapp_messages m
     WHERE m.phone IN (SELECT phone FROM whatsapp_messages WHERE direction = 'in' AND created_at > ${since})
+      -- Contacts talking to a business's front desk bot are answered by it (front-desk-bot.ts).
+      AND m.phone NOT IN (SELECT phone FROM front_desk_chats WHERE last_at > ${since})
     GROUP BY m.phone
   `) as { phone: string; last_in_id: number | null; last_out_id: number | null; last_ai_note_id: number | null; last_in_at: string | null; last_out_at: string | null; last_admin_out_at: string | null; last_ai_note_at: string | null; name: string | null }[];
 
@@ -294,7 +296,7 @@ export async function handOff(event: H3Event, phone: string, opts: { reason: str
 }
 
 /** Send a free-text WhatsApp message and keep it in the inbox. */
-export async function sendLoggedText(phone: string, text: string, by: "ai" | "admin" | "system") {
+export async function sendLoggedText(phone: string, text: string, by: "ai" | "admin" | "system" | "front_desk") {
   const result = await sendWhatsAppText(phone, text);
   const [saved] = await db.insert(schema.whatsappMessages).values({
     waMessageId: result.messageId ?? null,

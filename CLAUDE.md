@@ -133,6 +133,10 @@ The two AI scheduled tasks on claude.ai (load owner uploads, deliver add-on serv
 
 AI answers messages to the MemberBook WhatsApp number (`docs/whatsapp-auto-reply.md`). The webhook fires the add-on delivery task, which works the inbox first through `/api/admin/inbox-agent/*`; what the AI says lives in `server/utils/inbox-agent-playbook.ts`, the safety rules in `server/utils/inbox-agent.ts`. Money disputes and complaints go to Pravin by email. Switch it off or take over a chat on `/admin/inbox`.
 
+## WhatsApp AI front desk (coaching centres and libraries)
+
+Per-business bots on MemberBook's number answer enquiries only from a fact sheet, reached by a wa.me link carrying `(ref CODE)` (`server/utils/front-desk-bot.ts`, prompt and checks in `shared/utils/front-desk.ts`, Workers AI binding `AI`). Bots are built from public websites (`scripts/front-desk-build.mjs`) and must pass the verifier (`scripts/front-desk-eval.mjs`, cases in `tests/front-desk/`) before their demo page `/try/<code>` or any email goes out. See `docs/front-desk.md`.
+
 ## WhatsApp
 
 - Pravin's WhatsApp number: **9137849812** (+91 91378 49812)

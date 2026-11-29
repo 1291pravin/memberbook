@@ -1,0 +1,25 @@
+{
+  "businessName": "Gyan Deep Self Study Library",
+  "type": "library",
+  "city": "Patna",
+  "area": "Boring Road",
+  "address": "1st floor, above SBI ATM, Boring Road Chauraha, Patna 800001",
+  "phone": "9000000022",
+  "mapsUrl": "https://maps.app.goo.gl/gyandeepexample",
+  "facts": [
+    { "topic": "Opening hours", "text": "Open 6 AM to 10 PM, all 7 days, including Sundays and holidays." },
+    { "topic": "Morning shift", "text": "6 AM to 2 PM, ₹700 per month." },
+    { "topic": "Evening shift", "text": "2 PM to 10 PM, ₹700 per month." },
+    { "topic": "Full day", "text": "6 AM to 10 PM, ₹1,200 per month." },
+    { "topic": "3-month full day plan", "text": "₹3,300 for 3 months, paid together." },
+    { "topic": "Reserved seat", "text": "A fixed seat of your own costs ₹200 extra per month. Otherwise seats are first come, first served." },
+    { "topic": "Seats", "text": "120 seats. The whole hall is air-conditioned. Separate section for girls." },
+    { "topic": "Seat availability", "text": "Changes every day; the staff confirms on WhatsApp or at the desk." },
+    { "topic": "Locker", "text": "₹100 per month. Bring your own lock." },
+    { "topic": "Facilities", "text": "Free Wi-Fi, RO drinking water, CCTV, power backup, charging point at every seat, Hindi and English newspapers." },
+    { "topic": "Admission", "text": "One-time registration ₹200. Bring an Aadhaar copy and 1 photo." },
+    { "topic": "Free trial", "text": "1 day free trial before joining." },
+    { "topic": "Payment", "text": "UPI or cash. Monthly fee is paid in advance by the 5th of each month. No refund once the month has started." },
+    { "topic": "Rules", "text": "Silent zone: no talking, phones on silent, no group study, no food inside (water bottles allowed)." }
+  ]
+}
