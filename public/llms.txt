@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Price: the software and the setup are free forever, with no card and no contract. Optional paid add-ons: your own website (Rs 299 a month) and Google review help (Rs 199 a month), each with a free first month, and automatic WhatsApp fee reminders (Rs 199 a month, up to 500 reminders, after a 14-day free trial). Member self check-in is free.
+- Price: the software and the setup are free forever, with no card and no contract. Two optional paid plans: Autopilot (Rs 199 a month: automatic WhatsApp fee reminders, up to 500 a month, plus birthday and "we miss you" messages) and Pro (Rs 499 a month: up to 1,500 reminders, your own website and Google review reply drafts). Each paid plan has a 14-day free trial; yearly billing costs 10 months. Member self check-in, a business page and a review QR poster are free.
 - Who it is for: owners of gyms, fitness studios, self-study libraries, reading rooms (abhyasika), coaching classes and tuition centres in India.
 - Payments: members pay the owner directly by UPI. MemberBook never holds the money.
 - Members install nothing. They get a WhatsApp message and pay by UPI.
@@ -29,13 +29,33 @@ Key facts:
 - [Library management software in Jaipur](https://memberbook.in/library-software/jaipur)
 - [Library management software in Indore](https://memberbook.in/library-software/indore)
 - [Library management software in Prayagraj](https://memberbook.in/library-software/prayagraj)
+- [Library management software in Pune](https://memberbook.in/library-software/pune)
+- [Library management software in Nagpur](https://memberbook.in/library-software/nagpur)
+- [Library management software in Bhopal](https://memberbook.in/library-software/bhopal)
+- [Library management software in Kanpur](https://memberbook.in/library-software/kanpur)
+- [Library management software in Varanasi](https://memberbook.in/library-software/varanasi)
+- [Library management software in Ranchi](https://memberbook.in/library-software/ranchi)
+- [Library management software in Muzaffarpur](https://memberbook.in/library-software/muzaffarpur)
+- [Library management software in Jodhpur](https://memberbook.in/library-software/jodhpur)
 - [Gym management software in Mumbai](https://memberbook.in/gym-software/mumbai)
 - [Gym management software in Pune](https://memberbook.in/gym-software/pune)
 - [Gym management software in Hyderabad](https://memberbook.in/gym-software/hyderabad)
 - [Gym management software in Delhi](https://memberbook.in/gym-software/delhi)
+- [Gym management software in Bangalore](https://memberbook.in/gym-software/bangalore)
+- [Gym management software in Chennai](https://memberbook.in/gym-software/chennai)
+- [Gym management software in Kolkata](https://memberbook.in/gym-software/kolkata)
+- [Gym management software in Ahmedabad](https://memberbook.in/gym-software/ahmedabad)
+- [Gym management software in Jaipur](https://memberbook.in/gym-software/jaipur)
+- [Gym management software in Lucknow](https://memberbook.in/gym-software/lucknow)
 - [Coaching class fee software in Kota](https://memberbook.in/coaching-software/kota)
 - [Coaching class fee software in Patna](https://memberbook.in/coaching-software/patna)
 - [Coaching class fee software in Delhi](https://memberbook.in/coaching-software/delhi)
+- [Coaching class fee software in Jaipur](https://memberbook.in/coaching-software/jaipur)
+- [Coaching class fee software in Sikar](https://memberbook.in/coaching-software/sikar)
+- [Coaching class fee software in Lucknow](https://memberbook.in/coaching-software/lucknow)
+- [Coaching class fee software in Indore](https://memberbook.in/coaching-software/indore)
+- [Coaching class fee software in Hyderabad](https://memberbook.in/coaching-software/hyderabad)
+- [Coaching class fee software in Prayagraj](https://memberbook.in/coaching-software/prayagraj)
 
 ## Guides and comparisons
 
@@ -45,6 +65,7 @@ Key facts:
 ## Free tools and templates
 
 - [Free tools](https://memberbook.in/tools): revenue calculator, fee receipt generator, WhatsApp reminder generator and more
+- [Fee reminder message generator](https://memberbook.in/tools/fee-reminder-message-generator): free tool that writes polite WhatsApp fee reminders (before due, due today, overdue, final, thank you) for gyms, libraries and coaching classes in English, Hindi, Hinglish and Marathi
 - [Automatic WhatsApp fee reminders](https://memberbook.in/guides/automatic-whatsapp-fee-reminders): reminders sent every morning with a UPI pay link; ₹199 a month after a 14-day free trial
 - [Gym fee reminder message](https://memberbook.in/guides/gym-fee-reminder-message): WhatsApp renewal messages for gyms in English, Hindi and Hinglish
 - [Fee reminder message templates](https://memberbook.in/guides/fee-reminder-message-templates): ready-to-send WhatsApp messages in English, Hindi, Hinglish, Marathi, Tamil and Bengali
