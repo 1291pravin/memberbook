@@ -1,0 +1,27 @@
+{
+  "businessName": "Shiksha Point Classes",
+  "type": "coaching",
+  "city": "Lucknow",
+  "area": "Aliganj",
+  "address": "2nd floor, Kapoor Complex, Sector H, Aliganj, Lucknow 226024 (opposite Kapoorthala bus stop)",
+  "phone": "9000000011",
+  "website": "https://shikshapoint.example.in",
+  "facts": [
+    { "topic": "Office hours", "text": "Office open Monday to Saturday, 8 AM to 8 PM. Sunday closed (only the weekly test runs on Sunday)." },
+    { "topic": "Class 11 Science (PCM or PCB) fees", "text": "₹36,000 per year, or 3 instalments of ₹12,000." },
+    { "topic": "Class 11 Science batches", "text": "Morning 7 AM to 9 AM, Evening 4 PM to 6 PM, Monday to Saturday." },
+    { "topic": "Class 12 Science (PCM or PCB) with board preparation fees", "text": "₹40,000 per year, or 4 instalments of ₹10,000." },
+    { "topic": "Class 12 Science batches", "text": "Morning 7 AM to 9 AM, Evening 6 PM to 8 PM, Monday to Saturday." },
+    { "topic": "JEE Main crash course", "text": "₹15,000 for the full course. Runs January to March. Batch 10 AM to 1 PM. Starts 5 January 2027." },
+    { "topic": "Class 9 and 10 Maths and Science", "text": "₹2,500 per month. Batch 4 PM to 6 PM, Monday to Friday." },
+    { "topic": "Batch size", "text": "Maximum 30 students per batch." },
+    { "topic": "Demo classes", "text": "2 free demo classes before taking admission." },
+    { "topic": "Admission", "text": "Registration fee ₹500, adjusted in the course fee. Bring 1 passport photo and a copy of the last marksheet." },
+    { "topic": "Payment", "text": "UPI, cash or cheque. Fees are not refunded after 15 days from admission." },
+    { "topic": "Sibling discount", "text": "10% off for the second child from the same family. No other discounts." },
+    { "topic": "Teachers", "text": "Physics: Anil Verma sir (12 years experience). Chemistry: Neha Srivastava ma'am. Maths: Rakesh Gupta sir. Biology: Dr. Pooja Mishra." },
+    { "topic": "Study material and tests", "text": "Printed notes included in the fee. Weekly test every Sunday 10 AM to 12 PM. Parents get the test marks on WhatsApp." },
+    { "topic": "Results", "text": "In 2025, 14 of our students scored above 90% in Class 12 boards." },
+    { "topic": "Medium", "text": "Classes are in Hinglish (Hindi and English mixed). Notes are in English." }
+  ]
+}
