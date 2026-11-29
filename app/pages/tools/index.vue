@@ -95,6 +95,12 @@ const appUrl = config.public.appUrl || "https://memberbook.in"
 
 const liveTools = [
   {
+    title: "Fee Reminder Message Generator",
+    description: "Polite WhatsApp fee reminders for gyms, libraries and coaching classes in English, Hindi, Hinglish and Marathi. Copy or send in one tap.",
+    href: "/tools/fee-reminder-message-generator",
+    cta: "Write a reminder ->",
+  },
+  {
     title: "WhatsApp Gym Renewal Reminder Generator",
     description: "Generate personalized WhatsApp reminder messages for expiring gym memberships in English and Hinglish.",
     href: "/tools/whatsapp-gym-renewal-reminder",

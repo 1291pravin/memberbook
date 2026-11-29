@@ -24,6 +24,10 @@
         <p class="text-lg text-slate-600 max-w-2xl">
           Generate personalized renewal reminders in seconds. Supports English &amp; Hinglish. Free forever.
         </p>
+        <p class="mt-3 text-sm text-slate-700">
+          Need Hindi or Marathi, an overdue or final reminder, or a library or coaching version? Use the
+          <NuxtLink to="/tools/fee-reminder-message-generator?for=gym" class="font-semibold text-primary-700 underline underline-offset-2">fee reminder message generator</NuxtLink>.
+        </p>
       </div>
     </section>
 

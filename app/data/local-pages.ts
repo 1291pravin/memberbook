@@ -193,6 +193,167 @@ export const localPages: LocalPage[] = [
       { q: "Can you load my Excel sheet?", a: "Yes. Send your Excel or Google Sheet and we load every student, batch and due date for you, free." },
     ],
   },
+  // ── Added 2026-11-29 ──
+  {
+    kind: "library", city: "Pune", slug: "pune", state: "Maharashtra",
+    intro: "Pune's abhyasikas, especially around Sadashiv Peth, Narayan Peth and Shaniwar Peth, are packed with MPSC aspirants who rent a desk by the month. Owners often run morning, evening and full-day batches in the same hall.",
+    faqs: [
+      { q: "Can reminders go in Marathi?", a: "Automatic reminders currently go in English with the student's name, amount and UPI pay link. For one-off messages, our free fee reminder generator writes them in Marathi." },
+      { q: "Can I see which desks are empty?", a: "Yes. The seat map shows every seat, who has it and which are free, so you can fill empty desks quickly." },
+    ],
+  },
+  {
+    kind: "library", city: "Nagpur", slug: "nagpur", state: "Maharashtra",
+    intro: "Nagpur has a growing number of abhyasikas and study rooms where students prepare for MPSC, banking and police recruitment exams. Students pay small monthly fees, and many join in the middle of the month.",
+    faqs: [
+      { q: "Students join in the middle of the month. Is that a problem?", a: "No. Each student's due date follows their own joining date, and you see who is due on each day." },
+      { q: "Can I give a receipt?", a: "Yes. When you record a fee you can share a receipt on WhatsApp straight away." },
+    ],
+  },
+  {
+    kind: "library", city: "Bhopal", slug: "bhopal", state: "Madhya Pradesh",
+    intro: "Bhopal's self-study libraries, many near MP Nagar and the city's college areas, serve students preparing for MPPSC, MP Police and other state exams. Owners manage shifts, seats and fees for students who come and go every few months.",
+    faqs: [
+      { q: "A student leaves for a month and comes back. Can I pause them?", a: "Yes. Pause the membership while they are away so they get no reminders, then resume when they return." },
+      { q: "Do students need to install an app?", a: "No. Students just get a WhatsApp message with a UPI pay link. Only you use MemberBook." },
+    ],
+  },
+  {
+    kind: "library", city: "Kanpur", slug: "kanpur", state: "Uttar Pradesh",
+    intro: "Kanpur's study libraries serve students preparing for UP government exams, SSC and banking, often in air-conditioned halls with fixed seats. Most owners still write fees in a register and send reminders by hand.",
+    faqs: [
+      { q: "Can I charge different fees for AC and non-AC seats?", a: "Yes. Make one plan for each, such as AC full day and non-AC full day, with its own price." },
+      { q: "Can my staff record fees?", a: "Yes. Add a staff member so they can record payments at the desk, while you keep owner controls." },
+    ],
+  },
+  {
+    kind: "library", city: "Varanasi", slug: "varanasi", state: "Uttar Pradesh",
+    intro: "Varanasi's self-study libraries, many close to BHU and the Lanka area, fill up with students preparing for competitive and university exams. Fees are monthly and many students rotate between shifts.",
+    faqs: [
+      { q: "Can a student move from the morning shift to full day?", a: "Yes. Change their plan on their page. The new fee and due date apply from the next cycle." },
+      { q: "Can I load my old register?", a: "Yes. Send photos of the register pages and we type in every student and due date for you, free." },
+    ],
+  },
+  {
+    kind: "library", city: "Ranchi", slug: "ranchi", state: "Jharkhand",
+    intro: "Ranchi's study libraries serve students preparing for JPSC, JSSC, banking and railway exams. Owners usually run one or two halls and keep fees in a notebook.",
+    faqs: [
+      { q: "Is it free for a small library with 40 seats?", a: "Yes. The app is free for any size. Automatic WhatsApp reminders are optional: 14 days free, then ₹199 a month." },
+      { q: "Can I see total fees collected this month?", a: "Yes. The payments page shows what came in this month and what is still pending." },
+    ],
+  },
+  {
+    kind: "library", city: "Muzaffarpur", slug: "muzaffarpur", state: "Bihar",
+    intro: "Like much of Bihar, Muzaffarpur has seen self-study libraries open on almost every busy street, serving students preparing for BPSC, SSC, railway and teacher exams. Monthly fees are small, so collecting them on time matters.",
+    faqs: [
+      { q: "My register is in Hindi. Can you load it?", a: "Yes. Send clear photos of each page and we load it, including names written in Hindi." },
+      { q: "Can students pay by UPI?", a: "Yes. Each reminder has a UPI pay link to your own UPI ID, so students pay from PhonePe, Google Pay or any UPI app." },
+    ],
+  },
+  {
+    kind: "library", city: "Jodhpur", slug: "jodhpur", state: "Rajasthan",
+    intro: "Jodhpur's self-study libraries serve RAS, REET, Patwari and other Rajasthan exam aspirants, with many students studying from early morning to late night. Shifts and seat numbers change often.",
+    faqs: [
+      { q: "Can I run 6-hour, 12-hour and full-day plans?", a: "Yes. Make one plan per shift length with its own price. Each student's due date follows their plan." },
+      { q: "How quickly can I start?", a: "Send us your register on WhatsApp and we usually load it the same day." },
+    ],
+  },
+  {
+    kind: "gym", city: "Bangalore", slug: "bangalore", state: "Karnataka",
+    intro: "Bangalore has gyms in nearly every neighbourhood, from HSR Layout and Koramangala to Whitefield, and members switch gyms easily. Renewing members on time is what keeps a gym full.",
+    faqs: [
+      { q: "Can I send a message to members who stopped coming?", a: "Yes. With the Autopilot plan, members whose plan ended get a friendly \"we miss you\" message on WhatsApp." },
+      { q: "Can I give GST invoices?", a: "Yes. Add your GSTIN in settings and MemberBook makes a tax invoice for each payment." },
+    ],
+  },
+  {
+    kind: "gym", city: "Chennai", slug: "chennai", state: "Tamil Nadu",
+    intro: "Chennai's gyms, from Anna Nagar and Velachery to OMR, run monthly, quarterly and yearly plans side by side. Members who renew late, or not at all, are the biggest leak.",
+    faqs: [
+      { q: "Can members pay in instalments for a yearly plan?", a: "Yes. Record each instalment as it comes in, and MemberBook shows the balance still due." },
+      { q: "Can reminders go in Tamil?", a: "Automatic reminders go in English for now. Our free fee reminder guide has Tamil templates you can send yourself." },
+    ],
+  },
+  {
+    kind: "gym", city: "Kolkata", slug: "kolkata", state: "West Bengal",
+    intro: "Kolkata's gyms range from old neighbourhood clubs to new fitness studios in Salt Lake and New Town. Many still track members in a register and collect fees in cash at the desk.",
+    faqs: [
+      { q: "Most of my members pay cash. Does it still help?", a: "Yes. Record cash payments in a tap. You still get one list of who is due and who is overdue each morning." },
+      { q: "Can I send birthday wishes?", a: "Yes. With the Autopilot plan, members get a birthday wish on WhatsApp from your gym's name." },
+    ],
+  },
+  {
+    kind: "gym", city: "Ahmedabad", slug: "ahmedabad", state: "Gujarat",
+    intro: "Ahmedabad's gyms in areas like Satellite, Bopal and Maninagar compete on price, so every member who quietly lets their plan lapse is a real loss. A daily renewal list keeps that from happening.",
+    faqs: [
+      { q: "Can I see this week's renewals?", a: "Yes. Collections lists every member due in the next few days and everyone already overdue." },
+      { q: "Can a member freeze their membership?", a: "Yes. Pause a membership while the member is away. Their end date moves forward and reminders stop until you resume." },
+    ],
+  },
+  {
+    kind: "gym", city: "Jaipur", slug: "jaipur", state: "Rajasthan",
+    intro: "Jaipur's gyms, from Malviya Nagar and Vaishali Nagar to Mansarovar, see a rush of new members in some months and quiet drop-offs in others. Following up on lapsed members by hand rarely happens.",
+    faqs: [
+      { q: "Can members check in themselves?", a: "Yes. Put up a free check-in QR poster at the desk. Members scan it and their visit is recorded." },
+      { q: "Where does the money go?", a: "Straight to your own UPI ID. MemberBook never holds your fees." },
+    ],
+  },
+  {
+    kind: "gym", city: "Lucknow", slug: "lucknow", state: "Uttar Pradesh",
+    intro: "Lucknow's gyms in Gomti Nagar, Indira Nagar and Aliganj mostly run monthly plans, which means renewals every single day. Missing a few each week adds up fast.",
+    faqs: [
+      { q: "Can I add a personal training fee on top of the plan?", a: "Yes. Make a separate plan for personal training with its own price and renewal date." },
+      { q: "Do I need a computer at the gym?", a: "No. MemberBook works on your phone's browser, and you can add it to your home screen like an app." },
+    ],
+  },
+  {
+    kind: "coaching", city: "Jaipur", slug: "jaipur", state: "Rajasthan",
+    intro: "Jaipur has a large coaching scene, from JEE and NEET classes to RAS, REET and Patwari batches around Gopalpura and Mahesh Nagar. Fees are paid monthly or in instalments, and following up on each one is slow.",
+    faqs: [
+      { q: "Can I collect fees in two or three instalments?", a: "Yes. Record each instalment and set the next due date. MemberBook shows what each student still owes." },
+      { q: "Can I give a GST invoice?", a: "Yes. Add your GSTIN in settings and each payment gets a tax invoice you can share." },
+    ],
+  },
+  {
+    kind: "coaching", city: "Sikar", slug: "sikar", state: "Rajasthan",
+    intro: "Sikar has grown into one of Rajasthan's biggest coaching towns for NEET and JEE, with many mid-size and small classes beside the large institutes. Most collect fees in instalments through the year.",
+    faqs: [
+      { q: "Can reminders go to the parent's number?", a: "Yes. Save the parent's WhatsApp number as the contact number and the reminders go to them." },
+      { q: "Can I see which students still owe money?", a: "Yes. Collections lists every student with a fee due or overdue, with the amount." },
+    ],
+  },
+  {
+    kind: "coaching", city: "Lucknow", slug: "lucknow", state: "Uttar Pradesh",
+    intro: "Lucknow's coaching classes, many around Aliganj and Kapoorthala, prepare students for board exams, UPSSSC, UP Police and other government exams. Batches are big and fee dates are spread out.",
+    faqs: [
+      { q: "Can I see fees batch by batch?", a: "Yes. Give each student a batch and you can see who has paid in each batch." },
+      { q: "Is setup free?", a: "Yes. Send us your fee register or Excel sheet and we load every student for you, free." },
+    ],
+  },
+  {
+    kind: "coaching", city: "Indore", slug: "indore", state: "Madhya Pradesh",
+    intro: "Indore's coaching hub around Bhawarkuan teaches MPPSC, banking and other exam batches, alongside school tuition classes across the city. Fee follow-ups usually happen on phone calls.",
+    faqs: [
+      { q: "Can I stop calling students for fees?", a: "Yes. Each student or parent gets a polite WhatsApp reminder with a UPI pay link, so you rarely need to call." },
+      { q: "Can my staff use it?", a: "Yes. Add staff who can record fees and students, while you keep owner controls." },
+    ],
+  },
+  {
+    kind: "coaching", city: "Hyderabad", slug: "hyderabad", state: "Telangana",
+    intro: "Hyderabad's coaching centres, from Ameerpet's software training institutes to group exam coaching in Ashok Nagar and Dilsukhnagar, mostly collect course fees in parts. Tracking who paid which part is the headache.",
+    faqs: [
+      { q: "Can I record part payments?", a: "Yes. Record each part as it comes in. MemberBook keeps the balance and the next due date." },
+      { q: "Can students pay online?", a: "Each reminder has a UPI pay link to your own UPI ID. You can also connect your own Razorpay account for card and netbanking." },
+    ],
+  },
+  {
+    kind: "coaching", city: "Prayagraj", slug: "prayagraj", state: "Uttar Pradesh",
+    intro: "Prayagraj's coaching classes around Civil Lines and Katra have prepared students for government exams for decades. Many are small classes run by one or two teachers who also handle the fees.",
+    faqs: [
+      { q: "I teach alone. Is this too complicated?", a: "No. You see one list of who has paid and who is due, and send each reminder in a tap. We set it up for you." },
+      { q: "Can I export my data?", a: "Yes. You can export your student list to Excel at any time." },
+    ],
+  },
 ];
 
 export function getLocalPage(kind: LocalKind, slug: string) {

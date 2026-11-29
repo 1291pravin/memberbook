@@ -113,6 +113,7 @@ export default defineNuxtConfig({
       { loc: "/guides/free-vs-paid-gym-software-india", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/best-free-membership-software-india", changefreq: "monthly", priority: 0.8 },
       { loc: "/tools", changefreq: "weekly", priority: 0.9 },
+      { loc: "/tools/fee-reminder-message-generator", changefreq: "monthly", priority: 0.9 },
       { loc: "/tools/whatsapp-gym-renewal-reminder", changefreq: "monthly", priority: 0.8 },
       { loc: "/tools/tuition-fee-receipt-generator", changefreq: "monthly", priority: 0.8 },
       { loc: "/tools/gym-membership-revenue-calculator", changefreq: "monthly", priority: 0.8 },

@@ -278,6 +278,7 @@ UPI ने भरण्यासाठी: {लिंक}
     description: "Ready-to-send WhatsApp messages to ask parents for tuition fees politely, in English, Hindi and Hinglish. Before the due date, on the day and after. Copy and send.",
     answer: "A good tuition fee reminder is short, polite and specific: the student's name, the month, the amount, the due date and a way to pay. Send one a few days before, one on the day and one gentle follow-up after.",
     content: `
+<p>Want it filled in for you? Our free <a href="/tools/fee-reminder-message-generator?for=coaching">fee reminder message generator</a> writes the parent message with the student's name, amount and date, in English, Hindi, Hinglish or Marathi.</p>
 <h2>Before the due date</h2>
 <h3>English</h3>
 <div class="template">Dear Parent, this is a gentle reminder that {Student}'s tuition fee of ₹{Amount} for {Month} is due on {Date}.
@@ -420,7 +421,7 @@ Dhanyavaad, {Institute}</div>
     description: "Free WhatsApp fee reminder messages in Hindi, English, Hinglish, Marathi, Tamil and Bengali for gyms, libraries and coaching classes. Fill in the name and amount and send.",
     answer: "A fee reminder that gets paid has five parts: a greeting with the person's name, the amount, the due date, a one-tap way to pay (a UPI link), and your business name. Below are ready-to-send versions in six languages.",
     content: `
-<p>Replace the words in curly brackets. Each template works for gyms, libraries, coaching classes and any business with monthly fees.</p>
+<p>Replace the words in curly brackets. Each template works for gyms, libraries, coaching classes and any business with monthly fees. Or let our free <a href="/tools/fee-reminder-message-generator">fee reminder message generator</a> fill in the name, amount and date for you and open WhatsApp.</p>
 
 <h2>English</h2>
 <div class="template">Hi {Name}, a friendly reminder that your fee of ₹{Amount} is due on {Date}.
@@ -711,6 +712,7 @@ UPI-তে এক ট্যাপে পেমেন্ট করুন: {লি
     description: "Copy-paste gym membership renewal and fee reminder messages for WhatsApp in English, Hindi and Hinglish: before expiry, on the day and after. Friendly, short, with a UPI pay link.",
     answer: "A good gym fee reminder names the member, says when the membership ends, gives the renewal amount and includes a UPI pay link. Send it two or three days before expiry, again on the day, and once more a few days after.",
     content: `
+<p>Want it filled in for you? Our free <a href="/tools/fee-reminder-message-generator?for=gym">fee reminder message generator</a> writes the message with the member's name, amount and date, and opens WhatsApp.</p>
 <h2>Before the membership ends</h2>
 <h3>English</h3>
 <div class="template">Hi {Name}, your {Plan} membership at {Gym} ends on {Date}. Renew for ₹{Amount} to keep your streak going 💪
