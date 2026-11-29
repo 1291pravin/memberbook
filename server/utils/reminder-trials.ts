@@ -5,7 +5,7 @@ import { db, schema } from "@nuxthub/db";
  * Automatic start of the 14-day free reminder trial (Pravin, 2026-11-25).
  *
  * Once a business has loaded its members (AUTO_TRIAL_MIN_MEMBERS real, non-demo
- * members), the daily reminders task switches on automatic WhatsApp reminders
+ * members on a plan, so they have due dates), the daily reminders task switches on automatic WhatsApp reminders
  * from MemberBook's number in their free trial and emails the owner how to
  * switch them off. It runs after that day's sends, so the first reminders go out
  * the next morning: the owner gets a day to opt out. Nothing is charged: after
@@ -90,7 +90,9 @@ export async function findTrialCandidates(): Promise<TrialCandidate[]> {
   const rows = await db.all(sql`
     SELECT o.id AS orgId, o.name AS businessName, o.type AS type, o.upi_id AS upiId,
       (SELECT count(*) FROM members m WHERE m.org_id = o.id AND m.status = 'active'
-        AND m.id NOT IN (SELECT value FROM json_each(COALESCE(o.demo_data_ids, '{}'), '$.memberIds'))) AS members,
+        AND m.id NOT IN (SELECT value FROM json_each(COALESCE(o.demo_data_ids, '{}'), '$.memberIds'))
+        -- Only members with a plan (a due date): without one there is nothing to remind about.
+        AND EXISTS (SELECT 1 FROM member_subscriptions s WHERE s.member_id = m.id)) AS members,
       (SELECT u.email FROM org_memberships om JOIN users u ON u.id = om.user_id
         WHERE om.org_id = o.id AND om.role = 'owner' ORDER BY om.id LIMIT 1) AS ownerEmail,
       (SELECT u.name FROM org_memberships om JOIN users u ON u.id = om.user_id
