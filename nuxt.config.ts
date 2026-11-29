@@ -165,8 +165,8 @@ export default defineNuxtConfig({
     resendApiKey: "",
     outreach: {
       enabled: "false",
-      // Follow-ups count too. Resend free tier allows 100 a day across all our email, so 50 leaves room for replies and owner emails.
-      dailyCap: 50,
+      // Follow-ups count too. Pravin cut it back to 20 a day on 2026-11-29 (1 reply in 195 at 50 a day).
+      dailyCap: 20,
     },
     // MemberBook's own UPI ID for add-on bills (NUXT_BILLING_UPI_ID). Until it is
     // set, owners with a bill see "we'll send payment details on WhatsApp".

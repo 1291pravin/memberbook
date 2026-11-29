@@ -21,7 +21,7 @@ import { db, schema } from "@nuxthub/db";
 export const AUTO_TRIAL_MIN_MEMBERS = 5;
 
 /**
- * 17 The Absolute Fit Gym: waiting for the owner's own yes to the trial email.
+ * 17 The Absolute Fit Gym: the owner said no to the trial (2026-11-29); never pitch or auto-start.
  * 2, 4: Pravin asked not to contact them. 1, 3, 43, 44, 45, 46, 47: Pravin's own and test businesses.
  */
 export const AUTO_TRIAL_EXCLUDED_ORGS = [1, 2, 3, 4, 17, 43, 44, 45, 46, 47];
