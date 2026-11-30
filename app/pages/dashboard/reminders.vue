@@ -1,0 +1,238 @@
+<template>
+  <div class="p-4 space-y-4 max-w-3xl">
+    <div class="flex items-center gap-2">
+      <NuxtLink to="/dashboard/collections" class="-ml-2 rounded-full p-2 text-slate-600 hover:bg-slate-100" aria-label="Back to Fees due">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+      </NuxtLink>
+      <div>
+        <h1 class="text-xl font-bold text-slate-800">WhatsApp reminders</h1>
+        <p class="text-sm text-slate-600">Every reminder, who read it, who replied and who paid.</p>
+      </div>
+    </div>
+
+    <div v-if="status === 'pending' && !data" class="space-y-3">
+      <div v-for="n in 3" :key="n" class="h-24 animate-pulse rounded-2xl bg-slate-100" />
+    </div>
+    <p v-else-if="error" class="text-sm text-red-700">Could not load your reminders. Pull down to try again.</p>
+
+    <template v-else-if="data">
+      <!-- Allowance -->
+      <AppCard v-if="data.usage">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">
+          This month<template v-if="data.trialUntil"> · free trial</template>
+        </p>
+        <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-800">
+          {{ data.usage.used }} <span class="text-base font-semibold text-slate-600">of {{ data.usage.limit }} sent</span>
+        </p>
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-primary-100" role="progressbar" :aria-valuenow="data.usage.used" aria-valuemin="0" :aria-valuemax="data.usage.limit">
+          <div class="h-full rounded-full" :class="data.usage.used >= data.usage.limit ? 'bg-accent-500' : 'bg-primary-600'" :style="{ width: `${Math.min(100, (data.usage.used / Math.max(1, data.usage.limit)) * 100)}%` }" />
+        </div>
+        <p class="mt-2 text-sm text-slate-600">
+          <template v-if="left > 0"><span class="font-semibold text-slate-800">{{ left }} left</span> · </template>
+          <template v-else-if="data.trialUntil"><span class="font-semibold text-slate-800">All used</span> · </template>
+          <template v-else><span class="font-semibold text-slate-800">{{ -left }} extra</span> at 20 paise each · </template>
+          resets {{ shortDate(data.resetsOn) }}<template v-if="data.trialUntil"> · trial ends {{ shortDate(data.trialUntil) }}</template>
+        </p>
+        <p class="mt-1 text-xs text-slate-600">Counts reminders, thank-you receipts and wishes sent from MemberBook's number. Failed ones don't count.</p>
+      </AppCard>
+      <AppCard v-else-if="data.via === 'own'">
+        <p class="text-sm text-slate-700">Reminders go out from your own WhatsApp number, so there is no monthly limit from MemberBook.</p>
+      </AppCard>
+
+      <!-- Money + delivery -->
+      <div class="grid grid-cols-2 gap-3">
+        <AppCard>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">Paid after a reminder</p>
+          <p class="mt-1 text-2xl font-extrabold tracking-tight text-primary-700">{{ formatCurrency(data.month.paidAmount) }}</p>
+          <p class="text-sm text-slate-600">{{ data.month.paidCount }} {{ data.month.paidCount === 1 ? t.memberLower : t.membersLower }} this month</p>
+        </AppCard>
+        <AppCard>
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">Delivered</p>
+          <p class="mt-1 text-2xl font-extrabold tracking-tight text-slate-800">{{ data.month.delivered }}</p>
+          <p class="text-sm text-slate-600">{{ data.month.read }} read · {{ data.month.failed }} failed</p>
+        </AppCard>
+      </div>
+      <p class="-mt-1 text-xs text-slate-600">"Paid after" counts any payment recorded within 7 days of a reminder, including ones you marked paid yourself.</p>
+
+      <!-- Filters -->
+      <div v-if="items.length" class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <button
+          v-for="f in filters"
+          :key="f.key"
+          type="button"
+          class="shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium"
+          :class="filter === f.key ? 'border-primary-600 bg-primary-600 text-white' : 'border-slate-200 bg-white text-slate-700'"
+          @click="filter = f.key"
+        >
+          {{ f.label }} {{ f.count }}
+        </button>
+      </div>
+
+      <AppEmptyState
+        v-if="!items.length"
+        title="No reminders yet"
+        :description="`Reminders you send from Fees due, by hand or automatically, will show up here with their ticks, replies and payments.`"
+      />
+      <p v-else-if="!shown.length" class="text-sm text-slate-600">Nothing here.</p>
+
+      <div v-for="day in days" :key="day.date">
+        <p class="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600">{{ day.label }} · {{ day.items.length }}</p>
+        <ul class="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
+          <li v-for="r in day.items" :key="r.id" class="px-3 py-3">
+            <div class="flex items-start gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700">{{ initials(r.memberName) }}</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <NuxtLink :to="`/dashboard/members/${r.memberId}`" class="truncate font-semibold text-slate-800 hover:underline">{{ r.memberName }}</NuxtLink>
+                  <span class="shrink-0 text-sm font-bold text-slate-800">{{ formatCurrency(r.amount) }}</span>
+                </div>
+                <p class="mt-0.5 text-sm text-slate-600">
+                  {{ time(r.createdAt) }} ·
+                  <span :class="tick(r).cls">{{ tick(r).label }}</span>
+                  <template v-if="r.sentBy"> · by {{ r.sentBy }}</template>
+                </p>
+
+                <span v-if="r.paidAfter" class="mt-1.5 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                  Paid {{ formatCurrency(r.paidAfter.amount) }} · {{ dayText(r.paidAfter.at) }}
+                </span>
+                <span v-else-if="r.status === 'failed'" class="mt-1.5 inline-block rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-800">
+                  {{ failText(r.error) }}
+                </span>
+                <span v-else-if="r.channel === 'whatsapp_api'" class="mt-1.5 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                  Not paid yet
+                </span>
+
+                <div v-for="(m, i) in r.replies" :key="i" class="mt-2 rounded-r-xl border-l-[3px] border-primary-400 bg-primary-50 px-3 py-2 text-sm text-slate-800">
+                  <p class="whitespace-pre-wrap break-words">{{ m.body }}</p>
+                  <p class="mt-0.5 text-xs text-slate-600">Replied {{ dayText(m.at) }}, {{ time(m.at) }}</p>
+                </div>
+
+                <div v-if="open === r.id" class="mt-2 rounded-xl rounded-tl-sm bg-[#e7f6e9] px-3 py-2 text-[13px] leading-relaxed text-slate-800">
+                  <p class="whitespace-pre-wrap break-words" v-html="waFormat(r.body)" />
+                </div>
+
+                <div class="-ml-2.5 mt-1 flex flex-wrap">
+                  <AppAction v-if="r.replies.length && r.phone" icon="whatsapp" tone="whatsapp" :href="`https://wa.me/${r.phone}`" external>Reply</AppAction>
+                  <AppAction v-if="r.status === 'failed'" icon="edit" tone="primary" :to="`/dashboard/members/${r.memberId}`">Fix number</AppAction>
+                  <AppAction v-if="r.status === 'failed' && r.phone" icon="phone" tone="slate" :href="`tel:+${r.phone}`">Call</AppAction>
+                  <AppAction icon="eye" tone="slate" @click="open = open === r.id ? null : r.id">{{ open === r.id ? "Hide" : "Message" }}</AppAction>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <p v-if="items.length" class="pb-4 text-center text-xs text-slate-600">
+        Showing the last {{ data.listDays }} days. When a {{ t.memberLower }} replies we also email you. Tap Reply to answer from your own WhatsApp.
+      </p>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({ layout: "dashboard", middleware: "org-required" });
+useHead({ title: "WhatsApp reminders - MemberBook" });
+
+interface Reminder {
+  id: number;
+  createdAt: string;
+  memberId: number;
+  memberName: string;
+  phone: string | null;
+  kind: string;
+  channel: string;
+  via: string | null;
+  status: string;
+  error: string | null;
+  sentBy: string | null;
+  amount: number;
+  body: string;
+  replies: Array<{ at: string; body: string }>;
+  paidAfter: { at: string; amount: number } | null;
+}
+interface Report {
+  via: "own" | "memberbook" | null;
+  usage: { used: number; limit: number } | null;
+  blocked: "limit" | "unpaid" | null;
+  trialUntil: string | null;
+  paidUntil: string | null;
+  resetsOn: string;
+  month: { sent: number; delivered: number; read: number; failed: number; replied: number; paidCount: number; paidAmount: number };
+  listDays: number;
+  reminders: Reminder[];
+}
+
+const { orgId } = useOrg();
+const t = useTerminology();
+const { formatCurrency } = useFormatCurrency();
+const { data, status, error } = await useFetch<Report>(() => `/api/orgs/${orgId.value}/reminders`);
+
+const items = computed(() => data.value?.reminders ?? []);
+const left = computed(() => data.value?.usage ? data.value.usage.limit - data.value.usage.used : 0);
+
+type FilterKey = "all" | "paid" | "replied" | "unpaid" | "failed";
+const filter = ref<FilterKey>("all");
+const open = ref<number | null>(null);
+const matches = (r: Reminder, f: FilterKey) =>
+  f === "all"
+  || (f === "paid" && !!r.paidAfter)
+  || (f === "replied" && r.replies.length > 0)
+  || (f === "unpaid" && !r.paidAfter && r.status !== "failed")
+  || (f === "failed" && r.status === "failed");
+const LABELS: Record<FilterKey, string> = { all: "All", paid: "Paid", replied: "Replied", unpaid: "Not paid", failed: "Failed" };
+const filters = computed(() => (Object.keys(LABELS) as FilterKey[])
+  .map(key => ({ key, label: LABELS[key], count: items.value.filter(r => matches(r, key)).length }))
+  .filter(f => f.key === "all" || f.count > 0 || filter.value === f.key));
+const shown = computed(() => items.value.filter(r => matches(r, filter.value)));
+
+const IST = "Asia/Kolkata";
+const dayKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: IST });
+function dayText(iso: string) {
+  const k = dayKey(iso);
+  if (k === dayKey(new Date().toISOString())) return "today";
+  if (k === dayKey(new Date(Date.now() - 86400000).toISOString())) return "yesterday";
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: IST });
+}
+const days = computed(() => {
+  const groups = new Map<string, Reminder[]>();
+  for (const r of shown.value) {
+    const k = dayKey(r.createdAt);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(r);
+  }
+  return [...groups].map(([date, list]) => {
+    const d = dayText(`${date}T12:00:00+05:30`);
+    return { date, items: list, label: d === "today" ? "Today" : d === "yesterday" ? "Yesterday" : new Date(`${date}T12:00:00+05:30`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: IST }) };
+  });
+});
+
+function time(iso: string) {
+  return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: IST });
+}
+function shortDate(d: string) {
+  return new Date(`${d}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: IST });
+}
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() ?? "").join("") || "?";
+}
+function tick(r: Reminder) {
+  if (r.channel !== "whatsapp_api") return { label: "Sent from your WhatsApp", cls: "" };
+  return ({
+    read: { label: "✓✓ Read", cls: "font-semibold text-sky-700" },
+    delivered: { label: "✓✓ Delivered", cls: "" },
+    sent: { label: "✓ Sent", cls: "" },
+    failed: { label: "Not delivered", cls: "font-semibold text-red-700" },
+  } as Record<string, { label: string; cls: string }>)[r.status] ?? { label: r.status, cls: "" };
+}
+function failText(e: string | null) {
+  if (!e) return "Failed";
+  if (e.startsWith("131026")) return "Failed · number not on WhatsApp";
+  if (e.includes("Too many subrequests")) return "Not sent · we'll try again";
+  return "Failed · couldn't deliver";
+}
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function waFormat(s: string) {
+  return esc(s).replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>").replace(/(^|\s)_([^_\n]+)_(?=\s|$)/g, "$1<em>$2</em>");
+}
+</script>

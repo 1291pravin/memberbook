@@ -58,6 +58,7 @@
       <template v-if="data.reminderUsage && data.settings.autoRemindersEnabled && !data.reminderBlocked">
         {{ data.reminderUsage.used }} of {{ data.reminderUsage.limit }} included reminders used this month<template v-if="data.reminderUsage.used > data.reminderUsage.limit">; extras are 20 paise each on next month's bill</template>.
       </template>
+      <NuxtLink v-if="data.settings.autoRemindersEnabled || data.reminderUsage?.used" to="/dashboard/reminders" class="font-semibold text-primary-700 hover:underline">See every reminder, replies and payments</NuxtLink>
     </p>
 
     <!-- Totals -->

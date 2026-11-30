@@ -119,7 +119,10 @@
         <template v-else>Then {{ formatCurrency(price) }} a month to keep them going.</template>
       </p>
     </div>
-    <AppAction v-if="isOwner && billStatus === 'due'" icon="check" tone="primary" class="shrink-0" @click="$emit('pay')">Pay {{ formatCurrency(billAmount) }} now</AppAction>
+    <div class="-ml-2.5 flex shrink-0 flex-wrap sm:ml-0">
+      <AppAction icon="eye" tone="primary" to="/dashboard/reminders">See reminders</AppAction>
+      <AppAction v-if="isOwner && billStatus === 'due'" icon="check" tone="primary" @click="$emit('pay')">Pay {{ formatCurrency(billAmount) }} now</AppAction>
+    </div>
   </section>
 
   <!-- Paid, we're checking -->
@@ -131,7 +134,7 @@
   <!-- On (Home only: Fees due already says how reminders go out) -->
   <NuxtLink
     v-else-if="state === 'on' && showOn"
-    to="/dashboard/collections"
+    to="/dashboard/reminders"
     class="flex items-center gap-3 rounded-[28px] border border-slate-200 bg-white px-5 py-4"
   >
     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-[#128C4B]">
@@ -141,6 +144,7 @@
       <span class="block font-semibold text-slate-800">Automatic reminders are on</span>
       <span class="block text-sm text-slate-700">
         We send due reminders every morning.<template v-if="data?.reminderUsage">{{ " " }}{{ data.reminderUsage.used }} of {{ data.reminderUsage.limit }} used this month.</template>
+        <span class="font-semibold text-primary-700">{{ " " }}See reminders</span>
       </span>
     </span>
   </NuxtLink>

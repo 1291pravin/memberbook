@@ -7,6 +7,8 @@ export interface ReminderHistoryItem {
   memberId: number;
   memberName: string;
   phoneLast4: string | null;
+  /** Full number with country code (owner's own page only; the admin card shows phoneLast4). */
+  phone: string | null;
   kind: string;
   channel: string; // whatsapp_api (sent by MemberBook), whatsapp_link (owner's own WhatsApp)
   via: string | null;
@@ -113,6 +115,7 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
       memberId: Number(r.member_id),
       memberName: r.member_name,
       phoneLast4: phone ? phone.slice(-4) : null,
+      phone,
       kind: r.kind,
       channel: r.channel,
       via: r.via,
