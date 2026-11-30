@@ -92,6 +92,9 @@ export default defineEventHandler(async (event) => {
           continue;
         }
 
+        // A member answering a fee reminder: tell the business's owner (server/utils/owner-reminders.ts).
+        emailOwnerAboutReminderReplySoon(event, phone, body, createdAt, inserted[0]!.id);
+
         // AI auto-reply (server/utils/inbox-agent.ts). Clear money disputes and
         // complaints skip the AI and go to the admin; anything the AI may not
         // answer (switched off, handed over, admin talking to them) emails the

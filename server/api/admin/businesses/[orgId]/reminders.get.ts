@@ -2,5 +2,6 @@
 export default defineEventHandler(async (event) => {
   await requireAdminAccess(event);
   const orgId = readOrgIdParam(event);
-  return { reminders: await getReminderHistory(orgId, 300) };
+  const reminders = await getReminderHistory(orgId, 300);
+  return { reminders: reminders.map(({ phone: _phone, ...r }) => r) };
 });
