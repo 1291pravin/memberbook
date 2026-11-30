@@ -87,6 +87,8 @@
             </ClientOnly>
           </AppCard>
 
+          <AdminReminderList :org-id="id" />
+
           <AppCard title="Timeline">
             <ol class="relative space-y-4 border-l border-slate-200 pl-5">
               <li v-for="(t, i) in data.timeline" :key="i" class="relative">
@@ -198,6 +200,7 @@
                 {{ r.count }} {{ r.channel === "whatsapp_api" ? "automatic" : "tap-to-send" }} reminders {{ r.status }}, last {{ ago(r.lastAt) }}
               </li>
             </ul>
+            <a v-if="data.reminders.length" href="#reminders" class="mt-2 inline-block text-xs font-semibold text-primary-700 hover:underline">See each reminder and its message</a>
             <p v-else class="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-600">No reminders sent yet.</p>
           </AppCard>
 
