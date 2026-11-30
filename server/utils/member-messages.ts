@@ -146,7 +146,7 @@ export async function sendMemberMessages(org: { id: number; name: string; type: 
   if (missYouOk) for (const c of await missYouCandidates(org.id)) jobs.push({ kind: "miss_you", c });
 
   for (const { kind, c } of jobs) {
-    if (sent >= cap) break;
+    if (sent + failed >= cap) break; // each attempt is one subrequest
     const to = normalizeIndianPhone(c.phone);
     if (!to) continue;
     const result = kind === "birthday"
