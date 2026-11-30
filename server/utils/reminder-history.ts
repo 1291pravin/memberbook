@@ -20,7 +20,7 @@ export interface ReminderHistoryItem {
   /** true when the text was rebuilt from the template (rows logged before the text was stored) */
   bodyRebuilt: boolean;
   replies: Array<{ at: string; body: string }>;
-  paidAfter: { at: string; amount: number } | null;
+  paidAfter: { at: string; date: string; amount: number } | null;
 }
 
 type Row = {
@@ -95,8 +95,8 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
         WHERE direction = 'in' AND created_at >= ${oldest} AND phone IN (${sql.join(chunk.map(p => sql`${p}`), sql`, `)})
         ORDER BY created_at`)))
     : [];
-  const payments = await selectInChunks(memberIds, chunk => db.all<{ member_id: number; amount: number; created_at: string }>(sql`
-    SELECT member_id, amount, created_at FROM payments
+  const payments = await selectInChunks(memberIds, chunk => db.all<{ member_id: number; amount: number; date: string; created_at: string }>(sql`
+    SELECT member_id, amount, date, created_at FROM payments
     WHERE org_id = ${orgId} AND created_at >= ${oldest} AND member_id IN (${sql.join(chunk.map(id => sql`${id}`), sql`, `)})
     ORDER BY created_at`));
 
@@ -108,7 +108,10 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
       const x = new Date(at).getTime();
       return x >= t && x - t <= week;
     };
-    const paid = payments.find(p => p.member_id === r.member_id && inWindow(p.created_at));
+    // Recorded after the reminder AND dated on or after its day: an old payment
+    // typed in late (e.g. cash taken on the 16th, entered today) doesn't count.
+    const remindedOn = istDay(r.created_at);
+    const paid = payments.find(p => p.member_id === r.member_id && inWindow(p.created_at) && String(p.date) >= remindedOn);
     return {
       id: Number(r.id),
       createdAt: r.created_at,
@@ -128,7 +131,7 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
       replies: phone && r.channel === "whatsapp_api"
         ? replies.filter(m => m.phone === phone && inWindow(m.created_at)).slice(0, 3).map(m => ({ at: m.created_at, body: m.body }))
         : [],
-      paidAfter: paid ? { at: paid.created_at, amount: Number(paid.amount) } : null,
+      paidAfter: paid ? { at: paid.created_at, date: String(paid.date), amount: Number(paid.amount) } : null,
     };
   });
 }
