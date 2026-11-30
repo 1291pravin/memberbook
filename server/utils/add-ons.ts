@@ -222,7 +222,18 @@ export async function generatePrepaidRenewals() {
     const def = getAddOn(r.addOn);
     if (!def?.prepaid || r.price <= 0) continue;
     const startsOn = r.paidUntil! >= todayIST() ? addDaysToDate(r.paidUntil!, 1) : todayIST();
-    if (await createPrepaidBill(r.orgId, def.key, r.price, startsOn, cycleDays((r.billingCycle as BillingCycle) || "monthly"))) created++;
+    const yearly = r.billingCycle === "yearly";
+    if (await createPrepaidBill(r.orgId, def.key, r.price, startsOn, cycleDays((r.billingCycle as BillingCycle) || "monthly"))) {
+      created++;
+      // Tell the owner, or the plan pauses without them ever hearing about it.
+      await sendRenewalNotice(r.orgId, {
+        planName: def.name,
+        amount: r.price,
+        endsOn: r.paidUntil!,
+        inTrial: Boolean(r.trialEndsOn) && r.trialEndsOn === r.paidUntil,
+        yearly,
+      });
+    }
   }
   return created;
 }
