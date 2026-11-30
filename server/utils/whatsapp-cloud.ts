@@ -484,7 +484,7 @@ export async function ensureAppWebhook(callbackUrl: string): Promise<{ ok: boole
 export const REMINDER_TEMPLATE_V2 = "fee_reminder_v2";
 export const RECEIPT_TEMPLATE_NAME = "payment_receipt_v2";
 
-const REMINDER_V2_BODY = [
+export const REMINDER_V2_BODY = [
   "Hi {{1}} 👋",
   "",
   "This is a friendly fee reminder from *{{2}}*.",
@@ -508,6 +508,14 @@ const RECEIPT_V2_BODY = [
   "",
   "Your receipt is attached. Please keep it for your records.",
 ].join("\n");
+
+/** fee_reminder (v1, also on businesses' own numbers); see docs/whatsapp-cloud-api-setup.md. */
+export const REMINDER_V1_BODY = "Hi {{1}}, this is a reminder from {{2}}. Your {{3}} is due {{4}}. Amount: {{5}}. Tap the button below to pay by UPI. Please ignore this if you have already paid.";
+
+/** A template body with its {{n}} variables filled in, as the member sees it. */
+export function fillTemplate(body: string, vars: string[]): string {
+  return body.replace(/\{\{(\d+)\}\}/g, (_, n: string) => cleanVar(vars[Number(n) - 1] ?? ""));
+}
 
 /** Emoji for the business type, used in the v2 templates. */
 export function businessEmoji(type: string | null | undefined) {

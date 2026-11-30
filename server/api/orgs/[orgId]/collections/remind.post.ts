@@ -32,6 +32,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // Tap-to-send: the browser opens WhatsApp with this message from the owner's phone.
+  const message = buildReminderMessage(item, org);
   await logReminder({
     orgId: access.orgId,
     memberId: item.memberId,
@@ -41,6 +42,7 @@ export default defineEventHandler(async (event) => {
     status: "opened",
     amount: item.amount,
     sentBy: session.user?.id ?? null,
+    body: message,
   });
-  return { channel: "whatsapp_link", sent: false, message: buildReminderMessage(item, org) };
+  return { channel: "whatsapp_link", sent: false, message };
 });

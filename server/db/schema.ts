@@ -191,6 +191,8 @@ export const reminderLogs = sqliteTable("reminder_logs", {
   // whatsapp_api only: memberbook (shared number, Meta bills us, counts toward the
   // monthly allowance) or own (the business's own number, Meta bills them)
   via: text("via"),
+  // The message text as sent (template filled in). NULL on rows from before 0038.
+  body: text("body"),
   createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
 }, (table) => ({
   orgSubscriptionIdx: index("reminder_logs_org_subscription_idx").on(table.orgId, table.subscriptionId),
