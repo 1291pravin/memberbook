@@ -243,7 +243,7 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
 const openLinkAmounts = new WeakMap<CollectionItem, number>();
 
 // D1 allows at most 100 bound parameters per statement.
-async function selectInChunks<I, T>(ids: I[], run: (chunk: I[]) => Promise<T[]>): Promise<T[]> {
+export async function selectInChunks<I, T>(ids: I[], run: (chunk: I[]) => Promise<T[]>): Promise<T[]> {
   const out: T[] = [];
   for (let i = 0; i < ids.length; i += 90) {
     out.push(...await run(ids.slice(i, i + 90)));
@@ -500,12 +500,17 @@ export async function sendCloudReminder(item: CollectionItem, org: OrgCollection
 
   // MemberBook's number: the new layout (line breaks, bold) once Meta has approved it.
   let result;
+  let body: string;
   if (!sender && await useReminderV2()) {
     const v = reminderV2Parts(item, org);
-    result = await sendFeeReminderV2(to, [v.name, v.orgName, v.emoji, v.what, v.amount, v.due], item.payToken);
+    const vars: [string, string, string, string, string, string] = [v.name, v.orgName, v.emoji, v.what, v.amount, v.due];
+    body = fillTemplate(REMINDER_V2_BODY, vars);
+    result = await sendFeeReminderV2(to, vars, item.payToken);
   }
   else {
-    result = await sendFeeReminderTemplate(to, [p.name, org.name, what, when, formatRupees(item.amount)], item.payToken, sender);
+    const vars: [string, string, string, string, string] = [p.name, org.name, what, when, formatRupees(item.amount)];
+    body = fillTemplate(REMINDER_V1_BODY, vars);
+    result = await sendFeeReminderTemplate(to, vars, item.payToken, sender);
   }
   await logReminder({
     orgId: org.id,
@@ -519,6 +524,7 @@ export async function sendCloudReminder(item: CollectionItem, org: OrgCollection
     error: result.error ?? null,
     sentBy,
     via,
+    body,
   });
   return result.ok ? { ok: true as const } : { ok: false as const, error: result.error };
 }
