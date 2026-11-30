@@ -137,9 +137,10 @@ export default defineNuxtConfig({
       // Every 10 minutes: WhatsApp auto-reply backup (server/tasks/inbox/check.ts), and
       // the zero-token AI-run backup (server/tasks/ai/wake.ts), which only acts once an
       // hour (minutes 40-49), and cold email (server/tasks/outreach/send.ts), a few at a time
-      // 09:00-12:00 IST to stay under 50 subrequests per run. One cron string: the Workers
+      // 09:00-12:00 IST to stay under 50 subrequests per run, and the rest of the day's fee
+      // reminders when the 09:00 run hit its send budget (server/utils/reminder-run.ts). One cron string: the Workers
       // Free plan allows 5 crons per account.
-      "*/10 * * * *": ["inbox:check", "ai:wake", "outreach:send"],
+      "*/10 * * * *": ["inbox:check", "ai:wake", "outreach:send", "reminders:continue"],
     },
   },
   hub: {
