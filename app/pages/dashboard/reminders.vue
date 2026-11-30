@@ -98,7 +98,10 @@
         <ul class="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
           <li v-for="r in day.items" :key="r.id" class="px-3 py-3">
             <div class="flex items-start gap-3">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700">{{ initials(r.memberName) }}</span>
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-100 text-sm font-bold text-primary-700">
+                <MemberPhoto v-if="r.photoKey && orgId" :org-id="orgId" :member-id="r.memberId" :photo-key="r.photoKey" :alt="r.memberName" />
+                <template v-else>{{ initials(r.memberName) }}</template>
+              </span>
               <div class="min-w-0 flex-1">
                 <div class="flex items-start justify-between gap-2">
                   <NuxtLink :to="`/dashboard/members/${r.memberId}`" class="truncate font-semibold text-slate-800 hover:underline">{{ r.memberName }}</NuxtLink>
@@ -157,6 +160,7 @@ interface Reminder {
   createdAt: string;
   memberId: number;
   memberName: string;
+  photoKey: string | null;
   phone: string | null;
   kind: string;
   channel: string;
