@@ -40,7 +40,8 @@ export async function reminderResultsSince(orgId: number, sinceDate: string): Pr
           WHERE r.org_id = p.org_id AND r.subscription_id = p.subscription_id
             AND r.channel = 'whatsapp_api' AND r.sent_by IS NULL AND r.kind IN ('due', 'renewal') AND r.status != 'failed'
             AND r.created_at >= ${since} AND r.created_at <= p.created_at
-            AND r.created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', p.created_at, '-10 days'))`),
+            AND r.created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', p.created_at, '-10 days')
+            AND p.date >= date(r.created_at, '+330 minutes'))`),
   ]);
   const s = (sentRows as { n: number }[])[0];
   const p = (paidRows as { n: number; amount: number }[])[0];

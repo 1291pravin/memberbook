@@ -52,7 +52,7 @@
           <p class="text-sm text-slate-600">{{ data.month.read }} read · {{ data.month.failed }} failed</p>
         </AppCard>
       </div>
-      <p class="-mt-1 text-xs text-slate-600">"Paid after" counts any payment recorded within 7 days of a reminder, including ones you marked paid yourself.</p>
+      <p class="-mt-1 text-xs text-slate-600">"Paid after" counts payments dated on or after the reminder day and entered within 7 days of it, including ones you marked paid yourself.</p>
 
       <!-- Filters -->
       <div v-if="items.length" class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -93,7 +93,7 @@
                 </p>
 
                 <span v-if="r.paidAfter" class="mt-1.5 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
-                  Paid {{ formatCurrency(r.paidAfter.amount) }} · {{ dayText(r.paidAfter.at) }}
+                  Paid {{ formatCurrency(r.paidAfter.amount) }} · {{ dayText(`${r.paidAfter.date}T12:00:00+05:30`) }}
                 </span>
                 <span v-else-if="r.status === 'failed'" class="mt-1.5 inline-block rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-800">
                   {{ failText(r.error) }}
@@ -149,7 +149,7 @@ interface Reminder {
   amount: number;
   body: string;
   replies: Array<{ at: string; body: string }>;
-  paidAfter: { at: string; amount: number } | null;
+  paidAfter: { at: string; date: string; amount: number } | null;
 }
 interface Report {
   via: "own" | "memberbook" | null;
