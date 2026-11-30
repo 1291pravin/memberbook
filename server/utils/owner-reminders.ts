@@ -27,7 +27,8 @@ export async function getOwnerReminderReport(orgId: number) {
   const count = (...s: string[]) => month.filter(r => s.includes(r.status)).length;
   // A member can get up to 3 reminders before paying: count each payment once.
   const paid = new Map<string, number>();
-  for (const r of month) if (r.paidAfter) paid.set(`${r.memberId}|${r.paidAfter.at}`, r.paidAfter.amount);
+  // A failed reminder never reached them, so a payment after it isn't the reminder's doing.
+  for (const r of month) if (r.paidAfter && r.status !== "failed") paid.set(`${r.memberId}|${r.paidAfter.at}`, r.paidAfter.amount);
   const paidMembers = new Set([...paid.keys()].map(k => k.split("|")[0]));
 
   const nextMonth = addDaysToDate(monthStartIST(), 32).slice(0, 8) + "01";
