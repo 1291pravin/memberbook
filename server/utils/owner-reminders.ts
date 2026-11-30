@@ -19,7 +19,9 @@ export async function getOwnerReminderReport(orgId: number) {
     getReminderHistory(orgId, 400),
   ]);
   const listFrom = new Date(Date.now() - LIST_DAYS * 86400000).toISOString();
-  const reminders = history.filter(r => r.createdAt >= listFrom);
+  // Only reminders MemberBook sent by WhatsApp: tap-to-send ones went from the
+  // owner's own phone, have no ticks, and would make the counts not add up.
+  const reminders = history.filter(r => r.createdAt >= listFrom && r.channel === "whatsapp_api");
 
   // This IST month, reminders MemberBook sent by WhatsApp (tap-to-send has no ticks).
   const monthFrom = monthStartIsoIST();
@@ -27,7 +29,8 @@ export async function getOwnerReminderReport(orgId: number) {
   const count = (...s: string[]) => month.filter(r => s.includes(r.status)).length;
   // A member can get up to 3 reminders before paying: count each payment once.
   const paid = new Map<string, number>();
-  for (const r of month) if (r.paidAfter) paid.set(`${r.memberId}|${r.paidAfter.at}`, r.paidAfter.amount);
+  // A failed reminder never reached them, so a payment after it isn't the reminder's doing.
+  for (const r of month) if (r.paidAfter && r.status !== "failed") paid.set(`${r.memberId}|${r.paidAfter.at}`, r.paidAfter.amount);
   const paidMembers = new Set([...paid.keys()].map(k => k.split("|")[0]));
 
   const nextMonth = addDaysToDate(monthStartIST(), 32).slice(0, 8) + "01";
@@ -39,7 +42,9 @@ export async function getOwnerReminderReport(orgId: number) {
     paidUntil: sending.paidUntil,
     resetsOn: nextMonth,
     month: {
+      total: month.length,
       sent: month.length - count("failed"),
+      waiting: count("sent"),
       delivered: count("delivered", "read"),
       read: count("read"),
       failed: count("failed"),
