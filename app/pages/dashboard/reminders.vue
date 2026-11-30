@@ -22,7 +22,7 @@
           This month<template v-if="data.trialUntil"> · free trial</template>
         </p>
         <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-800">
-          {{ data.usage.used }} <span class="text-base font-semibold text-slate-600">of {{ data.usage.limit }} sent</span>
+          {{ data.usage.used }} <span class="text-base font-semibold text-slate-600">of {{ data.usage.limit }} used</span>
         </p>
         <div class="mt-3 h-2 overflow-hidden rounded-full bg-primary-100" role="progressbar" :aria-valuenow="data.usage.used" aria-valuemin="0" :aria-valuemax="data.usage.limit">
           <div class="h-full rounded-full" :class="data.usage.used >= data.usage.limit ? 'bg-accent-500' : 'bg-primary-600'" :style="{ width: `${Math.min(100, (data.usage.used / Math.max(1, data.usage.limit)) * 100)}%` }" />
@@ -33,26 +33,44 @@
           <template v-else><span class="font-semibold text-slate-800">{{ -left }} extra</span> at 20 paise each · </template>
           resets {{ shortDate(data.resetsOn) }}<template v-if="data.trialUntil"> · trial ends {{ shortDate(data.trialUntil) }}</template>
         </p>
-        <p class="mt-1 text-xs text-slate-600">Counts reminders, thank-you receipts and wishes sent from MemberBook's number. Failed ones don't count.</p>
+        <p class="mt-1 text-xs text-slate-600">Every message from MemberBook's number that didn't fail: reminders, thank-you receipts and wishes.</p>
       </AppCard>
       <AppCard v-else-if="data.via === 'own'">
         <p class="text-sm text-slate-700">Reminders go out from your own WhatsApp number, so there is no monthly limit from MemberBook.</p>
       </AppCard>
 
-      <!-- Money + delivery -->
-      <div class="grid grid-cols-2 gap-3">
-        <AppCard>
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">Paid after a reminder</p>
-          <p class="mt-1 text-2xl font-extrabold tracking-tight text-primary-700">{{ formatCurrency(data.month.paidAmount) }}</p>
-          <p class="text-sm text-slate-600">{{ data.month.paidCount }} {{ data.month.paidCount === 1 ? t.memberLower : t.membersLower }} this month</p>
-        </AppCard>
-        <AppCard>
-          <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">Delivered</p>
-          <p class="mt-1 text-2xl font-extrabold tracking-tight text-slate-800">{{ data.month.delivered }}</p>
-          <p class="text-sm text-slate-600">{{ data.month.read }} read · {{ data.month.failed }} failed</p>
-        </AppCard>
-      </div>
-      <p class="-mt-1 text-xs text-slate-600">"Paid after" counts payments dated on or after the reminder day and entered within 7 days of it, including ones you marked paid yourself.</p>
+      <!-- What happened to this month's reminders: the parts add up to the total -->
+      <AppCard>
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">This month's reminders</p>
+        <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-800">{{ data.month.total }} <span class="text-base font-semibold text-slate-600">sent</span></p>
+        <ul class="mt-3 divide-y divide-slate-100 text-sm">
+          <li class="flex items-center justify-between py-2">
+            <span class="text-slate-700"><span class="font-semibold text-sky-700">✓✓</span> Reached the {{ t.memberLower }}</span>
+            <span class="font-bold text-slate-800">{{ data.month.delivered }}</span>
+          </li>
+          <li class="flex items-center justify-between py-2 pl-6">
+            <span class="text-slate-600">of these, read</span>
+            <span class="font-semibold text-slate-700">{{ data.month.read }}</span>
+          </li>
+          <li v-if="data.month.waiting" class="flex items-center justify-between py-2">
+            <span class="text-slate-700"><span class="font-semibold text-slate-600">✓</span> Waiting (phone off or no internet)</span>
+            <span class="font-bold text-slate-800">{{ data.month.waiting }}</span>
+          </li>
+          <li class="flex items-center justify-between py-2">
+            <span class="text-slate-700"><span class="font-semibold text-red-700">✕</span> Failed, not counted</span>
+            <span class="font-bold text-slate-800">{{ data.month.failed }}</span>
+          </li>
+        </ul>
+        <p v-if="data.usage" class="mt-2 text-xs text-slate-600">{{ data.month.total }} sent − {{ data.month.failed }} failed = {{ data.month.sent }} reminders counted in your {{ data.usage.limit }}.</p>
+      </AppCard>
+
+      <!-- Money -->
+      <AppCard>
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">Paid after a reminder</p>
+        <p class="mt-1 text-3xl font-extrabold tracking-tight text-primary-700">{{ formatCurrency(data.month.paidAmount) }}</p>
+        <p class="text-sm text-slate-600">{{ data.month.paidCount }} {{ data.month.paidCount === 1 ? t.memberLower : t.membersLower }} paid this month after getting a reminder</p>
+        <p class="mt-1 text-xs text-slate-600">Counts payments dated on or after the reminder day and entered within 7 days, including ones you marked paid yourself.</p>
+      </AppCard>
 
       <!-- Filters -->
       <div v-if="items.length" class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -158,7 +176,7 @@ interface Report {
   trialUntil: string | null;
   paidUntil: string | null;
   resetsOn: string;
-  month: { sent: number; delivered: number; read: number; failed: number; replied: number; paidCount: number; paidAmount: number };
+  month: { total: number; sent: number; waiting: number; delivered: number; read: number; failed: number; replied: number; paidCount: number; paidAmount: number };
   listDays: number;
   reminders: Reminder[];
 }
@@ -221,7 +239,7 @@ function tick(r: Reminder) {
   return ({
     read: { label: "✓✓ Read", cls: "font-semibold text-sky-700" },
     delivered: { label: "✓✓ Delivered", cls: "" },
-    sent: { label: "✓ Sent", cls: "" },
+    sent: { label: "✓ Waiting", cls: "" },
     failed: { label: "Not delivered", cls: "font-semibold text-red-700" },
   } as Record<string, { label: string; cls: string }>)[r.status] ?? { label: r.status, cls: "" };
 }

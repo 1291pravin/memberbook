@@ -19,7 +19,9 @@ export async function getOwnerReminderReport(orgId: number) {
     getReminderHistory(orgId, 400),
   ]);
   const listFrom = new Date(Date.now() - LIST_DAYS * 86400000).toISOString();
-  const reminders = history.filter(r => r.createdAt >= listFrom);
+  // Only reminders MemberBook sent by WhatsApp: tap-to-send ones went from the
+  // owner's own phone, have no ticks, and would make the counts not add up.
+  const reminders = history.filter(r => r.createdAt >= listFrom && r.channel === "whatsapp_api");
 
   // This IST month, reminders MemberBook sent by WhatsApp (tap-to-send has no ticks).
   const monthFrom = monthStartIsoIST();
@@ -40,7 +42,9 @@ export async function getOwnerReminderReport(orgId: number) {
     paidUntil: sending.paidUntil,
     resetsOn: nextMonth,
     month: {
+      total: month.length,
       sent: month.length - count("failed"),
+      waiting: count("sent"),
       delivered: count("delivered", "read"),
       read: count("read"),
       failed: count("failed"),
