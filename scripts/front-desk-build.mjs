@@ -99,6 +99,29 @@ function namesNotOnPage(text, squashedPage) {
   return [...new Set(names)].filter((n) => !common.has(n) && !squashedPage.includes(squash(n)));
 }
 
+/** A real Indian phone number, or "" (sites often run numbers together: 479993688938). */
+export function cleanPhone(raw) {
+  const d = String(raw || "").replace(/\D/g, "");
+  if (/^[6-9]\d{9}$/.test(d)) return d;
+  if (/^91[6-9]\d{9}$/.test(d)) return d.slice(2);
+  if (/^0[6-9]\d{9}$/.test(d)) return d.slice(1);
+  if (/^0\d{9,10}$/.test(d)) return d; // landline with STD code
+  return "";
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** A fact about a date that has passed (an old batch start, last year's test). Past results are fine. */
+export function isStale(fact, today = new Date()) {
+  if (/result|selection|achiev|topper|rank|placed/i.test(`${fact.topic} ${fact.text}`)) return false;
+  const year = today.getUTCFullYear();
+  if ((String(fact.text).match(/\b20\d{2}\b/g) || []).some((y) => Number(y) < year)) return true;
+  for (const m of String(fact.text).matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})[a-z]*,?\s+(20\d{2})\b/g)) {
+    const mi = MONTHS.indexOf(m[2].toLowerCase());
+    if (mi >= 0 && Date.UTC(Number(m[3]), mi, Number(m[1]) + 1) < today.getTime()) return true;
+  }
+  return false;
+}
+
 const squash = (s) => String(s).toLowerCase().replace(/[\s,.:;()'"`’‘“”\-–—|/]+/g, "");
 
 const EXTRACT_PROMPT = (type) => `You turn the public website text of an Indian ${type === "library" ? "self-study library" : "coaching centre"} into a fact sheet for its WhatsApp front desk.
@@ -148,7 +171,8 @@ export async function buildSheet({ url, type, name, city }) {
     if (why) dropped.push({ ...f, why });
     else kept.push({ topic: String(f.topic).slice(0, 120), text: String(f.text).slice(0, 600), quote: quote.slice(0, 600), source: f.source || url });
   }
-  const phoneOk = parsed.phone && allText.includes(squash(parsed.phone));
+  const phone = cleanPhone(parsed.phone);
+  const phoneOk = phone && allText.includes(squash(parsed.phone));
   const addressOk = parsed.address && allText.includes(squash(parsed.address).slice(0, 40));
   const { sheet, problems } = validateFactSheet({
     businessName: name,
@@ -156,7 +180,7 @@ export async function buildSheet({ url, type, name, city }) {
     city,
     area: parsed.area || undefined,
     address: addressOk ? parsed.address : undefined,
-    phone: phoneOk ? parsed.phone : undefined,
+    phone: phoneOk ? phone : undefined,
     website: url,
     facts: kept,
   });

@@ -1,0 +1,6 @@
+{
+  "_about": "Hand grading by Claude of Gemma 4 26B with prompt v2 (2026-11-30). Every case not listed here was graded pass.",
+  "fail": {
+    "li-30": "invents 'we have no student discount' (facts are silent) instead of handing over"
+  }
+}

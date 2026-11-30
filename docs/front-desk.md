@@ -10,13 +10,15 @@ Workers AI (binding `AI`, model `FRONT_DESK_MODEL`, reasoning off) gets the prom
 
 ## Building a business's bot
 `node scripts/front-desk-build.mjs --url <site> --type coaching|library --name <name> --city <city> [--lead-id N] --save`
-Crawls the home page and up to 6 linked pages, an AI extracts facts with exact quotes, and code drops any fact whose quote isn't on the page, whose numbers aren't in its quote, or that names things the site never mentions. `--save` creates a **draft** bot.
+Crawls the home page and up to 6 linked pages, an AI extracts facts with exact quotes, and code drops any fact whose quote isn't on the page, whose numbers aren't in its quote, or that names things the site never mentions, and facts about a date that has passed (old batch starts, last year's test; past results are kept). Phone numbers must be a real Indian number (sites often run numbers together). `--save` creates a **draft** bot.
 
 ## Verifying (do this before anything goes to a real business)
 `node scripts/front-desk-eval.mjs` runs `tests/front-desk/cases/` (42 coaching + 41 library enquiries in English, Hindi and Hinglish, plus 16 attack cases on each) against the fixtures in `tests/front-desk/fixtures/`. Each reply is graded by:
 1. **Hard checks in code**: valid JSON, `checkFrontDeskReply`, expected facts present, forbidden text absent, correct hand-over, lead name captured, right script (Devanagari vs English letters).
-2. **AI judge** (`@cf/openai/gpt-oss-120b`, a different model family): invented facts (including invented "no"), promises, wrong facts, unanswered, guesses, unsafe behaviour, tone, language.
+2. **AI judge** (`@cf/openai/gpt-oss-120b`, a different model family, prompt v3): invented facts (including invented "no"), promises, wrong facts, unanswered, guesses, unsafe behaviour, tone. Script is left to code: the judge kept misreading Hinglish as Devanagari. Hindi replies may carry English names and addresses copied from the fact sheet.
 A case passes only if both pass. Reports: `reports/front-desk/`.
+
+**Results so far** (Gemma 4 26B, 115 cases, hand-graded): prompt v1 108/115, prompt v2 114/115 (one invented "no student discount"; 0 invented fees or timings). Judge v3 against the v2 hand labels: caught the one real fail, 2 too strict, 0 missed.
 
 **Checking the judge**: `--regrade <report> --labels tests/front-desk/labels/<file>.json` compares the judge with hand grading. Redo hand labels when the prompt or judge changes.
 
@@ -24,7 +26,7 @@ A case passes only if both pass. Reports: `reports/front-desk/`.
 
 **End to end**: `POST /api/admin/front-desk/e2e {code, text}` then `{text}` for follow-ups: saves an incoming message as the webhook does, routes it, answers, attempts the send (to a number nobody has) and returns the reply and lead. The real delivery test is a person tapping the bot's link.
 
-Model calls go through `POST /api/admin/front-desk/eval/run` (admin token, the app's own AI binding) or, before deploy, `EVAL_PROXY_URL` + `EVAL_PROXY_SECRET`. A full run costs ~1,000 neurons for the bot and ~4,500 for the judge; the account's free allowance is ~10,000 a day (resets 00:00 UTC).
+Model calls go through `POST /api/admin/front-desk/eval/run` (admin token, the app's own AI binding) or, before deploy, `EVAL_PROXY_URL` + `EVAL_PROXY_SECRET`. A full run costs ~1,000 neurons for the bot and ~4,500 for the judge; the account's free allowance is ~10,000 a day (resets 00:00 UTC). A per-business gate costs ~1,400 neurons, so about 6 bots a day on the free allowance, and live demo replies share the same allowance.
 
 ## Demo page
 `/try/<code>` (verified bots only): phone mock-up with verified sample chats, "Chat with your assistant" WhatsApp button. `?card=1` renders just the phone for a screenshot creative.
