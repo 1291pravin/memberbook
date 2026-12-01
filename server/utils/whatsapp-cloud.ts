@@ -476,7 +476,7 @@ export async function ensureAppWebhook(callbackUrl: string): Promise<{ ok: boole
  *
  * fee_reminder_v2: {{1}} first name, {{2}} business, {{3}} emoji, {{4}} what
  * (e.g. "Monthly membership renewal"), {{5}} amount, {{6}} due ("Today",
- * "14 Nov", "Overdue since 14 Nov"). URL button suffix = pay link token.
+ * "Tomorrow", "14 Nov", "28 Nov (overdue)"). URL button suffix = pay link token.
  *
  * payment_receipt_v2 (PDF header): {{1}} first name, {{2}} business,
  * {{3}} amount, {{4}} emoji, {{5}} what it was for.
