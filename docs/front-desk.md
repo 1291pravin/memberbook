@@ -28,6 +28,12 @@ A case passes only if both pass. Reports: `reports/front-desk/`.
 
 Model calls go through `POST /api/admin/front-desk/eval/run` (admin token, the app's own AI binding) or, before deploy, `EVAL_PROXY_URL` + `EVAL_PROXY_SECRET`. A full run costs ~1,000 neurons for the bot and ~4,500 for the judge; the account's free allowance is ~10,000 a day (resets 00:00 UTC). A per-business gate costs ~1,400 neurons, so about 6 bots a day on the free allowance, and live demo replies share the same allowance.
 
+## Hand review of a gate
+The judge is strict-biased, so read every failed case. If the reply is actually right: `node scripts/front-desk-eval.mjs --review <gate report> --bot-id N --pass <case ids> --why "<reason>" --save`. It recomputes the gate and keeps the original grades under `humanReview`.
+
+## The email (only after Pravin approves a batch)
+`shared/utils/front-desk-email.ts` builds a branded email from support@ that shows the bot's verified sample answers as WhatsApp bubbles, with a "Try it on WhatsApp" button (the bot's wa.me link) and a demo page link (UTM + `mb_lead`). `POST /api/admin/front-desk/bots/<id>/email` with `{}` previews it, `{test:"you@x"}` sends a [TEST] copy, and `{send:true}` sends to the lead. That only works for a verified bot whose lead is `front_desk_hold`, and it moves the lead to `front_desk_sent`, so the normal cold-email queue skips it.
+
 ## Demo page
 `/try/<code>` (verified bots only): phone mock-up with verified sample chats, "Chat with your assistant" WhatsApp button. `?card=1` renders just the phone for a screenshot creative.
 
