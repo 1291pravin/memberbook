@@ -8,7 +8,7 @@
 
       <div v-else-if="data" class="overflow-hidden rounded-3xl border border-slate-200 bg-white">
         <div class="bg-primary-600 px-5 py-5 text-white">
-          <p class="text-sm opacity-90">{{ L('title') }}</p>
+          <p class="text-sm opacity-90">{{ formTitle(s) }}</p>
           <h1 class="text-2xl font-bold leading-tight">{{ data.name }}</h1>
         </div>
 
@@ -48,23 +48,23 @@
               <span :class="labelClass">{{ L('mobile') }} *</span>
               <input v-model.trim="f.phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="98765 43210" required :class="inputClass">
             </label>
-            <div class="grid grid-cols-2 gap-3">
-              <label class="block">
+            <div v-if="show('dob') || show('gender')" class="grid grid-cols-2 gap-3">
+              <label v-if="show('dob')" class="block">
                 <span :class="labelClass">{{ L('dob') }}</span>
                 <input v-model="f.birthDate" type="date" :max="data.today" :class="inputClass">
               </label>
-              <div>
+              <div v-if="show('gender')">
                 <span :class="labelClass">{{ L('gender') }}</span>
                 <div class="mt-1 flex flex-wrap gap-1.5">
                   <button v-for="g in genders" :key="g.value" type="button" :aria-pressed="f.gender === g.value" :class="chip(f.gender === g.value)" @click="f.gender = f.gender === g.value ? '' : g.value">{{ s.hindi ? FORM_LABELS[g.value].hi : FORM_LABELS[g.value].en }}</button>
                 </div>
               </div>
             </div>
-            <label class="block">
+            <label v-if="show('email')" class="block">
               <span :class="labelClass">{{ L('email') }}</span>
               <input v-model.trim="f.email" type="email" autocomplete="email" maxlength="120" :class="inputClass">
             </label>
-            <label class="block">
+            <label v-if="show('address')" class="block">
               <span :class="labelClass">{{ L('address') }}</span>
               <input v-model.trim="f.address" type="text" autocomplete="street-address" maxlength="200" :class="inputClass">
             </label>
@@ -145,6 +145,32 @@
             </label>
           </section>
 
+          <!-- The owner's own questions -->
+          <section v-if="s.questions.length" class="space-y-4">
+            <h2 class="text-sm font-bold uppercase tracking-wide text-primary-700">{{ L('moreDetails') }}</h2>
+            <div v-for="(q, i) in s.questions" :key="i">
+              <label v-if="q.type === 'text'" class="block">
+                <span :class="labelClass">{{ q.label }}</span>
+                <input v-model.trim="answers[i]" type="text" maxlength="200" :class="inputClass">
+              </label>
+              <template v-else>
+                <span :class="labelClass">{{ q.label }}</span>
+                <div class="mt-1 flex flex-wrap gap-1.5">
+                  <button
+                    v-for="o in (q.type === 'yesno' ? ['Yes', 'No'] : choiceOptions(q.options))"
+                    :key="o"
+                    type="button"
+                    :aria-pressed="answers[i] === o"
+                    :class="chip(answers[i] === o)"
+                    @click="answers[i] = answers[i] === o ? '' : o"
+                  >
+                    {{ q.type === 'yesno' ? L(o === 'Yes' ? 'yes' : 'no') : o }}
+                  </button>
+                </div>
+              </template>
+            </div>
+          </section>
+
           <!-- Rules -->
           <section class="space-y-3">
             <h2 class="text-sm font-bold uppercase tracking-wide text-primary-700">{{ L('rules') }}</h2>
@@ -177,8 +203,8 @@
 </template>
 
 <script setup lang="ts">
-import type { FormLabelKey, OnlineFormSettings } from "~~/shared/utils/membership-form";
-import { FITNESS_GOALS, FORM_LABELS, HEALTH_CONDITIONS, bilingual, formLabel, formFeeLabel, ruleLines } from "~~/shared/utils/membership-form";
+import type { FormLabelKey, OnlineFormSettings, OptionalField } from "~~/shared/utils/membership-form";
+import { FITNESS_GOALS, FORM_LABELS, HEALTH_CONDITIONS, bilingual, choiceOptions, formLabel, formFeeLabel, formTitle, ruleLines } from "~~/shared/utils/membership-form";
 
 definePageMeta({ layout: false });
 
@@ -193,7 +219,9 @@ useHead(() => ({
   meta: [{ name: "robots", content: "noindex, nofollow" }],
 }));
 
-const s = computed(() => data.value?.settings ?? { hindi: false, health: true, emergency: true, goals: true, photo: true, admissionFee: "", rules: "" });
+const s = computed<OnlineFormSettings>(() => data.value?.settings ?? { title: "", hidden: [], questions: [], hindi: false, health: true, emergency: true, goals: true, photo: true, admissionFee: "", rules: "" });
+const show = (field: OptionalField) => !s.value.hidden.includes(field);
+const answers = reactive<string[]>([]);
 const L = (k: FormLabelKey) => formLabel(k, s.value.hindi);
 const B = (i: { en: string; hi: string }) => bilingual(i, s.value.hindi);
 const rules = computed(() => ruleLines(s.value.rules));
@@ -280,6 +308,9 @@ async function submit() {
     else if (v !== null && v !== "") body.append(k, String(v));
   }
   body.append("website", hp.value);
+  answers.forEach((a, i) => {
+    if (a) body.append(`q${i}`, a);
+  });
   if (photo.value) body.append("photo", photo.value, "photo.webp");
   if (thumb.value) body.append("thumb", thumb.value, "thumb.webp");
 

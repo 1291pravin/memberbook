@@ -565,6 +565,7 @@ export const joinRequests = sqliteTable("join_requests", {
   emergencyPhone: text("emergency_phone"),
   whatsappConsent: integer("whatsapp_consent", { mode: "boolean" }).notNull().default(false),
   rulesAcceptedAt: text("rules_accepted_at"),
+  answers: text("answers"), // JSON [{ q, a }] for the owner's own questions
   photoKey: text("photo_key"),
   status: text("status").notNull().default("pending"), // pending, added, declined
   memberId: integer("member_id"),

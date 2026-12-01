@@ -1,6 +1,6 @@
 import type { MembershipFormSettings } from "~~/shared/utils/membership-form";
 import {
-  FITNESS_GOALS, HEALTH_CONDITIONS, bilingual, formLabel, formFeeLabel, planDurationLabel, ruleLines,
+  FITNESS_GOALS, HEALTH_CONDITIONS, bilingual, choiceOptions, cleanQuestions, formLabel, formFeeLabel, formTitle, planDurationLabel, ruleLines,
 } from "~~/shared/utils/membership-form";
 
 export function formFileName(s: MembershipFormSettings, ext: string) {
@@ -54,8 +54,9 @@ export async function downloadFormDocx(s: MembershipFormSettings) {
   const run = (text: string, opts: { bold?: boolean; color?: string; size?: number } = {}) =>
     new TextRun({ text, font, size: opts.size ?? size, bold: opts.bold, color: opts.color ?? "111827" });
 
+  const tight = cleanQuestions(s.questions).length > 0; // keep it on one page with extra questions
   const heading = (text: string) => new Paragraph({
-    spacing: { before: 180, after: 60 },
+    spacing: { before: tight ? 120 : 180, after: tight ? 40 : 60 },
     border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: "CBD5E1", space: 2 } },
     children: [run(text.toUpperCase(), { bold: true, color: TEAL, size: size + 2 })],
   });
@@ -76,12 +77,12 @@ export async function downloadFormDocx(s: MembershipFormSettings) {
       runs.push(new TextRun({ text: "\t", font, size }));
     });
     tabStops.sort((a, b) => a.position - b.position);
-    return new Paragraph({ spacing: { before: 140 }, tabStops, children: runs });
+    return new Paragraph({ spacing: { before: tight ? 100 : 140 }, tabStops, children: runs });
   };
 
   const checks = (prefix: string, items: string[]) => new Paragraph({
-    spacing: { before: 100 },
-    children: [run(prefix ? `${prefix}:  ` : ""), ...items.flatMap(i => [run(`${box} ${i}`), run("     ")])],
+    spacing: { before: 90 },
+    children: [run(prefix ? `${/[?:]$/.test(prefix) ? prefix : `${prefix}:`}  ` : ""), ...items.flatMap(i => [run(`${box} ${i}`), run("     ")])],
   });
 
   const children: (InstanceType<typeof Paragraph> | InstanceType<typeof Table>)[] = [];
@@ -105,7 +106,7 @@ export async function downloadFormDocx(s: MembershipFormSettings) {
     alignment: AlignmentType.CENTER,
     spacing: { before: 120, after: 60 },
     shading: { type: ShadingType.CLEAR, fill: TEAL, color: "auto" },
-    children: [run(` ${L("title").toUpperCase()} `, { bold: true, color: "FFFFFF", size: 24 })],
+    children: [run(` ${formTitle(s).toUpperCase()} `, { bold: true, color: "FFFFFF", size: 24 })],
   }));
 
   if (s.photo) {
@@ -131,12 +132,15 @@ export async function downloadFormDocx(s: MembershipFormSettings) {
   children.push(blanks([L("formNo"), L("date")]));
 
   children.push(heading(`1. ${L("personal")}`));
+  const show = (f: string) => !(s.hidden ?? []).includes(f as never);
   children.push(blanks([L("name")]));
-  children.push(blanks([L("dob")]));
-  children.push(checks(L("gender"), [L("male"), L("female"), L("other")]));
-  children.push(blanks([L("mobile"), L("email")]));
-  children.push(blanks([L("address")]));
-  children.push(blanks([""]));
+  if (show("dob")) children.push(blanks([L("dob")]));
+  if (show("gender")) children.push(checks(L("gender"), [L("male"), L("female"), L("other")]));
+  children.push(blanks(show("email") ? [L("mobile"), L("email")] : [L("mobile")]));
+  if (show("address")) {
+    children.push(blanks([L("address")]));
+    children.push(blanks([""]));
+  }
 
   children.push(heading(`2. ${L("membership")}`));
   const plans = s.plans.filter(p => p.name.trim() || Number(p.fee) > 0).slice(0, 6)
@@ -170,6 +174,15 @@ export async function downloadFormDocx(s: MembershipFormSettings) {
     children.push(blanks([L("emergencyName"), L("relation"), L("phone")]));
   }
 
+  const questions = cleanQuestions(s.questions);
+  if (questions.length) {
+    children.push(heading(`${n++}. ${L("moreDetails")}`));
+    for (const q of questions) {
+      if (q.type === "text") children.push(blanks([q.label]));
+      else children.push(checks(q.label, q.type === "yesno" ? [L("yes"), L("no")] : choiceOptions(q.options)));
+    }
+  }
+
   children.push(heading(`${n}. ${L("rules")}`));
   ruleLines(s.rules).slice(0, 10).forEach((r, i) => {
     children.push(new Paragraph({ spacing: { before: 40 }, indent: { left: 280, hanging: 280 }, children: [run(`${i + 1}.  ${r}`, { size: size - 1 })] }));
@@ -187,14 +200,14 @@ export async function downloadFormDocx(s: MembershipFormSettings) {
 
   children.push(new Paragraph({
     alignment: AlignmentType.CENTER,
-    spacing: { before: 200 },
+    spacing: { before: tight ? 120 : 200 },
     children: [run("Free form from memberbook.in · Let members fill it on their phone and get fee reminders on WhatsApp", { color: "64748B", size: 16 })],
   }));
 
   const doc = new Document({
     creator: "memberbook.in",
     title: `${s.businessName || "Gym"} membership form`,
-    sections: [{ properties: { page: { margin: { top: 720, bottom: 720, left: 800, right: 800 } } }, children }],
+    sections: [{ properties: { page: { margin: { top: tight ? 560 : 720, bottom: tight ? 480 : 720, left: 800, right: 800 } } }, children }],
   });
   const blob = await Packer.toBlob(doc);
   saveBlob(blob, formFileName(s, "docx"));

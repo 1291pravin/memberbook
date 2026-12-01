@@ -99,6 +99,7 @@
               {{ o.label }}
             </label>
           </div>
+          <FormCustomFields v-model:title="edit.title" v-model:hidden="edit.hidden" v-model:questions="edit.questions" :hindi="edit.hindi" />
           <label class="block">
             <span class="text-sm font-semibold text-slate-700">Admission fee shown on the form (₹, optional)</span>
             <input v-model="edit.admissionFee" type="text" inputmode="numeric" maxlength="6" class="mt-1 w-40 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800" @input="edit.admissionFee = edit.admissionFee.replace(/[^\d]/g, '')">
@@ -159,7 +160,7 @@ interface JoinRequest {
   id: number; name: string; phone: string; email: string | null; gender: string | null; birthDate: string | null; address: string | null;
   planId: number | null; startDate: string | null; goal: string | null; health: string | null; healthNote: string | null;
   emergencyName: string | null; emergencyRelation: string | null; emergencyPhone: string | null;
-  whatsappConsent: boolean; rulesAcceptedAt: string | null; hasPhoto: boolean; status: string; memberId: number | null; createdAt: string;
+  whatsappConsent: boolean; rulesAcceptedAt: string | null; answers: string | null; hasPhoto: boolean; status: string; memberId: number | null; createdAt: string;
 }
 interface JoinFormData { url: string; settings: OnlineFormSettings; plans: JoinPlan[]; pending: JoinRequest[]; done: JoinRequest[]; today: string }
 
@@ -183,7 +184,7 @@ const toggles: { key: "photo" | "goals" | "health" | "emergency" | "hindi"; labe
 ];
 const edit = reactive<OnlineFormSettings>(cleanOnlineSettings(null));
 watch(() => data.value?.settings, (v) => {
-  if (v) Object.assign(edit, v);
+  if (v) Object.assign(edit, JSON.parse(JSON.stringify(v)));
 }, { immediate: true });
 const saving = ref(false);
 const saved = ref(false);
@@ -267,6 +268,9 @@ function seedTool() {
       photo: true,
       rules: edit.rules,
       admissionFee: edit.admissionFee,
+      title: edit.title,
+      hidden: [...edit.hidden],
+      questions: edit.questions.map(q => ({ ...q })),
       plans: (data.value?.plans ?? []).slice(0, 6).map(p => ({ name: p.name, fee: String(Math.round(p.price / 100)), months: p.durationType === "yearly" ? p.durationValue * 12 : p.durationType === "monthly" ? p.durationValue : 1 })),
     };
     localStorage.setItem(FORM_DRAFT_STORAGE_KEY, JSON.stringify({ settings, wantsOnline: false, savedAt: new Date().toISOString() }));
@@ -277,6 +281,14 @@ function seedTool() {
 }
 
 // ── Requests ──
+function parseAnswers(json: string | null): { q: string; a: string }[] {
+  try {
+    return json ? JSON.parse(json) : [];
+  }
+  catch {
+    return [];
+  }
+}
 const waLink = (r: JoinRequest) => `https://wa.me/91${r.phone}`;
 const planName = (id: number | null) => data.value?.plans.find(p => p.id === id)?.name ?? "";
 const healthList = (r: JoinRequest) => (r.health || "").split(",").filter(Boolean).map(k => HEALTH_CONDITIONS.find(c => c.key === k)?.en ?? k);
@@ -300,6 +312,7 @@ function detailRows(r: JoinRequest): [string, string][] {
     ["Emergency", [r.emergencyName, r.emergencyRelation ? `(${r.emergencyRelation})` : "", r.emergencyPhone ? formatPhone(r.emergencyPhone) : ""].filter(Boolean).join(" ")],
     ["Rules", r.rulesAcceptedAt ? "Agreed" : null],
     ["WhatsApp", r.whatsappConsent ? "OK to send reminders" : "Not agreed"],
+    ...parseAnswers(r.answers).map(a => [a.q, a.a] as [string, string]),
   ];
   return rows.filter((x): x is [string, string] => !!x[1]);
 }

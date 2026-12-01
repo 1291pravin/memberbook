@@ -22,6 +22,7 @@ CREATE TABLE `join_requests` (
   `emergency_phone` text,
   `whatsapp_consent` integer DEFAULT false NOT NULL,
   `rules_accepted_at` text,
+  `answers` text,
   `photo_key` text,
   `status` text DEFAULT 'pending' NOT NULL,
   `member_id` integer,

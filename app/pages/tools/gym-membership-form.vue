@@ -11,7 +11,7 @@
         </nav>
         <h1 class="text-3xl sm:text-4xl font-bold leading-tight text-slate-800">Gym membership form maker: free PDF and Word</h1>
         <p class="mt-3 text-lg leading-relaxed text-slate-700 max-w-3xl">
-          Add your gym's name, logo, plans and rules, and download a ready one-page admission form to print. English, or English with Hindi.
+          Add your gym's name, logo, plans and rules, change any field or add your own questions, and download a ready one-page admission form to print. English, or English with Hindi.
           Or let new members fill it on their phone. Free, no sign-up.
         </p>
       </div>
@@ -93,7 +93,12 @@
           </fieldset>
 
           <fieldset>
-            <legend class="text-base font-bold text-slate-800 mb-1">5. Gym rules</legend>
+            <legend class="text-base font-bold text-slate-800 mb-2">5. Edit the form</legend>
+            <FormCustomFields v-model:title="s.title" v-model:hidden="s.hidden" v-model:questions="s.questions" :hindi="s.hindi" />
+          </fieldset>
+
+          <fieldset>
+            <legend class="text-base font-bold text-slate-800 mb-1">6. Gym rules</legend>
             <p class="text-sm text-slate-600 mb-2">One rule per line. Up to 10 fit on the page.</p>
             <textarea v-model="s.rules" rows="7" maxlength="1200" :class="[inputClass, 'leading-relaxed']" />
             <button type="button" class="mt-1 text-sm font-semibold text-primary-700 hover:underline" @click="s.rules = DEFAULT_GYM_RULES">Reset to sample rules</button>

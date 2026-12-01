@@ -10,8 +10,30 @@ export interface FormPlan {
   months: number; // 1, 3, 6, 12
 }
 
+/** A question the gym adds itself. */
+export interface CustomQuestion {
+  label: string;
+  type: "text" | "yesno" | "choice";
+  options: string; // comma-separated, for "choice"
+}
+
+/** Fields an owner can leave off the form. Name and mobile are always asked. */
+export const OPTIONAL_FIELDS = [
+  { key: "dob", label: "Date of birth" },
+  { key: "gender", label: "Gender" },
+  { key: "email", label: "Email" },
+  { key: "address", label: "Address" },
+] as const;
+export type OptionalField = typeof OPTIONAL_FIELDS[number]["key"];
+const OPTIONAL_FIELD_KEYS = OPTIONAL_FIELDS.map(f => f.key) as string[];
+
+export const MAX_QUESTIONS = 5;
+
 /** What the free tool edits. The online form uses the subset in OnlineFormSettings. */
 export interface MembershipFormSettings {
+  title: string; // "" = "Membership Form"
+  hidden: OptionalField[];
+  questions: CustomQuestion[];
   businessName: string;
   address: string;
   phone: string;
@@ -29,6 +51,9 @@ export interface MembershipFormSettings {
 
 /** Saved on the business, used by /join/<token>. Plans come from the business's own plans. */
 export interface OnlineFormSettings {
+  title: string;
+  hidden: OptionalField[];
+  questions: CustomQuestion[];
   hindi: boolean;
   health: boolean;
   emergency: boolean;
@@ -56,6 +81,9 @@ export const DEFAULT_PLANS: FormPlan[] = [
 
 export function defaultFormSettings(): MembershipFormSettings {
   return {
+    title: "",
+    hidden: [],
+    questions: [],
     businessName: "",
     address: "",
     phone: "",
@@ -73,11 +101,37 @@ export function defaultFormSettings(): MembershipFormSettings {
 }
 
 export function defaultOnlineSettings(): OnlineFormSettings {
-  return { hindi: false, health: true, emergency: true, goals: true, photo: true, admissionFee: "", rules: DEFAULT_GYM_RULES };
+  return { title: "", hidden: [], questions: [], hindi: false, health: true, emergency: true, goals: true, photo: true, admissionFee: "", rules: DEFAULT_GYM_RULES };
 }
 
 const bool = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fallback);
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+
+/** Keep up to 5 questions with a label; choices need at least two options. */
+export function cleanQuestions(raw: unknown): CustomQuestion[] {
+  if (!Array.isArray(raw)) return [];
+  const out: CustomQuestion[] = [];
+  for (const q of raw.slice(0, MAX_QUESTIONS * 2)) {
+    if (!q || typeof q !== "object") continue;
+    const r = q as Record<string, unknown>;
+    const label = str(r.label, 80).trim();
+    if (!label) continue;
+    let type: CustomQuestion["type"] = r.type === "yesno" || r.type === "choice" ? r.type : "text";
+    const options = choiceOptions(str(r.options, 200)).join(", ");
+    if (type === "choice" && choiceOptions(options).length < 2) type = "text";
+    out.push({ label, type, options: type === "choice" ? options : "" });
+    if (out.length >= MAX_QUESTIONS) break;
+  }
+  return out;
+}
+
+export function choiceOptions(options: string): string[] {
+  return options.split(",").map(o => o.trim().slice(0, 40)).filter(Boolean).slice(0, 8);
+}
+
+export function cleanHidden(raw: unknown): OptionalField[] {
+  return Array.isArray(raw) ? [...new Set(raw.filter((k): k is OptionalField => typeof k === "string" && OPTIONAL_FIELD_KEYS.includes(k)))] : [];
+}
 
 /** Clean settings from a browser or the database. Never throws. */
 export function cleanOnlineSettings(raw: unknown): OnlineFormSettings {
@@ -86,6 +140,9 @@ export function cleanOnlineSettings(raw: unknown): OnlineFormSettings {
   const r = raw as Record<string, unknown>;
   const rules = str(r.rules, 1500).split("\n").map(l => l.trim()).filter(Boolean).slice(0, 12).join("\n");
   return {
+    title: str(r.title, 50).trim(),
+    hidden: cleanHidden(r.hidden),
+    questions: cleanQuestions(r.questions),
     hindi: bool(r.hindi, d.hindi),
     health: bool(r.health, d.health),
     emergency: bool(r.emergency, d.emergency),
@@ -185,9 +242,17 @@ export const FORM_LABELS = {
   staffSign: { en: "Staff sign", hi: "स्टाफ हस्ताक्षर" },
   month: { en: "month", hi: "महीना" },
   months: { en: "months", hi: "महीने" },
+  yes: { en: "Yes", hi: "हाँ" },
+  no: { en: "No", hi: "नहीं" },
+  moreDetails: { en: "More details", hi: "अन्य जानकारी" },
 } as const;
 
 export type FormLabelKey = keyof typeof FORM_LABELS;
+
+/** The form's heading: the owner's own title, or "Membership Form" (with Hindi when on). */
+export function formTitle(s: { title?: string; hindi: boolean }): string {
+  return s.title?.trim() || formLabel("title", s.hindi);
+}
 
 export function formLabel(key: FormLabelKey, hindi: boolean): string {
   const l = FORM_LABELS[key];

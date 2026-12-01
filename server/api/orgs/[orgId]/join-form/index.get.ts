@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
     emergencyPhone: schema.joinRequests.emergencyPhone,
     whatsappConsent: schema.joinRequests.whatsappConsent,
     rulesAcceptedAt: schema.joinRequests.rulesAcceptedAt,
+    answers: schema.joinRequests.answers,
     photoKey: schema.joinRequests.photoKey,
     status: schema.joinRequests.status,
     memberId: schema.joinRequests.memberId,

@@ -1,6 +1,6 @@
 import { and, eq, gte, sql } from "drizzle-orm";
 import { blob, ensureBlob } from "@nuxthub/blob";
-import { GOAL_KEYS, HEALTH_KEYS } from "~~/shared/utils/membership-form";
+import { GOAL_KEYS, HEALTH_KEYS, choiceOptions } from "~~/shared/utils/membership-form";
 import { normalizePhone, validatePhone } from "~~/shared/utils/phone";
 
 const MAX_PER_ORG_PER_DAY = 60;
@@ -68,6 +68,15 @@ export default defineEventHandler(async (event) => {
     }
   }
 
+  // The owner's own questions: q0..q4, matched to the form's current questions.
+  const answers: { q: string; a: string }[] = [];
+  s.questions.forEach((q, i) => {
+    let a = text(form.get(`q${i}`), 200);
+    if (q.type === "yesno" && a && !["Yes", "No"].includes(a)) a = "";
+    if (q.type === "choice" && a && !choiceOptions(q.options).includes(a)) a = "";
+    if (a) answers.push({ q: q.label, a });
+  });
+
   if (form.get("rulesAccepted") !== "1") fail("Please agree to the rules to send the form");
   const whatsappConsent = form.get("whatsappConsent") === "1";
 
@@ -106,6 +115,7 @@ export default defineEventHandler(async (event) => {
     emergencyPhone,
     whatsappConsent,
     rulesAcceptedAt: new Date().toISOString(),
+    answers: answers.length ? JSON.stringify(answers) : null,
   }).returning({ id: schema.joinRequests.id });
 
   if (hasPhoto) {

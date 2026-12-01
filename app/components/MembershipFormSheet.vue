@@ -7,7 +7,7 @@
         <div class="mf-biz">{{ s.businessName || 'Your Gym Name' }}</div>
         <div v-if="s.address" class="mf-sub">{{ s.address }}</div>
         <div v-if="s.phone" class="mf-sub">{{ L('phone') }}: {{ s.phone }}</div>
-        <div class="mf-title">{{ L('title') }}</div>
+        <div class="mf-title">{{ formTitle(s) }}</div>
       </div>
       <div v-if="s.photo" class="mf-photo">{{ L('photo') }}</div>
     </header>
@@ -20,9 +20,9 @@
     <section>
       <h3>1. {{ L('personal') }}</h3>
       <div class="mf-field"><span>{{ L('name') }}</span><i /></div>
-      <div class="mf-row">
-        <div class="mf-field"><span>{{ L('dob') }}</span><i /></div>
-        <div class="mf-field mf-auto">
+      <div v-if="show('dob') || show('gender')" class="mf-row">
+        <div v-if="show('dob')" class="mf-field"><span>{{ L('dob') }}</span><i /></div>
+        <div v-if="show('gender')" class="mf-field mf-auto">
           <span>{{ L('gender') }}</span>
           <b class="mf-box" />{{ L('male') }}
           <b class="mf-box" />{{ L('female') }}
@@ -31,10 +31,12 @@
       </div>
       <div class="mf-row">
         <div class="mf-field"><span>{{ L('mobile') }}</span><i /></div>
-        <div class="mf-field"><span>{{ L('email') }}</span><i /></div>
+        <div v-if="show('email')" class="mf-field"><span>{{ L('email') }}</span><i /></div>
       </div>
-      <div class="mf-field"><span>{{ L('address') }}</span><i /></div>
-      <div class="mf-field"><i /></div>
+      <template v-if="show('address')">
+        <div class="mf-field"><span>{{ L('address') }}</span><i /></div>
+        <div class="mf-field"><i /></div>
+      </template>
     </section>
 
     <section>
@@ -60,7 +62,7 @@
       </div>
     </section>
 
-    <section v-if="s.health">
+    <section v-show="s.health">
       <h3>{{ n('health') }}. {{ L('health') }}</h3>
       <p class="mf-note">{{ L('healthAsk') }}</p>
       <div class="mf-grid">
@@ -70,13 +72,24 @@
       <p class="mf-note mf-declare"><b class="mf-box" />{{ L('healthDeclare') }}</p>
     </section>
 
-    <section v-if="s.emergency">
+    <section v-show="s.emergency">
       <h3>{{ n('emergency') }}. {{ L('emergency') }}</h3>
       <div class="mf-row">
         <div class="mf-field"><span>{{ L('emergencyName') }}</span><i /></div>
         <div class="mf-field mf-narrow"><span>{{ L('relation') }}</span><i /></div>
         <div class="mf-field"><span>{{ L('phone') }}</span><i /></div>
       </div>
+    </section>
+
+    <section v-show="questions.length">
+      <h3>{{ n('more') }}. {{ L('moreDetails') }}</h3>
+      <template v-for="(q, i) in questions" :key="i">
+        <div v-if="q.type === 'text'" class="mf-field"><span>{{ q.label }}</span><i /></div>
+        <div v-else class="mf-plans">
+          <span class="mf-label">{{ withColon(q.label) }}</span>
+          <span v-for="o in (q.type === 'yesno' ? [L('yes'), L('no')] : choiceOptions(q.options))" :key="o" class="mf-plan"><b class="mf-box" />{{ o }}</span>
+        </div>
+      </template>
     </section>
 
     <section>
@@ -92,7 +105,7 @@
       </div>
     </section>
 
-    <section v-if="s.officeUse" class="mf-office">
+    <div v-show="s.officeUse" class="mf-office">
       <div class="mf-office-title">{{ L('officeUse') }}</div>
       <div class="mf-row">
         <div class="mf-field"><span>{{ L('receiptNo') }}</span><i /></div>
@@ -100,7 +113,7 @@
         <div class="mf-field mf-narrow"><span>{{ L('mode') }}</span><i /></div>
         <div class="mf-field"><span>{{ L('staffSign') }}</span><i /></div>
       </div>
-    </section>
+    </div>
 
     <footer v-if="brand" class="mf-foot">
       Free form from memberbook.in · Let members fill it on their phone and get fee reminders on WhatsApp
@@ -109,8 +122,8 @@
 </template>
 
 <script setup lang="ts">
-import type { MembershipFormSettings, FormLabelKey } from "~~/shared/utils/membership-form";
-import { FITNESS_GOALS, HEALTH_CONDITIONS, bilingual, formLabel, formFeeLabel, planDurationLabel, ruleLines } from "~~/shared/utils/membership-form";
+import type { MembershipFormSettings, FormLabelKey, OptionalField } from "~~/shared/utils/membership-form";
+import { FITNESS_GOALS, HEALTH_CONDITIONS, bilingual, choiceOptions, cleanQuestions, formLabel, formFeeLabel, formTitle, planDurationLabel, ruleLines } from "~~/shared/utils/membership-form";
 
 const props = withDefaults(defineProps<{ settings: MembershipFormSettings; brand?: boolean }>(), { brand: true });
 const s = computed(() => props.settings);
@@ -118,14 +131,19 @@ const L = (key: FormLabelKey) => formLabel(key, s.value.hindi);
 const B = (item: { en: string; hi: string }) => bilingual(item, s.value.hindi);
 const plans = computed(() => s.value.plans.filter(p => p.name.trim() || Number(p.fee) > 0).slice(0, 6));
 const rules = computed(() => ruleLines(s.value.rules).slice(0, 10));
+const questions = computed(() => cleanQuestions(s.value.questions));
+const withColon = (label: string) => (/[?:]$/.test(label) ? label : `${label}:`);
+const show = (field: OptionalField) => !(s.value.hidden ?? []).includes(field);
 
 /** Section numbers shift when optional sections are off. */
-function n(section: "health" | "emergency" | "rules") {
+function n(section: "health" | "emergency" | "more" | "rules") {
   let i = 3;
   if (section === "health") return i;
   if (s.value.health) i++;
   if (section === "emergency") return i;
   if (s.value.emergency) i++;
+  if (section === "more") return i;
+  if (questions.value.length) i++;
   return i;
 }
 </script>

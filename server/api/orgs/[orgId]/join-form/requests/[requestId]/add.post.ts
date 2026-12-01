@@ -31,6 +31,12 @@ export default defineEventHandler(async (event) => {
   if (req.emergencyName || req.emergencyPhone) {
     notes.push(`Emergency contact: ${[req.emergencyName, req.emergencyRelation ? `(${req.emergencyRelation})` : null, req.emergencyPhone].filter(Boolean).join(" ")}`);
   }
+  try {
+    for (const a of JSON.parse(req.answers || "[]") as { q: string; a: string }[]) notes.push(`${a.q}: ${a.a}`);
+  }
+  catch {
+    // no answers
+  }
   notes.push(`Joining form ${req.createdAt.slice(0, 10)}: agreed to rules${req.whatsappConsent ? ", OK with WhatsApp reminders" : ", did NOT tick WhatsApp reminders"}`);
 
   try {
