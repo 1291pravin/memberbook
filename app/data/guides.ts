@@ -33,6 +33,15 @@ export interface Guide {
   publishedISO: string;
   updatedISO: string;
   related?: string[];
+  /** Free files to download, shown in a box under the short answer. */
+  downloads?: GuideDownloads;
+}
+
+export interface GuideDownloads {
+  heading: string;
+  text: string;
+  preview: string; // image path
+  files: { label: string; href: string; kind: "pdf" | "word" }[];
 }
 
 export const guideCategories: Record<GuideCategory, { label: string; blurb: string }> = {
@@ -368,6 +377,17 @@ Dhanyavaad, {Institute}</div>
     metaTitle: "Gym Membership Form Format: Free Template for India",
     description: "A free gym membership form format for Indian gyms: member details, plan and fee, health declaration, emergency contact and consent. Copy it, print it, or go paperless.",
     answer: "A gym membership form should collect the member's name, phone, date of birth and address, the plan, start date and fee paid, a short health declaration, an emergency contact, and the member's signature agreeing to the gym rules.",
+    downloads: {
+      heading: "Download the free gym membership form",
+      text: "A ready one-page A4 form with every section below. Print the PDF as it is, or open the Word file to add your gym's name, plans and rules.",
+      preview: "/templates/gym-membership-form-preview.webp",
+      files: [
+        { label: "PDF (English)", href: "/templates/gym-membership-form.pdf", kind: "pdf" },
+        { label: "Word (English)", href: "/templates/gym-membership-form.docx", kind: "word" },
+        { label: "PDF (English + Hindi)", href: "/templates/gym-membership-form-hindi.pdf", kind: "pdf" },
+        { label: "Word (English + Hindi)", href: "/templates/gym-membership-form-hindi.docx", kind: "word" },
+      ],
+    },
     content: `
 <h2>Sections to include</h2>
 <h3>1. Member details</h3>
@@ -406,9 +426,10 @@ Dhanyavaad, {Institute}</div>
     faqs: [
       { q: "Is a health declaration necessary on a gym form?", a: "It is strongly advised. It makes members think about their health before training and gives trainers information they need. It is not a substitute for a doctor's advice." },
       { q: "Should I ask for consent for WhatsApp messages?", a: "Yes. A line asking the member to agree to fee reminders and updates on WhatsApp keeps you on the right side of WhatsApp's rules and the member's expectations." },
+      { q: "Can I download this gym membership form for free?", a: "Yes. The form on this page is free to download as a PDF to print, or as a Word file you can edit. Both come in English, or English with Hindi. No sign-up needed." },
     ],
     publishedISO: PUBLISHED,
-    updatedISO: PUBLISHED,
+    updatedISO: "2026-12-01",
     related: ["fee-reminder-message-templates", "free-vs-paid-gym-software-india", "memberbook-vs-excel-register"],
   },
 
