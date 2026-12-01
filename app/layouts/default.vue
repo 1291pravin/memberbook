@@ -114,6 +114,7 @@
           <div>
             <h2 class="footer-h">Product</h2>
             <ul>
+              <li><NuxtLink to="/member-management-software">Member management software</NuxtLink></li>
               <li><NuxtLink to="/features">Features</NuxtLink></li>
               <li><NuxtLink to="/#pricing">Pricing</NuxtLink></li>
               <li><NuxtLink to="/tools">Free tools</NuxtLink></li>

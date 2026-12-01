@@ -79,7 +79,7 @@
           <NuxtLink to="/gym">gyms</NuxtLink>,
           <NuxtLink to="/library">libraries</NuxtLink> and
           <NuxtLink to="/tuition">coaching centres</NuxtLink>.
-          Looking for <NuxtLink to="/member-book">Member Book software</NuxtLink>?
+          See how our <NuxtLink to="/member-management-software">member management software</NuxtLink> works, or look up <NuxtLink to="/member-book">Member Book software</NuxtLink>.
         </p>
       </div>
     </section>

@@ -83,17 +83,6 @@
       </div>
     </section>
 
-    <!-- Testimonial -->
-    <section class="py-16 px-4 bg-slate-50">
-      <div class="max-w-2xl mx-auto text-center">
-        <div class="text-5xl mb-4">💬</div>
-        <blockquote class="text-lg text-slate-700 italic mb-4">
-          "Before MemberBook, I was spending 2 hours daily managing student records and sending fee reminders. Now it takes just 10 minutes. I can focus more on teaching."
-        </blockquote>
-        <div class="font-semibold text-slate-800">Rajesh Kumar</div>
-        <div class="text-sm text-slate-600">Math Coaching Center, Delhi</div>
-      </div>
-    </section>
 
     <LocalCityLinks kind="coaching" />
 
