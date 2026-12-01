@@ -50,13 +50,13 @@
 
           <fieldset class="space-y-3">
             <legend class="text-base font-bold text-slate-800 mb-1">2. Plans and fees</legend>
-            <div v-for="(p, i) in s.plans" :key="i" class="flex items-center gap-2">
-              <input v-model="p.name" type="text" maxlength="30" placeholder="Plan name" aria-label="Plan name" :class="[inputClass, 'mt-0 min-w-0 flex-1']">
-              <div class="relative w-24 shrink-0">
+            <div v-for="(p, i) in s.plans" :key="i" class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+              <input v-model="p.name" type="text" maxlength="30" placeholder="Plan name" aria-label="Plan name" :class="[inputClass, 'mt-0 min-w-0 basis-full sm:basis-0 sm:flex-1']">
+              <div class="relative min-w-0 flex-1 sm:w-24 sm:flex-none">
                 <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-600">₹</span>
                 <input v-model="p.fee" type="text" inputmode="numeric" maxlength="7" placeholder="Fee" aria-label="Fee in rupees" :class="[inputClass, 'mt-0 pl-6']" @input="p.fee = p.fee.replace(/[^\d]/g, '')">
               </div>
-              <select v-model.number="p.months" aria-label="Plan length" :class="[inputClass, 'mt-0 w-24 shrink-0 px-2']">
+              <select v-model.number="p.months" aria-label="Plan length" :class="[selectClass, 'mt-0 min-w-0 flex-1 px-2 sm:w-28 sm:flex-none']">
                 <option v-for="m in [1, 2, 3, 6, 12]" :key="m" :value="m">{{ m }} {{ m === 1 ? 'month' : 'months' }}</option>
               </select>
               <button type="button" class="shrink-0 rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label="Remove plan" @click="s.plans.splice(i, 1)">
@@ -198,6 +198,7 @@ const appUrl = config.public.appUrl || "https://memberbook.in";
 const pageUrl = `${appUrl}/tools/gym-membership-form`;
 
 const inputClass = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder-slate-500 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/20";
+const selectClass = inputClass.replace("w-full ", "");
 const chip = (on: boolean) => `rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${on ? "border-primary-600 bg-primary-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`;
 
 const sectionOptions: { key: "photo" | "goals" | "health" | "emergency" | "officeUse"; label: string }[] = [
