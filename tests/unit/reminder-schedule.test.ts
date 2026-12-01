@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { addDaysToDate, todayIST } from "../../server/utils/dates";
+import { payDueDate, reminderHorizon, reminderStartReached, remindersPaused, PAUSED_INDEFINITELY } from "../../server/utils/collections";
 
 vi.stubGlobal("addDaysToDate", addDaysToDate);
 vi.stubGlobal("todayIST", todayIST);
-import { payDueDate, reminderHorizon, reminderStartReached, remindersPaused, PAUSED_INDEFINITELY } from "../../server/utils/collections";
 
 describe("reminder schedule", () => {
   it("a renewal is due the day after the paid period ends; a balance on its due date", () => {
