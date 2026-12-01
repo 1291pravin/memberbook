@@ -215,7 +215,11 @@ function prettyDate(d: string) {
 const statusLine = computed(() => {
   const p = data.value?.plan;
   if (!p || p.plan === "free") return null;
-  if (p.inTrial && p.trialEndsOn) return { ok: true, text: `Free trial until ${prettyDate(p.trialEndsOn)}` };
+  if (p.inTrial && p.trialEndsOn) {
+    // Paid during the trial: the paid period starts when the trial ends.
+    const paidAfter = p.paidUntil && p.paidUntil > p.trialEndsOn ? `, then paid until ${prettyDate(p.paidUntil)}` : "";
+    return { ok: true, text: `Free trial until ${prettyDate(p.trialEndsOn)}${paidAfter}` };
+  }
   if (p.paid && p.paidUntil) return { ok: true, text: `Paid until ${prettyDate(p.paidUntil)}` };
   return { ok: false, text: "Waiting for payment. Pay the bill above to start." };
 });

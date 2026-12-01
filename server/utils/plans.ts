@@ -1,5 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@nuxthub/db";
+import { todayIST } from "./dates";
 
 /**
  * Which plan a business is on, read from its prepaid plan rows in org_add_ons
@@ -33,6 +34,11 @@ async function planRows(orgId: number) {
   return { autopilot: byKey.get("auto_reminders"), pro: byKey.get("pro") };
 }
 
+/** Today (IST) is inside a free trial that ends on `trialEndsOn`. */
+export function isTrialDay(trialEndsOn: string | null | undefined) {
+  return Boolean(trialEndsOn && todayIST() <= trialEndsOn);
+}
+
 function trialUsed(row: PlanRow | undefined) {
   return Boolean(row?.trialEndsOn || row?.paidUntil);
 }
@@ -51,7 +57,10 @@ export async function getOrgPlan(orgId: number): Promise<OrgPlanState> {
     price: row?.price ?? 0,
     paid,
     paidUntil: row?.paidUntil ?? null,
-    inTrial: paid && Boolean(row?.trialEndsOn) && row?.paidUntil === row?.trialEndsOn,
+    // By date, not by paid_until == trial_ends_on: an owner who pays during the
+    // trial (or carries paid days over) is still in the trial until it ends, so
+    // the trial's own allowance and free sends still apply.
+    inTrial: paid && isTrialDay(row?.trialEndsOn),
     trialEndsOn: row?.trialEndsOn ?? null,
     reminderLimit: def.reminders,
     addOnKey: def.addOnKey,
@@ -68,9 +77,11 @@ export async function isProPaid(orgId: number) {
 /** Per-day value of a plan row's remaining paid (not trial) days, for switching plans. */
 function remainingCreditPaise(row: PlanRow | undefined) {
   if (!row || row.status !== "active" || !isPrepaidActive(row.paidUntil)) return 0;
-  // Trial days are free: nothing to carry over.
-  if (row.trialEndsOn && row.paidUntil === row.trialEndsOn) return 0;
-  const days = daysBetween(todayIST(), row.paidUntil!) + 1;
+  // Trial days are free: only the paid days after the trial carry over.
+  const today = todayIST();
+  const from = row.trialEndsOn && row.trialEndsOn >= today ? addDaysToDate(row.trialEndsOn, 1) : today;
+  if (from > row.paidUntil!) return 0;
+  const days = daysBetween(from, row.paidUntil!) + 1;
   const perDay = row.price / cycleDays((row.billingCycle as BillingCycle) || "monthly");
   return Math.max(0, Math.floor(days * perDay));
 }

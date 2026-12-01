@@ -23,6 +23,8 @@ const TEMPLATE_LOOKUP_RESERVE = 3;
 const PENDING_KEY = "reminders_pending_day";
 const LOCK_KEY = "reminders_run_lock";
 const LOCK_TTL_MS = 5 * 60000;
+/** A send that failed before reaching WhatsApp (e.g. the subrequest limit) is retried after this long. */
+export const SYSTEM_FAIL_RETRY_MS = 3600000;
 
 export interface ReminderRunResult {
   orgs: number;
@@ -85,16 +87,28 @@ export async function runReminderSends(budget: number): Promise<ReminderRunResul
     if (!org?.upiId) continue;
     const sending = await reminderSending(id);
     if (!sending.available || sending.blocked) continue;
-    // Shared number: stop at the monthly allowance (Meta bills us per message).
-    const cap = sending.usage ? Math.max(0, sending.usage.limit - sending.usage.used) : 200;
+    // The free trial stops at its allowance. Paid months keep sending past it
+    // and the extras are billed next month (generateExtraReminderBills), as the
+    // plan promises; 200 a day per business stays as a safety limit.
+    const cap = sending.usage?.kind === "trial" ? Math.max(0, sending.usage.limit - sending.usage.used) : 200;
 
     const items = await getCollections(id, org.reminderDaysBefore);
-    const due = items.filter(i =>
-      normalizeIndianPhone(i.memberPhone)
-      && !i.claimedAt
-      && i.remindersSent < MAX_AUTO_REMINDERS
-      && (!i.lastAttemptAt || Date.now() - new Date(i.lastAttemptAt).getTime() >= gapMs),
-    ).slice(0, Math.min(200, cap));
+    // One fee reminder per member per day: a member with an old balance and a
+    // renewal coming up would otherwise get two messages the same morning.
+    const remindedToday = new Set(items
+      .filter(i => i.lastAttemptAt && Date.now() - new Date(i.lastAttemptAt).getTime() < 20 * 3600000)
+      .map(i => i.memberId));
+    const due = items.filter((i) => {
+      const ok = normalizeIndianPhone(i.memberPhone)
+        && !i.claimedAt
+        && i.remindersSent < MAX_AUTO_REMINDERS
+        && !remindedToday.has(i.memberId)
+        && (!i.lastAttemptAt || Date.now() - new Date(i.lastAttemptAt).getTime() >= gapMs)
+        // A send that failed on our side (never reached WhatsApp) is retried after an hour, not 3 days.
+        && (!i.lastSystemFailAt || Date.now() - new Date(i.lastSystemFailAt).getTime() >= SYSTEM_FAIL_RETRY_MS);
+      if (ok) remindedToday.add(i.memberId);
+      return ok;
+    }).slice(0, Math.min(200, cap));
 
     const toSend = due.slice(0, left);
     if (toSend.length < due.length) out.more = true;

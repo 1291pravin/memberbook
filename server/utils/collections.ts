@@ -27,8 +27,14 @@ export interface CollectionItem {
   overdue: boolean;
   remindersSent: number;
   lastRemindedAt: string | null;
-  /** Includes failed sends, so automatic retries keep their gap. */
+  /**
+   * Includes sends WhatsApp rejected, so automatic retries keep their gap. A
+   * send that never reached WhatsApp (our own error, such as Cloudflare's
+   * subrequest limit) is in lastSystemFailAt instead.
+   */
   lastAttemptAt: string | null;
+  /** Last send that failed before reaching WhatsApp (retried sooner). */
+  lastSystemFailAt: string | null;
   claimedAt: string | null;
   payToken: string | null;
 }
@@ -158,6 +164,7 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
       remindersSent: 0,
       lastRemindedAt: null,
       lastAttemptAt: null,
+      lastSystemFailAt: null,
       claimedAt: null,
       payToken: null,
     });
@@ -183,6 +190,7 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
       remindersSent: 0,
       lastRemindedAt: null,
       lastAttemptAt: null,
+      lastSystemFailAt: null,
       claimedAt: null,
       payToken: null,
     });
@@ -198,7 +206,10 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
         kind: schema.reminderLogs.kind,
         count: sql<number>`SUM(CASE WHEN ${schema.reminderLogs.status} != 'failed' THEN 1 ELSE 0 END)`,
         last: sql<string | null>`MAX(CASE WHEN ${schema.reminderLogs.status} != 'failed' THEN ${schema.reminderLogs.createdAt} END)`,
-        lastAttempt: sql<string>`MAX(${schema.reminderLogs.createdAt})`,
+        // WhatsApp's own rejections carry its numeric error code (e.g. "131026 ...");
+        // anything else (a thrown error, "0: Too many subrequests") never reached it.
+        lastAttempt: sql<string | null>`MAX(CASE WHEN ${schema.reminderLogs.status} != 'failed' OR ${schema.reminderLogs.error} GLOB '[1-9]*' THEN ${schema.reminderLogs.createdAt} END)`,
+        lastSystemFail: sql<string | null>`MAX(CASE WHEN ${schema.reminderLogs.status} = 'failed' AND (${schema.reminderLogs.error} IS NULL OR ${schema.reminderLogs.error} NOT GLOB '[1-9]*') THEN ${schema.reminderLogs.createdAt} END)`,
       })
       .from(schema.reminderLogs)
       .where(and(
@@ -224,6 +235,7 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
       item.remindersSent = Number(log.count ?? 0);
       item.lastRemindedAt = log.last;
       item.lastAttemptAt = log.lastAttempt;
+      item.lastSystemFailAt = log.lastSystemFail;
     }
     const link = linksByKey.get(item.key);
     if (link && link.status === "open") {

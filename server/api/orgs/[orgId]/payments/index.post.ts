@@ -20,7 +20,12 @@ export default defineEventHandler(async (event) => {
     .limit(1);
   if (!member) throw createError({ statusCode: 404, statusMessage: "Member not found" });
 
-  const subscription = body.subscriptionId ? await getPaymentSubscription(body.subscriptionId, memberId, access.orgId) : null;
+  // No subscription picked (the Payments page form): link it to the member's
+  // open balance, so reminders and "Fees due" stop asking for money already paid.
+  // An explicit null ("Not linked to a subscription") is left unlinked.
+  const subscription = body.subscriptionId
+    ? await getPaymentSubscription(body.subscriptionId, memberId, access.orgId)
+    : body.subscriptionId === undefined ? await findOpenSubscriptionForPayment(memberId, access.orgId, amount) : null;
   if (body.subscriptionId && !subscription) {
     throw createError({ statusCode: 400, statusMessage: "Subscription does not belong to this member" });
   }

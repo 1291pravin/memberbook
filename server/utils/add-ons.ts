@@ -134,7 +134,7 @@ export async function isPrepaidAddOnPaid(orgId: number, key: AddOnKey) {
     paid,
     paidUntil: row?.paidUntil ?? null,
     // Still inside the free trial: paid-up only because of the trial days.
-    inTrial: paid && Boolean(row?.trialEndsOn) && row?.paidUntil === row?.trialEndsOn,
+    inTrial: paid && isTrialDay(row?.trialEndsOn),
     trialEndsOn: row?.trialEndsOn ?? null,
   };
 }
