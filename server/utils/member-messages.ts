@@ -44,14 +44,18 @@ async function latestSubscriptions(orgId: number, memberIds: number[]): Promise<
 
 /** Members whose birthday is today (IST) and who haven't had a wish in the last 300 days. */
 export async function birthdayCandidates(orgId: number): Promise<Candidate[]> {
-  const mmdd = todayIST().slice(5);
+  const today = todayIST();
+  const mmdd = today.slice(5);
+  // 29 Feb birthdays are wished on 28 Feb in years without a 29th.
+  const days = [mmdd];
+  if (mmdd === "02-28" && addDaysToDate(today, 1).slice(5) === "03-01") days.push("02-29");
   const rows = await db.select({ id: schema.members.id, name: schema.members.name, phone: schema.members.phone })
     .from(schema.members)
     .where(and(
       eq(schema.members.orgId, orgId),
       eq(schema.members.status, "active"),
       isNotNull(schema.members.birthDate),
-      sql`substr(${schema.members.birthDate}, 6, 5) = ${mmdd}`,
+      inArray(sql`substr(${schema.members.birthDate}, 6, 5)`, days),
     ))
     .limit(100);
   if (rows.length === 0) return [];

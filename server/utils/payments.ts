@@ -78,3 +78,22 @@ export async function getPaymentSubscription(subscriptionId: unknown, memberId: 
 
   return subscription ?? null;
 }
+
+/**
+ * A payment recorded without picking a subscription (the Payments page's
+ * "Record payment" has no subscription field) used to stay unlinked, so the
+ * member's balance never went down and fee reminders kept asking for the full
+ * amount (Ajay, Absolute Fit, Nov 2026). Link it to the member's oldest
+ * subscription that still has a balance at least this big. Returns null when
+ * nothing fits, and the payment stays unlinked as before.
+ */
+export async function findOpenSubscriptionForPayment(memberId: number, orgId: number, amount: number) {
+  const [row] = await db.all<{ id: number }>(sql`
+    SELECT ms.id FROM member_subscriptions ms
+    WHERE ms.member_id = ${memberId} AND ms.org_id = ${orgId} AND ms.status != 'cancelled'
+      AND ms.amount - COALESCE((SELECT SUM(p.amount) FROM payments p
+        WHERE p.subscription_id = ms.id AND p.org_id = ms.org_id), 0) >= ${amount}
+    ORDER BY ms.start_date, ms.id
+    LIMIT 1`);
+  return row ? getPaymentSubscription(row.id, memberId, orgId) : null;
+}
