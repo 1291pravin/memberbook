@@ -24,10 +24,18 @@ export async function getOwnerReminderReport(orgId: number) {
       ORDER BY name LIMIT 200`),
   ]);
   const stoppedIds = new Set(stoppedRows.map(m => m.id));
+  // Members who tapped "I have paid" and the owner hasn't confirmed yet.
+  const claimRows = await db.all<{ member_id: number; claimed_at: string }>(sql`
+    SELECT member_id, MAX(claimed_at) AS claimed_at FROM payment_links
+    WHERE org_id = ${orgId} AND status = 'open' AND claimed_at IS NOT NULL GROUP BY member_id`);
+  const claims = new Map(claimRows.map(c => [c.member_id, c.claimed_at]));
   const listFrom = new Date(Date.now() - LIST_DAYS * 86400000).toISOString();
   // Only reminders MemberBook sent by WhatsApp: tap-to-send ones went from the
   // owner's own phone, have no ticks, and would make the counts not add up.
   const reminders = history.filter(r => r.createdAt >= listFrom && r.channel === "whatsapp_api");
+  // Newest reminder per member (history is newest first).
+  const firstOfMember = new Map<number, number>();
+  for (const r of reminders) if (!firstOfMember.has(r.memberId)) firstOfMember.set(r.memberId, r.id);
 
   // The same period the allowance is counted over: the whole free trial, or
   // this IST month on a paid plan (or the business's own number).
@@ -75,6 +83,7 @@ export async function getOwnerReminderReport(orgId: number) {
     month,
     previous: previous && previous.total ? { label: new Date(`${lastMonthStart}T12:00:00+05:30`).toLocaleDateString("en-IN", { month: "long", timeZone: "Asia/Kolkata" }), ...previous } : null,
     listDays: LIST_DAYS,
+    saysPaidCount: claims.size,
     // The owner's reminder settings (the card at the top of the page).
     schedule: {
       autoOn: !!org?.autoRemindersEnabled,
@@ -102,6 +111,8 @@ export async function getOwnerReminderReport(orgId: number) {
       replies: r.replies,
       paidAfter: r.paidAfter,
       stopped: stoppedIds.has(r.memberId),
+      // Only the newest reminder per member carries the claim (it's one claim, not one per reminder).
+      saysPaidAt: !r.paidAfter && claims.has(r.memberId) && firstOfMember.get(r.memberId) === r.id ? claims.get(r.memberId)! : null,
     })),
   };
 }
@@ -169,8 +180,43 @@ export async function emailOwnerAboutReminderReply(phone: string, body: string, 
 
 /** Run after the webhook responds, never failing it. */
 export function emailOwnerAboutReminderReplySoon(event: H3Event, phone: string, body: string, receivedAt: string, messageId: number) {
-  const job = emailOwnerAboutReminderReply(phone, body, receivedAt, messageId).catch(err => console.error("[reminder-reply-email]", err));
+  runSoon(event, emailOwnerAboutReminderReply(phone, body, receivedAt, messageId).catch(err => console.error("[reminder-reply-email]", err)));
+}
+
+/** Finish a job after the response is sent (Cloudflare waitUntil). */
+export function runSoon(event: H3Event, job: Promise<unknown>) {
   const ctx = event.context.cloudflare?.context as { waitUntil?: (p: Promise<unknown>) => void } | undefined;
   if (ctx?.waitUntil) ctx.waitUntil(job);
   else if (typeof event.waitUntil === "function") event.waitUntil(job);
+}
+
+export function paidClaimEmailText(opts: { ownerName: string | null; businessName: string; memberName: string; what: string; amount: string; at: string }) {
+  const hi = firstName(opts.ownerName);
+  return [
+    hi ? `Hi ${hi},` : "Hello,",
+    `${opts.memberName} tapped "I have paid" on the pay link for ${opts.amount} (${opts.what}) at ${opts.at}.`,
+    "Please check your UPI app or bank for the money. Once you see it, tap Confirm paid so it's recorded and their receipt is right.",
+    `[Check and confirm](${APP}/dashboard/collections)`,
+    "Until you confirm, MemberBook stops sending them reminders for this fee. If the money hasn't come, give them a call.",
+  ].join("\n\n");
+}
+
+/** A member tapped "I have paid": email the business's owners once for that pay link. */
+export async function emailOwnerAboutPaidClaim(c: { orgId: number; memberName: string; planName: string; kind: string; amount: number; claimedAt: string }) {
+  const rows = await db.all<{ email: string | null; name: string | null; org_name: string }>(sql`
+    SELECT u.email, u.name, o.name AS org_name FROM org_memberships om
+    JOIN users u ON u.id = om.user_id JOIN organizations o ON o.id = om.org_id
+    WHERE om.org_id = ${c.orgId} AND om.role = 'owner'`);
+  const at = new Date(c.claimedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  const what = `${c.planName} ${c.kind === "renewal" ? "renewal" : "balance"}`;
+  for (const o of rows) {
+    if (!o.email || !/@/.test(o.email) || /\.invalid$/i.test(o.email)) continue;
+    await sendNewEmail({
+      to: o.email,
+      name: o.name,
+      subject: `${c.memberName} says they paid ${formatRupees(c.amount)}. Please confirm`,
+      text: paidClaimEmailText({ ownerName: o.name, businessName: o.org_name, memberName: c.memberName, what, amount: formatRupees(c.amount), at }),
+      by: "system",
+    });
+  }
 }

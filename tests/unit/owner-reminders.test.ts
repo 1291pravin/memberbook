@@ -13,3 +13,15 @@ describe("reminder reply email", () => {
     expect(html).toContain("dashboard/reminders");
   });
 });
+
+describe("paid claim email", () => {
+  it("tells the owner who says they paid and links to Fees due", async () => {
+    const { paidClaimEmailText } = await import("../../server/utils/owner-reminders");
+    const t = paidClaimEmailText({ ownerName: "ishant", businessName: "The Absolute Fit Gym", memberName: "Prashant Kandera", what: "Monthly renewal", amount: "₹700", at: "1 Dec, 9:06 pm" });
+    expect(t.startsWith("Hi Ishant,")).toBe(true);
+    expect(t).toContain("Prashant Kandera tapped \"I have paid\" on the pay link for ₹700 (Monthly renewal) at 1 Dec, 9:06 pm.");
+    const html = brandedEmail({ subject: "Prashant says they paid", body: t }).html;
+    expect(html).toContain("dashboard/collections");
+    expect(html).toContain(">Check and confirm</a>");
+  });
+});
