@@ -39,6 +39,61 @@
         <p class="text-sm text-slate-700">Reminders go out from your own WhatsApp number, so there is no monthly limit from MemberBook.</p>
       </AppCard>
 
+      <!-- Reminder schedule, pause and per-member stops -->
+      <AppCard>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">Reminder settings</p>
+            <p class="mt-1 text-sm font-semibold" :class="state.cls">{{ state.label }}</p>
+          </div>
+          <AppAction v-if="isOwner && !editing" icon="settings" tone="primary" class="-mr-2.5 -mt-1" @click="startEdit()">Change</AppAction>
+        </div>
+
+        <template v-if="!editing">
+          <ul class="mt-3 space-y-1.5 text-sm text-slate-700">
+            <li>📅 First reminder <span class="font-semibold text-slate-800">{{ startText(data.schedule.startDay) }}</span></li>
+            <li>🔁 Then every <span class="font-semibold text-slate-800">{{ data.schedule.gapDays }} days</span>, up to <span class="font-semibold text-slate-800">{{ data.schedule.maxCount }} {{ data.schedule.maxCount === 1 ? "reminder" : "reminders" }}</span> per fee</li>
+            <li>✅ Stops as soon as they pay or tap "I have paid"</li>
+          </ul>
+          <div v-if="isOwner && data.schedule.autoOn" class="-ml-2.5 mt-2 flex flex-wrap">
+            <template v-if="data.schedule.pausedUntil">
+              <AppAction icon="play" tone="primary" :loading="saving === 'resume'" @click="setPause(null)">Resume reminders</AppAction>
+            </template>
+            <template v-else-if="pauseOpen">
+              <AppAction icon="pause" tone="slate" :loading="saving === 'week'" @click="setPause('week')">Pause for 1 week</AppAction>
+              <AppAction icon="pause" tone="slate" :loading="saving === 'off'" @click="setPause('off')">Pause until I resume</AppAction>
+              <AppAction tone="slate" @click="pauseOpen = false">Cancel</AppAction>
+            </template>
+            <AppAction v-else icon="pause" tone="slate" @click="pauseOpen = true">Pause all reminders</AppAction>
+          </div>
+          <p v-else-if="!data.schedule.autoOn" class="mt-2 text-sm text-slate-600">
+            Automatic reminders are off. <NuxtLink to="/dashboard/collections" class="font-semibold text-primary-700 hover:underline">Turn them on in Fees due</NuxtLink>
+          </p>
+        </template>
+
+        <form v-else class="mt-3 space-y-3" @submit.prevent="saveSchedule()">
+          <AppSelect v-model="form.startDay" label="First reminder" :options="startOptions" />
+          <AppSelect v-model="form.maxCount" :label="`Reminders per fee`" :options="[1, 2, 3, 4, 5].map(n => ({ value: n, label: String(n) }))" />
+          <AppSelect v-model="form.gapDays" label="Days between reminders" :options="[2, 3, 4, 5, 6, 7].map(n => ({ value: n, label: `${n} days` }))" />
+          <p class="text-xs text-slate-600">We suggest: on the due date, 3 reminders, 3 days apart. Reminders always stop when they pay or tap "I have paid".</p>
+          <p v-if="saveError" class="text-sm text-red-700">{{ saveError }}</p>
+          <div class="flex gap-2">
+            <AppButton type="submit" size="sm" :loading="saving === 'schedule'">Save</AppButton>
+            <AppButton type="button" size="sm" variant="secondary" @click="editing = false">Cancel</AppButton>
+          </div>
+        </form>
+
+        <div v-if="data.stoppedMembers.length" class="mt-3 border-t border-slate-100 pt-3">
+          <p class="text-sm text-slate-700">Stopped for {{ data.stoppedMembers.length }} {{ data.stoppedMembers.length === 1 ? t.memberLower : t.membersLower }}:</p>
+          <ul class="mt-1">
+            <li v-for="m in data.stoppedMembers" :key="m.id" class="flex items-center justify-between gap-2 py-1">
+              <NuxtLink :to="`/dashboard/members/${m.id}`" class="truncate text-sm font-medium text-slate-800 hover:underline">{{ m.name }}</NuxtLink>
+              <AppAction icon="play" tone="primary" class="-mr-2.5" :loading="stopping === m.id" @click="setStopped(m.id, false)">Restart</AppAction>
+            </li>
+          </ul>
+        </div>
+      </AppCard>
+
       <!-- What happened to this month's reminders: the parts add up to the total -->
       <AppCard>
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">{{ inTrial ? "Reminders in your free trial" : "This month's reminders" }}</p>
@@ -127,6 +182,9 @@
                 <span v-else-if="r.channel === 'whatsapp_api'" class="mt-1.5 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
                   Not paid yet
                 </span>
+                <span v-if="r.stopped" class="ml-1 mt-1.5 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                  Reminders stopped
+                </span>
 
                 <div v-for="(m, i) in r.replies" :key="i" class="mt-2 rounded-r-xl border-l-[3px] border-primary-400 bg-primary-50 px-3 py-2 text-sm text-slate-800">
                   <p class="whitespace-pre-wrap break-words">{{ m.body }}</p>
@@ -142,6 +200,8 @@
                   <AppAction v-if="r.status === 'failed'" icon="edit" tone="primary" :to="`/dashboard/members/${r.memberId}`">Fix number</AppAction>
                   <AppAction v-if="r.status === 'failed' && r.phone" icon="phone" tone="slate" :href="`tel:+${r.phone}`">Call</AppAction>
                   <AppAction icon="eye" tone="slate" @click="open = open === r.id ? null : r.id">{{ open === r.id ? "Hide" : "Message" }}</AppAction>
+                  <AppAction v-if="r.stopped" icon="play" tone="slate" :loading="stopping === r.memberId" @click="setStopped(r.memberId, false)">Restart reminders</AppAction>
+                  <AppAction v-else-if="!r.paidAfter" icon="pause" tone="slate" :loading="stopping === r.memberId" @click="setStopped(r.memberId, true)">Stop reminders</AppAction>
                 </div>
               </div>
             </div>
@@ -177,6 +237,7 @@ interface Reminder {
   body: string;
   replies: Array<{ at: string; body: string }>;
   paidAfter: { at: string; date: string; amount: number } | null;
+  stopped: boolean;
 }
 interface Report {
   via: "own" | "memberbook" | null;
@@ -189,13 +250,81 @@ interface Report {
   previous: { label: string; total: number; delivered: number; failed: number; paidAmount: number } | null;
   month: { total: number; sent: number; waiting: number; delivered: number; read: number; failed: number; replied: number; paidCount: number; paidAmount: number };
   listDays: number;
+  schedule: { autoOn: boolean; startDay: number; maxCount: number; gapDays: number; pausedUntil: string | null };
+  stoppedMembers: Array<{ id: number; name: string; photoKey: string | null }>;
   reminders: Reminder[];
 }
 
-const { orgId } = useOrg();
+const { orgId, currentOrg } = useOrg();
 const t = useTerminology();
 const { formatCurrency } = useFormatCurrency();
-const { data, status, error } = await useFetch<Report>(() => `/api/orgs/${orgId.value}/reminders`);
+
+const { data, status, error, refresh } = await useFetch<Report>(() => `/api/orgs/${orgId.value}/reminders`);
+const isOwner = computed(() => currentOrg.value?.role === "owner");
+
+// ---- Reminder settings ----
+const startOptions = [
+  { value: -2, label: "2 days before the due date" },
+  { value: 0, label: "On the due date" },
+  { value: 1, label: "1 day after the due date" },
+];
+function startText(day: number) {
+  return day < 0 ? `${-day} days before the due date` : day === 0 ? "on the due date" : `${day} day after the due date`;
+}
+const state = computed(() => {
+  const s = data.value?.schedule;
+  if (!s?.autoOn) return { label: "Automatic reminders off", cls: "text-slate-700" };
+  if (s.pausedUntil) {
+    return s.pausedUntil >= "9999" ? { label: "Paused until you resume", cls: "text-amber-800" } : { label: `Paused until ${shortDate(s.pausedUntil)}`, cls: "text-amber-800" };
+  }
+  return { label: "● On, every morning", cls: "text-primary-700" };
+});
+const editing = ref(false);
+const pauseOpen = ref(false);
+const saving = ref<string | null>(null);
+const saveError = ref("");
+const form = reactive({ startDay: "0", maxCount: "3", gapDays: "3" });
+function startEdit() {
+  const s = data.value!.schedule;
+  form.startDay = String(s.startDay);
+  form.maxCount = String(s.maxCount);
+  form.gapDays = String(s.gapDays);
+  saveError.value = "";
+  editing.value = true;
+}
+async function saveSettings(body: Record<string, unknown>, key: string) {
+  saving.value = key;
+  saveError.value = "";
+  try {
+    await $fetch(`/api/orgs/${orgId.value}/collections/settings`, { method: "PUT", body });
+    await refresh();
+    return true;
+  }
+  catch (e: unknown) {
+    saveError.value = (e as { data?: { statusMessage?: string } })?.data?.statusMessage || "Could not save. Please try again.";
+    return false;
+  }
+  finally {
+    saving.value = null;
+  }
+}
+async function saveSchedule() {
+  if (await saveSettings({ reminderStartDay: Number(form.startDay), reminderMaxCount: Number(form.maxCount), reminderGapDays: Number(form.gapDays) }, "schedule")) editing.value = false;
+}
+async function setPause(pause: "week" | "off" | null) {
+  if (await saveSettings({ pause }, pause ?? "resume")) pauseOpen.value = false;
+}
+const stopping = ref<number | null>(null);
+async function setStopped(memberId: number, stopped: boolean) {
+  stopping.value = memberId;
+  try {
+    await $fetch(`/api/orgs/${orgId.value}/members/${memberId}/reminders`, { method: "PUT", body: { stopped } });
+    await refresh();
+  }
+  finally {
+    stopping.value = null;
+  }
+}
 
 const items = computed(() => data.value?.reminders ?? []);
 const inTrial = computed(() => data.value?.period.kind === "trial" && !!data.value?.trialUntil);

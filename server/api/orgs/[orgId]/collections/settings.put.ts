@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { PAUSED_INDEFINITELY, REMINDER_GAP_DAYS_RANGE, REMINDER_MAX_COUNT_RANGE, REMINDER_START_DAY_CHOICES } from "../../../../utils/collections";
 
 export default defineEventHandler(async (event) => {
   const access = event.context.access;
@@ -24,6 +25,34 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, statusMessage: "Reminder days must be between 0 and 15" });
     }
     updates.reminderDaysBefore = days;
+  }
+  if (body.reminderStartDay !== undefined) {
+    const day = Number(body.reminderStartDay);
+    if (!(REMINDER_START_DAY_CHOICES as readonly number[]).includes(day)) {
+      throw createError({ statusCode: 400, statusMessage: "Choose 2 days before, on the due date, or 1 day after" });
+    }
+    updates.reminderStartDay = day;
+  }
+  if (body.reminderMaxCount !== undefined) {
+    const n = Number(body.reminderMaxCount);
+    if (!Number.isInteger(n) || n < REMINDER_MAX_COUNT_RANGE[0] || n > REMINDER_MAX_COUNT_RANGE[1]) {
+      throw createError({ statusCode: 400, statusMessage: "Reminders per fee must be between 1 and 5" });
+    }
+    updates.reminderMaxCount = n;
+  }
+  if (body.reminderGapDays !== undefined) {
+    const n = Number(body.reminderGapDays);
+    if (!Number.isInteger(n) || n < REMINDER_GAP_DAYS_RANGE[0] || n > REMINDER_GAP_DAYS_RANGE[1]) {
+      throw createError({ statusCode: 400, statusMessage: "Days between reminders must be between 2 and 7" });
+    }
+    updates.reminderGapDays = n;
+  }
+  // Pause: "week" (resumes in 7 days), "off" (until resumed) or null (resume now).
+  if (body.pause !== undefined) {
+    if (body.pause === null) updates.remindersPausedUntil = null;
+    else if (body.pause === "week") updates.remindersPausedUntil = addDaysToDate(todayIST(), 7);
+    else if (body.pause === "off") updates.remindersPausedUntil = PAUSED_INDEFINITELY;
+    else throw createError({ statusCode: 400, statusMessage: "Unknown pause option" });
   }
   if (body.autoRemindersEnabled !== undefined) {
     const on = body.autoRemindersEnabled === true;

@@ -36,7 +36,14 @@ export const organizations = sqliteTable("organizations", {
   upiId: text("upi_id"), // owner's UPI ID; reminders include a pay link to it
   upiPayeeName: text("upi_payee_name"), // name shown in the UPI app, defaults to the org name
   autoRemindersEnabled: integer("auto_reminders_enabled", { mode: "boolean" }).notNull().default(false),
-  reminderDaysBefore: integer("reminder_days_before").notNull().default(3),
+  reminderDaysBefore: integer("reminder_days_before").notNull().default(3), // how far ahead Collections lists renewals
+  // Automatic fee reminder schedule (owner's choice on /dashboard/reminders):
+  // first one this many days after the day the fee is due (-2, 0 or 1), up to
+  // reminderMaxCount in all, reminderGapDays apart.
+  reminderStartDay: integer("reminder_start_day").notNull().default(0),
+  reminderMaxCount: integer("reminder_max_count").notNull().default(3),
+  reminderGapDays: integer("reminder_gap_days").notNull().default(3),
+  remindersPausedUntil: text("reminders_paused_until"), // IST date reminders resume; "9999-12-31" = until resumed
   // Send a WhatsApp thank-you with the PDF receipt when a payment is recorded (counts toward the reminder allowance)
   thankYouReceipts: integer("thank_you_receipts", { mode: "boolean" }).notNull().default(false),
   // Part of automatic reminders (MemberBook's number): a birthday wish on the member's birthday,
@@ -98,6 +105,7 @@ export const members = sqliteTable("members", {
   photoKey: text("photo_key"), // R2/blob pathname of the member's photo, null = no photo
   birthDate: text("birth_date"), // YYYY-MM-DD, for birthday wishes; null = not known
   portalToken: text("portal_token"), // public member page /m/<token>, made the first time it's shared
+  remindersStoppedAt: text("reminders_stopped_at"), // owner stopped automatic fee reminders for this member
   createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
 }, (table) => ({
   orgCreatedIdx: index("members_org_created_idx").on(table.orgId, table.createdAt),
