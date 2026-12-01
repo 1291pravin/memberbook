@@ -1,6 +1,7 @@
 import type { H3Event } from "h3";
 import { sql } from "drizzle-orm";
 import { db } from "@nuxthub/db";
+import { payLinkStillOwedSql } from "./collections";
 
 /**
  * The owner's own view of their WhatsApp reminders (/dashboard/reminders):
@@ -26,8 +27,8 @@ export async function getOwnerReminderReport(orgId: number) {
   const stoppedIds = new Set(stoppedRows.map(m => m.id));
   // Members who tapped "I have paid" and the owner hasn't confirmed yet.
   const claimRows = await db.all<{ member_id: number; claimed_at: string }>(sql`
-    SELECT member_id, MAX(claimed_at) AS claimed_at FROM payment_links
-    WHERE org_id = ${orgId} AND status = 'open' AND claimed_at IS NOT NULL GROUP BY member_id`);
+    SELECT l.member_id, MAX(l.claimed_at) AS claimed_at FROM payment_links l
+    WHERE l.org_id = ${orgId} AND l.claimed_at IS NOT NULL AND ${payLinkStillOwedSql("l")} GROUP BY l.member_id`);
   const claims = new Map(claimRows.map(c => [c.member_id, c.claimed_at]));
   const listFrom = new Date(Date.now() - LIST_DAYS * 86400000).toISOString();
   // Only reminders MemberBook sent by WhatsApp: tap-to-send ones went from the
@@ -197,7 +198,7 @@ export function paidClaimEmailText(opts: { ownerName: string | null; businessNam
     `${opts.memberName} tapped "I have paid" on the pay link for ${opts.amount} (${opts.what}) at ${opts.at}.`,
     "Please check your UPI app or bank for the money. Once you see it, tap Confirm paid so it's recorded and their receipt is right.",
     `[Check and confirm](${APP}/dashboard/collections)`,
-    "Until you confirm, MemberBook stops sending them reminders for this fee. If the money hasn't come, give them a call.",
+    "Until you confirm, MemberBook stops sending them reminders for this fee. If the money hasn't come, tap Not received and the reminders start again.",
   ].join("\n\n");
 }
 

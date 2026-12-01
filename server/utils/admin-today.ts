@@ -173,7 +173,7 @@ export async function getAdminToday() {
       kind: "claims",
       priority: 60,
       title: `${b.name}: ${b.claimsWaiting} ${b.claimsWaiting === 1 ? "member says" : "members say"} they paid`,
-      detail: "They tapped \"I have paid\" on the pay link. The owner checks their UPI app, then taps Confirm paid at the top of Fees due.",
+      detail: "They tapped \"I have paid\" on the pay link. The owner checks their UPI app, then taps Confirm paid (or Not received) at the top of Fees due.",
       at: null,
       orgId: b.id,
       link: `/admin/businesses/${b.id}`,

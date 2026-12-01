@@ -16,6 +16,13 @@
       </div>
     </header>
 
+    <!-- Members who tapped "I have paid": the owner checks and confirms right here -->
+    <PaidClaimsCard
+      :items="claimedItems"
+      @confirm="navigateTo({ path: '/dashboard/collections', query: { confirm: $event.key } })"
+      @changed="refreshCollections()"
+    />
+
     <!-- Picked a paid plan on the pricing page before signing up -->
     <div v-if="isOwner && intentPlan" class="flex flex-col gap-3 rounded-3xl bg-primary-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
       <p class="text-sm text-slate-800">You picked <strong>{{ intentPlan.name }}</strong> when you signed up. Start your {{ PLAN_TRIAL_DAYS }}-day free trial whenever you're ready. Nothing is charged.</p>
@@ -183,6 +190,9 @@ interface CollectionItem {
   daysLate: number;
   overdue: boolean;
   message: string;
+  kind: "due" | "renewal";
+  subscriptionId: number;
+  claimedAt: string | null;
 }
 
 interface CollectionsResponse extends AutoRemindersData {
@@ -193,7 +203,7 @@ interface CollectionsResponse extends AutoRemindersData {
 // Independent requests: start them together so their latencies don't stack.
 const [
   { data: dashData },
-  { data: collectionsData },
+  { data: collectionsData, refresh: refreshCollections },
   { data: demoStatus, refresh: refreshDemoStatus },
   { data: uploads },
 ] = await Promise.all([
@@ -213,6 +223,7 @@ const nudgeList = computed(() => {
   items.sort((a, b) => Number(b.overdue) - Number(a.overdue) || b.daysLate - a.daysLate);
   return items.slice(0, 5);
 });
+const claimedItems = computed(() => (collectionsData.value?.items ?? []).filter((i): i is CollectionItem & { claimedAt: string } => !!i.claimedAt));
 const nudgeCount = computed(() => summary.value.overdueCount + summary.value.upcomingCount);
 
 const hasDemoData = computed(() => demoStatus.value?.hasDemoData ?? false);

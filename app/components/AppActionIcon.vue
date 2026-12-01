@@ -10,7 +10,7 @@
 // Small stroke icons for AppAction. Keep the set short and generic.
 export type ActionIconName =
   | "whatsapp" | "phone" | "send" | "receipt" | "edit" | "plus" | "rupee" | "check"
-  | "refresh" | "seat" | "login" | "logout" | "pause" | "play" | "eye" | "settings" | "download" | "upload" | "copy";
+  | "refresh" | "seat" | "login" | "logout" | "pause" | "play" | "eye" | "settings" | "download" | "upload" | "copy" | "x";
 
 defineProps<{ name: ActionIconName }>();
 
@@ -33,5 +33,6 @@ const paths: Record<Exclude<ActionIconName, "whatsapp">, string> = {
   download: "M12 4v11m0 0l-4-4m4 4l4-4M5 20h14",
   upload: "M12 15V4m0 0L8 8m4-4l4 4M5 20h14",
   copy: "M8 8h11v11H8zM5 16V5h11",
+  x: "M6 6l12 12M18 6L6 18",
 };
 </script>

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { getSetupUser } from "./org-setup";
+import { payLinkStillOwedSql } from "./collections";
 
 /**
  * One row per business with everything the admin needs to judge how it is
@@ -140,7 +141,7 @@ export async function getBusinessRows(opts: { orgId?: number } = {}): Promise<Bu
         WHERE s.org_id = o.id AND s.status = 'active' AND s.payment_status != 'paid') AS unpaid_subscriptions,
       (SELECT COUNT(*) FROM reminder_logs r WHERE r.org_id = o.id AND r.created_at >= ${since30Iso}) AS reminders_30,
       (SELECT COUNT(*) FROM payment_links l
-        WHERE l.org_id = o.id AND l.status = 'open' AND l.claimed_at IS NOT NULL) AS claims_waiting,
+        WHERE l.org_id = o.id AND l.claimed_at IS NOT NULL AND ${payLinkStillOwedSql("l")}) AS claims_waiting,
       (SELECT COUNT(*) FROM data_uploads u
         WHERE u.org_id = o.id AND u.status IN ('pending', 'processing')) AS uploads_waiting,
       (SELECT u.status FROM data_uploads u WHERE u.org_id = o.id ORDER BY u.id DESC LIMIT 1) AS last_upload_status,

@@ -12,21 +12,7 @@
     </div>
 
     <!-- Members who tapped "I have paid": always on top, whichever tab is open -->
-    <AppCard v-if="claimedItems.length" class="!border-amber-300 !bg-amber-50 !p-4">
-      <p class="text-sm font-semibold text-slate-800">
-        {{ claimedItems.length }} {{ claimedItems.length === 1 ? `${t.memberLower} says they've` : `${t.membersLower} say they've` }} paid
-      </p>
-      <p class="mt-0.5 text-sm text-slate-700">They tapped "I have paid" on the pay link. Check your UPI app or bank for the money, then tap Confirm paid.</p>
-      <ul class="mt-2 divide-y divide-amber-200">
-        <li v-for="item in claimedItems" :key="item.key" class="flex items-center justify-between gap-3 py-2">
-          <div class="min-w-0">
-            <NuxtLink :to="`/dashboard/members/${item.memberId}`" class="block truncate text-sm font-medium text-slate-800 hover:underline">{{ item.memberName }}</NuxtLink>
-            <p class="text-xs text-slate-600">{{ formatCurrency(item.amount) }} &middot; tapped {{ claimTime(item.claimedAt!) }}</p>
-          </div>
-          <AppAction icon="check" class="-mr-2.5 shrink-0" @click="openMarkPaid(item)">Confirm paid</AppAction>
-        </li>
-      </ul>
-    </AppCard>
+    <PaidClaimsCard :items="claimedItems" @confirm="openMarkPaid($event as CollectionItem)" @changed="refresh()" />
 
     <!-- UPI ID missing -->
     <div
@@ -377,10 +363,7 @@ const tabs = computed(() => [
   { value: "overdue" as const, label: "Overdue", count: items.value.filter(i => i.overdue).length },
   { value: "upcoming" as const, label: "Due soon", count: items.value.filter(i => !i.overdue).length },
 ]);
-const claimedItems = computed(() => items.value.filter(i => i.claimedAt));
-function claimTime(iso: string) {
-  return new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
-}
+const claimedItems = computed(() => items.value.filter((i): i is CollectionItem & { claimedAt: string } => !!i.claimedAt));
 const visibleItems = computed(() => items.value.filter(i => (activeTab.value === "overdue") === i.overdue));
 
 // Open on "Due soon" when nothing is overdue.
@@ -487,7 +470,7 @@ async function confirmMarkPaid() {
         kind: payingItem.value.kind,
         method: payForm.method,
         date: payForm.date,
-        ...(payingItem.value.kind === "renewal" ? { startDate: payForm.startDate } : {}),
+        ...(payingItem.value.kind === "renewal" ? { startDate: payForm.startDate } : { amount: payingItem.value.amount }),
       },
     });
     payingItem.value = null;
@@ -557,6 +540,12 @@ async function onClaimed() {
 // Links from Home: ?turnOn=1 opens settings with reminders ticked, ?pay=1 opens the payment.
 const route = useRoute();
 onMounted(() => {
+  // "Confirm paid" on Home's says-paid card lands here with the item's key.
+  if (typeof route.query.confirm === "string") {
+    const item = items.value.find(i => i.key === route.query.confirm);
+    if (item) openMarkPaid(item);
+    navigateTo({ query: {} }, { replace: true });
+  }
   if (!isOwner.value) return;
   if (route.query.pay && data.value?.reminderBill?.status === "due") showPay.value = true;
   else if (route.query.turnOn) openSettings(true);

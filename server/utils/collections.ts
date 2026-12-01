@@ -166,9 +166,13 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
         AND ms.amount <= COALESCE((SELECT SUM(p.amount) FROM payments p
           WHERE p.subscription_id = ms.id AND p.org_id = ms.org_id), 0)
         AND ms.end_date BETWEEN ${lapsedCutoff} AND ${horizon}
-        AND ms.id = (
-          SELECT MAX(ms2.id) FROM member_subscriptions ms2
+        -- The member's latest period by end date: an older period entered later
+        -- (history typed in after the current one) must not look like a renewal due.
+        AND NOT EXISTS (
+          SELECT 1 FROM member_subscriptions ms2
           WHERE ms2.member_id = ms.member_id AND ms2.org_id = ms.org_id AND ms2.status != 'cancelled'
+            AND ms2.id != ms.id
+            AND (ms2.end_date > ms.end_date OR (ms2.end_date = ms.end_date AND ms2.id > ms.id))
         )
     `),
   ]);
@@ -399,6 +403,41 @@ export async function ensurePaymentLinks(orgId: number, items: CollectionItem[])
     }
   }
   await Promise.all(writes);
+}
+
+/**
+ * SQL condition: the pay link `l` is still owed (a due balance not yet paid,
+ * or a renewal with no later period). A link stays "open" when the owner
+ * records the payment or renewal from the member page or Payments, so counts
+ * of open links or "says paid" claims must check this instead of trusting status.
+ */
+export function payLinkStillOwedSql(alias = "l") {
+  const l = sql.raw(alias);
+  return sql`(
+    ${l}.status = 'open'
+    AND EXISTS (SELECT 1 FROM member_subscriptions s JOIN members m ON m.id = s.member_id
+      WHERE s.id = ${l}.subscription_id AND s.status != 'cancelled' AND m.status = 'active'
+        AND (
+          (${l}.kind = 'due' AND s.amount > COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.subscription_id = s.id AND p.org_id = s.org_id), 0))
+          OR (${l}.kind = 'renewal' AND NOT EXISTS (SELECT 1 FROM member_subscriptions s2
+            WHERE s2.member_id = s.member_id AND s2.org_id = s.org_id AND s2.status != 'cancelled'
+              AND s2.id != s.id AND (s2.end_date > s.end_date OR (s2.end_date = s.end_date AND s2.id > s.id))))
+        ))
+  )`;
+}
+
+/** The owner checked and the money hasn't come: forget the member's "I have paid" so reminders resume. */
+export async function clearPayLinkClaim(orgId: number, subscriptionId: number, kind: CollectionKind): Promise<boolean> {
+  const rows = await db.update(schema.paymentLinks)
+    .set({ claimedAt: null, updatedAt: new Date().toISOString() })
+    .where(and(
+      eq(schema.paymentLinks.orgId, orgId),
+      eq(schema.paymentLinks.subscriptionId, subscriptionId),
+      eq(schema.paymentLinks.kind, kind),
+      sql`${schema.paymentLinks.claimedAt} IS NOT NULL`,
+    ))
+    .returning({ id: schema.paymentLinks.id });
+  return rows.length > 0;
 }
 
 export async function closePaymentLink(orgId: number, subscriptionId: number, kind: CollectionKind): Promise<void> {

@@ -1,4 +1,5 @@
-import { and, eq, gt, ne, sql } from "drizzle-orm";
+import { and, eq, gt, ne, or, sql } from "drizzle-orm";
+import { instalmentDue, instalmentsFor } from "./instalments";
 import { db, schema } from "@nuxthub/db";
 
 /** Load a public pay link and work out, live, whether it is still owed. */
@@ -36,15 +37,26 @@ export async function loadPayLink(token: string) {
     const total = await getSubscriptionPaidTotal(link.subscriptionId, link.orgId);
     amount = row.subAmount - total;
     paid = amount <= 0;
+    // Instalment plan: ask only for what's due now, the same amount the reminder named.
+    const plan = paid ? undefined : (await instalmentsFor(link.orgId, [link.subscriptionId])).get(link.subscriptionId);
+    if (plan?.length) {
+      const due = instalmentDue(plan, total, addDaysToDate(todayIST(), 7));
+      if (due) amount = Math.min(amount, due.amount);
+    }
   }
   else if (!paid && link.kind === "renewal") {
+    // Renewed already: a later period (by end date) exists for this member.
     const [newer] = await db.select({ id: schema.memberSubscriptions.id })
       .from(schema.memberSubscriptions)
       .where(and(
         eq(schema.memberSubscriptions.orgId, link.orgId),
         eq(schema.memberSubscriptions.memberId, link.memberId),
         ne(schema.memberSubscriptions.status, "cancelled"),
-        gt(schema.memberSubscriptions.id, link.subscriptionId),
+        ne(schema.memberSubscriptions.id, link.subscriptionId),
+        or(
+          gt(schema.memberSubscriptions.endDate, row.endDate),
+          and(eq(schema.memberSubscriptions.endDate, row.endDate), gt(schema.memberSubscriptions.id, link.subscriptionId)),
+        ),
       ))
       .limit(1);
     paid = !!newer;
