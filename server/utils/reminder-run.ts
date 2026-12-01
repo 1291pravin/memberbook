@@ -10,7 +10,7 @@ import { db, schema } from "@nuxthub/db";
  * most `budget` messages; when it stops early it marks the day as unfinished
  * and the every-10-minutes cron (task reminders:continue) carries on until
  * everything due today has gone out. Members already tried today are skipped by
- * the AUTO_REMINDER_GAP_DAYS check, so a run can safely repeat.
+ * the one-per-member-per-day check, so a run can safely repeat.
  */
 
 /** Sends allowed in the 09:00 IST run (it also runs billing, digest and trial emails). */
@@ -78,13 +78,14 @@ export async function runReminderSends(budget: number): Promise<ReminderRunResul
     .from(schema.organizations)
     .where(and(eq(schema.organizations.autoRemindersEnabled, true), isNotNull(schema.organizations.upiId)));
 
-  const gapMs = AUTO_REMINDER_GAP_DAYS * 86400000 - 3600000; // an hour of slack for cron jitter
   let left = Math.max(0, budget - TEMPLATE_LOOKUP_RESERVE);
   const out: ReminderRunResult = { orgs: orgs.length, sent: 0, failed: 0, memberMessages: 0, more: false };
 
   for (const { id } of orgs) {
     const org = await getOrgCollectionSettings(id);
     if (!org?.upiId) continue;
+    // The owner paused reminders (birthday and miss-you notes pause with them).
+    if (remindersPaused(org)) continue;
     const sending = await reminderSending(id);
     if (!sending.available || sending.blocked) continue;
     // The free trial stops at its allowance. Paid months keep sending past it
@@ -92,7 +93,10 @@ export async function runReminderSends(budget: number): Promise<ReminderRunResul
     // plan promises; 200 a day per business stays as a safety limit.
     const cap = sending.usage?.kind === "trial" ? Math.max(0, sending.usage.limit - sending.usage.used) : 200;
 
-    const items = await getCollections(id, org.reminderDaysBefore);
+    // The owner's schedule: first reminder `reminderStartDay` days after the fee
+    // is due, then every `reminderGapDays` days, `reminderMaxCount` in all.
+    const gapMs = org.reminderGapDays * 86400000 - 3600000; // an hour of slack for cron jitter
+    const items = await getCollections(id, reminderHorizon(org));
     // One fee reminder per member per day: a member with an old balance and a
     // renewal coming up would otherwise get two messages the same morning.
     const remindedToday = new Set(items
@@ -101,7 +105,9 @@ export async function runReminderSends(budget: number): Promise<ReminderRunResul
     const due = items.filter((i) => {
       const ok = normalizeIndianPhone(i.memberPhone)
         && !i.claimedAt
-        && i.remindersSent < MAX_AUTO_REMINDERS
+        && !i.remindersStopped
+        && reminderStartReached(i, org.reminderStartDay)
+        && i.remindersSent < org.reminderMaxCount
         && !remindedToday.has(i.memberId)
         && (!i.lastAttemptAt || Date.now() - new Date(i.lastAttemptAt).getTime() >= gapMs)
         // A send that failed on our side (never reached WhatsApp) is retried after an hour, not 3 days.

@@ -14,10 +14,16 @@ const APP = "https://memberbook.in";
 const LIST_DAYS = 60;
 
 export async function getOwnerReminderReport(orgId: number) {
-  const [sending, history] = await Promise.all([
+  const [sending, history, org, stoppedRows] = await Promise.all([
     reminderSending(orgId),
     getReminderHistory(orgId, 400),
+    getOrgCollectionSettings(orgId),
+    db.all<{ id: number; name: string; photo_key: string | null }>(sql`
+      SELECT id, name, photo_key FROM members
+      WHERE org_id = ${orgId} AND reminders_stopped_at IS NOT NULL AND status = 'active'
+      ORDER BY name LIMIT 200`),
   ]);
+  const stoppedIds = new Set(stoppedRows.map(m => m.id));
   const listFrom = new Date(Date.now() - LIST_DAYS * 86400000).toISOString();
   // Only reminders MemberBook sent by WhatsApp: tap-to-send ones went from the
   // owner's own phone, have no ticks, and would make the counts not add up.
@@ -69,6 +75,15 @@ export async function getOwnerReminderReport(orgId: number) {
     month,
     previous: previous && previous.total ? { label: new Date(`${lastMonthStart}T12:00:00+05:30`).toLocaleDateString("en-IN", { month: "long", timeZone: "Asia/Kolkata" }), ...previous } : null,
     listDays: LIST_DAYS,
+    // The owner's reminder settings (the card at the top of the page).
+    schedule: {
+      autoOn: !!org?.autoRemindersEnabled,
+      startDay: org?.reminderStartDay ?? 0,
+      maxCount: org?.reminderMaxCount ?? MAX_AUTO_REMINDERS,
+      gapDays: org?.reminderGapDays ?? AUTO_REMINDER_GAP_DAYS,
+      pausedUntil: org && remindersPaused(org) ? org.remindersPausedUntil : null,
+    },
+    stoppedMembers: stoppedRows.map(m => ({ id: m.id, name: m.name, photoKey: m.photo_key })),
     reminders: reminders.map(r => ({
       id: r.id,
       createdAt: r.createdAt,
@@ -86,6 +101,7 @@ export async function getOwnerReminderReport(orgId: number) {
       body: r.body,
       replies: r.replies,
       paidAfter: r.paidAfter,
+      stopped: stoppedIds.has(r.memberId),
     })),
   };
 }

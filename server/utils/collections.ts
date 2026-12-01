@@ -4,10 +4,16 @@ import type { WhatsAppSender } from "./whatsapp-cloud";
 
 /** Renewals that lapsed longer ago than this are treated as churned, not chased. */
 export const LAPSED_WINDOW_DAYS = 30;
-/** Automatic reminders stop after this many per subscription; the owner follows up by hand. */
+/** Default number of automatic reminders per fee; the owner can pick 1 to 5. */
 export const MAX_AUTO_REMINDERS = 3;
-/** Minimum days between two automatic reminders for the same subscription. */
+/** Default days between two automatic reminders for the same fee; the owner can pick 2 to 7. */
 export const AUTO_REMINDER_GAP_DAYS = 3;
+/** When the first reminder goes, in days after the fee is due: 2 days before, on the day, or a day after. */
+export const REMINDER_START_DAY_CHOICES = [-2, 0, 1] as const;
+export const REMINDER_MAX_COUNT_RANGE = [1, 5] as const;
+export const REMINDER_GAP_DAYS_RANGE = [2, 7] as const;
+/** remindersPausedUntil value meaning "paused until the owner resumes". */
+export const PAUSED_INDEFINITELY = "9999-12-31";
 
 export type CollectionKind = "due" | "renewal";
 
@@ -37,6 +43,8 @@ export interface CollectionItem {
   lastSystemFailAt: string | null;
   claimedAt: string | null;
   payToken: string | null;
+  /** The owner stopped automatic reminders for this member. */
+  remindersStopped: boolean;
 }
 
 export interface OrgCollectionSettings {
@@ -50,6 +58,10 @@ export interface OrgCollectionSettings {
   thankYouReceipts: boolean;
   birthdayWishes: boolean;
   missYouMessages: boolean;
+  reminderStartDay: number;
+  reminderMaxCount: number;
+  reminderGapDays: number;
+  remindersPausedUntil: string | null;
 }
 
 export async function getOrgCollectionSettings(orgId: number): Promise<OrgCollectionSettings | null> {
@@ -65,11 +77,38 @@ export async function getOrgCollectionSettings(orgId: number): Promise<OrgCollec
       thankYouReceipts: schema.organizations.thankYouReceipts,
       birthdayWishes: schema.organizations.birthdayWishes,
       missYouMessages: schema.organizations.missYouMessages,
+      reminderStartDay: schema.organizations.reminderStartDay,
+      reminderMaxCount: schema.organizations.reminderMaxCount,
+      reminderGapDays: schema.organizations.reminderGapDays,
+      remindersPausedUntil: schema.organizations.remindersPausedUntil,
     })
     .from(schema.organizations)
     .where(eq(schema.organizations.id, orgId))
     .limit(1);
   return org ?? null;
+}
+
+/** Automatic reminders are paused for the business today (IST). */
+export function remindersPaused(org: Pick<OrgCollectionSettings, "remindersPausedUntil">, today = todayIST()): boolean {
+  return !!org.remindersPausedUntil && org.remindersPausedUntil > today;
+}
+
+/**
+ * The day the member is asked to pay: a balance is due on its due date; a
+ * renewal on the day after the paid period ends (the last day is paid for).
+ */
+export function payDueDate(item: Pick<CollectionItem, "kind" | "dueDate">): string {
+  return item.kind === "renewal" ? addDaysToDate(item.dueDate, 1) : item.dueDate;
+}
+
+/** Has the owner's chosen start day for the first reminder arrived for this fee? */
+export function reminderStartReached(item: Pick<CollectionItem, "kind" | "dueDate">, startDay: number, today = todayIST()): boolean {
+  return daysBetween(payDueDate(item), today) >= startDay;
+}
+
+/** Collections must look this far ahead for the first reminder to be found on time. */
+export function reminderHorizon(org: Pick<OrgCollectionSettings, "reminderDaysBefore" | "reminderStartDay">): number {
+  return Math.max(org.reminderDaysBefore, -Math.min(0, org.reminderStartDay));
 }
 
 function daysBetween(from: string, to: string): number {
@@ -95,9 +134,9 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
   const [dueRows, renewalRows] = await Promise.all([
     db.all<{
       subscription_id: number; member_id: number; member_name: string; member_phone: string | null;
-      plan_name: string; start_date: string; pending: number; sub_amount: number;
+      plan_name: string; start_date: string; pending: number; sub_amount: number; stopped: string | null;
     }>(sql`
-      SELECT ms.id AS subscription_id, m.id AS member_id, m.name AS member_name, m.phone AS member_phone,
+      SELECT ms.id AS subscription_id, m.id AS member_id, m.name AS member_name, m.phone AS member_phone, m.reminders_stopped_at AS stopped,
         sp.name AS plan_name, ms.start_date, ms.amount AS sub_amount,
         ms.amount - COALESCE((SELECT SUM(p.amount) FROM payments p
           WHERE p.subscription_id = ms.id AND p.org_id = ms.org_id), 0) AS pending
@@ -114,9 +153,9 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
     `),
     db.all<{
       subscription_id: number; member_id: number; member_name: string; member_phone: string | null;
-      plan_name: string; plan_price: number; plan_active: number; amount: number; end_date: string;
+      plan_name: string; plan_price: number; plan_active: number; amount: number; end_date: string; stopped: string | null;
     }>(sql`
-      SELECT ms.id AS subscription_id, m.id AS member_id, m.name AS member_name, m.phone AS member_phone,
+      SELECT ms.id AS subscription_id, m.id AS member_id, m.name AS member_name, m.phone AS member_phone, m.reminders_stopped_at AS stopped,
         sp.name AS plan_name, sp.price AS plan_price, sp.active AS plan_active, ms.amount, ms.end_date
       FROM member_subscriptions ms
       JOIN members m ON m.id = ms.member_id AND m.org_id = ms.org_id
@@ -167,6 +206,7 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
       lastSystemFailAt: null,
       claimedAt: null,
       payToken: null,
+      remindersStopped: !!r.stopped,
     });
   }
   for (const r of renewalRows) {
@@ -193,6 +233,7 @@ export async function getCollections(orgId: number, daysBefore: number): Promise
       lastSystemFailAt: null,
       claimedAt: null,
       payToken: null,
+      remindersStopped: !!r.stopped,
     });
   }
 

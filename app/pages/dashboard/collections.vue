@@ -191,7 +191,7 @@
           <AppInput v-model="settingsForm.upiPayeeName" label="Name shown in the UPI app" :placeholder="currentOrg?.name || 'Your business name'" />
         </div>
         <div>
-          <AppInput v-model="settingsForm.reminderDaysBefore" type="number" label="Remind this many days before a renewal" />
+          <AppInput v-model="settingsForm.reminderDaysBefore" type="number" label="Show renewals ending in the next (days)" />
         </div>
 
         <div class="rounded-lg border border-slate-200 p-3">
@@ -206,13 +206,13 @@
               <span class="block text-sm font-medium text-slate-700">Send reminders automatically</span>
               <span class="block text-xs text-slate-600 mt-0.5">
                 <template v-if="data?.cloudAvailable && data?.sendsFrom === 'own'">
-                  Every morning, MemberBook sends due reminders from your own WhatsApp number. Up to 3 reminders per payment, 3 days apart.
+                  Every morning, MemberBook sends due reminders from your own WhatsApp number. You choose when and how often on the reminders page.
                 </template>
                 <template v-else-if="data?.cloudAvailable">
-                  Every morning, MemberBook sends due reminders from its WhatsApp number with your business name. Up to 3 reminders per payment, 3 days apart.
+                  Every morning, MemberBook sends due reminders from its WhatsApp number with your business name. You choose when and how often on the reminders page.
                 </template>
                 <template v-else-if="data?.needsAddOn">
-                  Every morning, MemberBook sends due reminders from its WhatsApp number with your business name and a UPI pay link. Up to 3 reminders per payment, 3 days apart.
+                  Every morning, MemberBook sends due reminders from its WhatsApp number with your business name and a UPI pay link. You choose when and how often on the reminders page.
                   <span class="mt-1 block font-medium text-slate-700">
                     <template v-if="data.reminderTrialAvailable">
                       Part of the Autopilot plan: free for {{ data.reminderPlan.trialDays }} days, then {{ formatCurrency(data.reminderPlan.price) }} a month for up to {{ data.reminderPlan.included }} reminders, paid upfront.

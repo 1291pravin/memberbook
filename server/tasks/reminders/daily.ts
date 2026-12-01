@@ -7,10 +7,11 @@ import type { ReminderRunResult } from "../../utils/reminder-run";
  * the org's own connected WhatsApp number (own_number add-on) or, when the
  * Cloud API is switched on (NUXT_WHATSAPP_CLOUD_ENABLED), from MemberBook's.
  *
- * Per subscription: the first reminder goes `reminderDaysBefore` days before a
- * renewal (or as soon as a balance is due), then at most every
- * AUTO_REMINDER_GAP_DAYS days, up to MAX_AUTO_REMINDERS in total. Members who
- * tapped "I have paid" are skipped until the owner confirms.
+ * Per fee, on the owner's schedule (/dashboard/reminders): the first reminder
+ * goes `reminderStartDay` days after the day it is due (default 0: on the day;
+ * a renewal is due the day after the paid period ends), then every
+ * `reminderGapDays` days, up to `reminderMaxCount`. Members who tapped "I have
+ * paid", members the owner stopped, and businesses that paused are skipped.
  *
  * Each run sends at most DAILY_RUN_SEND_BUDGET messages (Workers Free allows 50
  * fetches per invocation); the rest go out from reminders:continue on the

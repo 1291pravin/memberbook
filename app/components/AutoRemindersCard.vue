@@ -226,6 +226,6 @@ const state = computed<"hidden" | "off" | "pay" | "checking" | "trial" | "on">((
 const points = computed(() => [
   `Every morning we WhatsApp each ${t.value.memberLower} whose fee is due, with your business name`,
   "Each reminder has a Pay now link. The money goes straight to your UPI ID",
-  "Up to 3 reminders per fee, 3 days apart. No calls, no awkward chasing",
+  "From the due date, up to 3 reminders 3 days apart (you can change this). No calls, no awkward chasing",
 ]);
 </script>
