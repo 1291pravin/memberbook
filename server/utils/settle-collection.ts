@@ -1,5 +1,5 @@
 import type { H3Event } from "h3";
-import { and, eq, gt, lt, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gt, lt, ne, sql } from "drizzle-orm";
 import { db, schema } from "@nuxthub/db";
 
 /**
@@ -79,19 +79,23 @@ export async function settleCollection(event: H3Event, opts: {
 
     await recalculateSubscriptionPaymentStatus(sub.id, orgId);
     if (amount >= pending) await closePaymentLink(orgId, sub.id, "due");
+    // Part paid (an instalment): the member's "I have paid" is settled; the next part gets its own reminders.
+    else await clearPayLinkClaim(orgId, sub.id, "due");
     queueThankYouReceipt(event, orgId, inserted[0].id);
     return { ok: true, paymentId: inserted[0].id };
   }
 
-  // Renewal: only from the member's latest subscription, so a double tap can't stack periods.
-  const [latest] = await db.select({ id: sql<number>`MAX(${schema.memberSubscriptions.id})` })
+  // Renewal: only from the member's latest period (by end date), so a double tap can't stack periods.
+  const [latest] = await db.select({ id: schema.memberSubscriptions.id })
     .from(schema.memberSubscriptions)
     .where(and(
       eq(schema.memberSubscriptions.orgId, orgId),
       eq(schema.memberSubscriptions.memberId, sub.memberId),
       ne(schema.memberSubscriptions.status, "cancelled"),
-    ));
-  if (Number(latest?.id) !== sub.id) {
+    ))
+    .orderBy(desc(schema.memberSubscriptions.endDate), desc(schema.memberSubscriptions.id))
+    .limit(1);
+  if (latest?.id !== sub.id) {
     if (online && opts.amount) return recordLoose(opts.amount, "member was already renewed");
     throw createError({ statusCode: 409, statusMessage: "This member has already been renewed. Refresh the list." });
   }
