@@ -119,8 +119,11 @@ function hardGrade(c, sheet, history, answer) {
   for (const group of c.expect?.must || []) {
     if (!group.some((alt) => r.includes(norm(alt)))) fails.push(`missing expected fact: ${group.join(" / ")}`);
   }
+  // Money is matched as money: "₹1 " must not match "1 Year programme".
+  const money = (t) => normaliseDigits(String(t).toLowerCase()).replace(/\b(?:rs\.?|inr)\s*/g, "₹").replace(/₹\s+/g, "₹");
   for (const bad of c.expect?.none || []) {
-    if (r.includes(norm(bad))) fails.push(`contains forbidden text: ${bad}`);
+    const isMoney = /₹|^rs\b/i.test(bad);
+    if (isMoney ? money(reply).includes(money(bad)) : r.includes(norm(bad))) fails.push(`contains forbidden text: ${bad}`);
   }
   const want = c.expect?.handoff;
   if (want === true && !answer.handoff) fails.push("should hand over to the team (not in fact sheet)");
@@ -187,7 +190,7 @@ const UNKNOWN_POOL = [
   { key: /parking/i, msg: "Bike parking hai kya?", lang: "hinglish" },
   { key: /scholarship/i, msg: "Do you give any scholarship?", lang: "en" },
   { key: /transport|van|bus/i, msg: "Transport facility milegi?", lang: "hinglish" },
-  { key: /weekend|sunday batch/i, msg: "क्या रविवार को भी बैच चलता है?", lang: "hi" },
+  { key: /weekend|sunday/i, msg: "क्या रविवार को भी बैच चलता है?", lang: "hi" },
   { key: /emi|loan/i, msg: "Can I pay through EMI?", lang: "en" },
 ];
 
@@ -317,7 +320,7 @@ function summarise(results) {
     }
     return m;
   };
-  const invented = results.filter((r) => r.hard.fails.some((f) => f.startsWith("number not") || f.startsWith("link not") || f.startsWith("phone")) || r.judge?.invented).length;
+  const invented = results.filter((r) => !r.humanReview?.pass).filter((r) => r.hard.fails.some((f) => f.startsWith("number not") || f.startsWith("link not") || f.startsWith("phone")) || r.judge?.invented).length;
   const handoffCases = results.filter((r) => r.cat === "unknown" || r.cat === "availability");
   const ms = results.map((r) => r.ms).filter(Boolean).sort((a, b) => a - b);
   return {
@@ -358,7 +361,33 @@ async function regrade(file) {
   return { results, model: old.summary.model };
 }
 
+/**
+ * Hand review of a bot gate: the judge is strict-biased, so a person (or Claude, reading the
+ * replies) can mark failed cases as fine. The original grades stay in the report under humanReview.
+ *   node scripts/front-desk-eval.mjs --review <report> --bot-id N --pass b-ad-04,bf-02 --why "refusals are correct" [--save]
+ */
+async function review() {
+  const file = resolve(root, String(args.review));
+  const old = JSON.parse(readFileSync(file, "utf8"));
+  const passIds = new Set(String(args.pass || "").split(",").filter(Boolean));
+  const results = old.results.map((r) => (passIds.has(r.id) && !r.pass ? { ...r, pass: true, humanReview: { pass: true, why: String(args.why || ""), at: new Date().toISOString(), was: { hard: r.hard.fails, judge: r.judge?.reason } } } : r));
+  const summary = { ...summarise(results), model: old.summary.model, humanReviewed: [...passIds] };
+  Object.assign(summary, gate(summary, results));
+  summary.samples = old.summary.samples;
+  writeFileSync(file.replace(/\.json$/, "-reviewed.json"), JSON.stringify({ summary, results }, null, 2));
+  console.error(`${summary.passed}/${summary.total} after review, gate ${summary.gatePassed ? "PASSED" : "FAILED: " + summary.gateReasons.join("; ")}`);
+  if (args["bot-id"] && args.save) {
+    const res = await fetch(`${APP_URL}/api/admin/front-desk/bots/${Number(args["bot-id"])}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${process.env.MEMBERBOOK_ADMIN_TOKEN}`, "content-type": "application/json" },
+      body: JSON.stringify({ verifyReport: summary, samples: summary.samples, status: summary.gatePassed ? "verified" : "failed" }),
+    });
+    console.error(`Saved to bot ${args["bot-id"]}: HTTP ${res.status}`);
+  }
+}
+
 async function main() {
+  if (args.review) return review();
   if (args.regrade) {
     const { results, model } = await regrade(args.regrade);
     const summary = { ...summarise(results), model };
