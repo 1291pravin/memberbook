@@ -16,6 +16,15 @@
       </div>
     </header>
 
+    <!-- Picked a paid plan on the pricing page before signing up -->
+    <div v-if="isOwner && intentPlan" class="flex flex-col gap-3 rounded-3xl bg-primary-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-sm text-slate-800">You picked <strong>{{ intentPlan.name }}</strong> when you signed up. Start your {{ PLAN_TRIAL_DAYS }}-day free trial whenever you're ready. Nothing is charged.</p>
+      <div class="flex shrink-0 gap-2">
+        <NuxtLink :to="`/dashboard/billing?plan=${intentPlan.key}`" class="app-pill-btn" @click="planIntent = null">Start free trial</NuxtLink>
+        <button type="button" class="app-pill-btn app-pill-btn--ghost" @click="planIntent = null">Not now</button>
+      </div>
+    </div>
+
     <!-- Sample data notice -->
     <div v-if="hasDemoData" class="flex flex-col gap-3 rounded-3xl bg-accent-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
       <p class="text-sm text-slate-800">You're looking at <strong>sample data</strong>. Clear it when you're ready for your real {{ t.membersLower }}.</p>
@@ -233,6 +242,10 @@ function dueText(item: CollectionItem) {
 }
 
 const isOwner = computed(() => currentOrg.value?.role === "owner");
+
+// Set by /register?plan=autopilot|pro (the pricing cards' "Start 14 days free").
+const planIntent = useCookie<string | null>("mb_plan_intent", { maxAge: 60 * 60 * 24 * 14, sameSite: "lax" });
+const intentPlan = computed(() => (planIntent.value === "autopilot" || planIntent.value === "pro" ? getPlanDef(planIntent.value) : null));
 function turnOnReminders() {
   navigateTo("/dashboard/collections?turnOn=1");
 }

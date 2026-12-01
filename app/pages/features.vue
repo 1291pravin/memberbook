@@ -87,7 +87,7 @@
       <div class="relative max-w-xl mx-auto">
         <h2 class="text-3xl font-bold text-white mb-4">Ready to get started?</h2>
         <p class="text-lg text-primary-100 mb-8">
-          Join hundreds of businesses already using MemberBook.
+          Free forever, and we set it up for you from your register.
         </p>
         <NuxtLink to="/register">
           <button class="inline-flex items-center justify-center rounded-lg px-6 py-3 text-base font-medium bg-white text-primary-700 hover:bg-primary-50 hover:shadow-lg transition-all duration-200 active:scale-[0.97] cursor-pointer">
@@ -152,7 +152,7 @@ const coreFeatures = [
   {
     icon: svgIcon("M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"),
     title: "WhatsApp Reminders",
-    description: "Pre-filled WhatsApp messages for payment reminders and renewals. One-click send via WhatsApp Web. Saves hours of manual messaging.",
+    description: "Pre-filled WhatsApp reminders with the amount and a UPI pay link. One tap opens WhatsApp with the message ready, or on the Autopilot plan we send them for you every morning.",
   },
   {
     icon: svgIcon("M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"),
@@ -205,7 +205,7 @@ const advancedFeatures = [
   {
     icon: svgIcon("M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"),
     title: "Fast & Reliable",
-    description: "Built on modern technology for speed and reliability. Works even with poor internet.",
+    description: "Light pages that load quickly on ordinary mobile data. Needs an internet connection.",
   },
 ];
 

@@ -229,7 +229,7 @@ const gymTypes = [
 
 const setupSteps = [
   { title: "Send us your register", text: "Photos of your register pages, or your Excel sheet, on WhatsApp." },
-  { title: "We set up your gym", text: "Every member, plan, fee and due date entered, with reminder messages in your language." },
+  { title: "We set up your gym", text: "Every member, plan, fee and due date entered, with WhatsApp reminders ready to send." },
   { title: "Fees come in on time", text: "Members get WhatsApp reminders with your UPI ID before their plan ends." },
 ];
 

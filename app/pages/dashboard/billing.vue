@@ -71,12 +71,12 @@
         v-for="p in PLANS"
         :key="p.key"
         class="flex flex-col rounded-3xl border bg-white p-5"
-        :class="current === p.key ? 'border-primary-400 ring-2 ring-primary-200' : 'border-slate-200'"
+        :class="current === p.key ? 'border-primary-400 ring-2 ring-primary-200' : route.query.plan === p.key ? 'border-accent-500 ring-2 ring-accent-200' : 'border-slate-200'"
       >
         <div class="flex items-start justify-between gap-2">
           <h2 class="text-xl font-bold text-slate-800">{{ p.name }}</h2>
           <AppBadge v-if="current === p.key" color="green">Your plan</AppBadge>
-          <AppBadge v-else-if="p.key === 'autopilot'" color="blue">Most popular</AppBadge>
+          <AppBadge v-else-if="p.key === 'autopilot'" color="blue">Recommended</AppBadge>
         </div>
         <p class="mt-1 text-sm text-slate-600">{{ p.tagline }}</p>
 

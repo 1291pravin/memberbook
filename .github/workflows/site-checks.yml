@@ -1,0 +1,38 @@
+# Keeps the public site honest: no links to pages that don't exist, no promised
+# downloads that 404, no prices that disagree with the plan catalog, no invented
+# customers, ratings or testimonials. See scripts/check-claims.mjs and
+# scripts/check-site.mjs. Both run on plain Node, with no npm install.
+name: Site checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: "30 3 * * *" # 09:00 IST, after the night's deploys
+  workflow_dispatch:
+
+jobs:
+  claims:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+      - name: Check page copy against the product
+        run: node scripts/check-claims.mjs
+
+  live-site:
+    # The deployed site: every page, link, download, asset and JSON-LD block.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+      - name: Crawl memberbook.in
+        run: node scripts/check-site.mjs https://memberbook.in

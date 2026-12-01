@@ -68,7 +68,7 @@
     <!-- Benefits -->
     <section class="py-16 px-4">
       <div class="max-w-3xl mx-auto">
-        <h2 class="text-3xl font-bold text-center text-slate-800 mb-12">Why tuition centers love MemberBook</h2>
+        <h2 class="text-3xl font-bold text-center text-slate-800 mb-12">Why MemberBook works for coaching centres</h2>
         <div class="space-y-6">
           <div v-for="benefit in benefits" :key="benefit.title" class="flex gap-4 items-start">
             <div class="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
@@ -91,7 +91,7 @@
       <div class="max-w-xl mx-auto">
         <h2 class="text-3xl font-bold mb-4">Ready to simplify your tuition center?</h2>
         <p class="text-lg text-slate-400 mb-8">
-          Join coaching centers across India. Start managing students the smart way.
+          Free forever, and we load your students, batches and fee dates for you.
         </p>
         <NuxtLink to="/register">
           <AppButton size="lg" class="bg-white text-slate-800 hover:bg-slate-100">Start free</AppButton>
@@ -188,8 +188,8 @@ const tuitionFeatures = [
   { emoji: "👨‍🎓", title: "Student Database", description: "Maintain complete student records with parent contact details and photos." },
   { emoji: "💰", title: "Fee Management", description: "Track monthly fees, pending payments, and payment history automatically." },
   { emoji: "📚", title: "Batch/Course Plans", description: "Create different fee structures for different subjects or batches." },
-  { emoji: "📱", title: "WhatsApp Notifications", description: "Send fee reminders and updates to parents instantly via WhatsApp." },
-  { emoji: "✅", title: "Attendance Tracking", description: "Quick attendance marking. Parents can see attendance history." },
+  { emoji: "📱", title: "WhatsApp Notifications", description: "Send fee reminders to parents on WhatsApp, with a UPI pay link in every message." },
+  { emoji: "✅", title: "Attendance Tracking", description: "Students check in by scanning a QR code, and you see who came each day." },
   { emoji: "📊", title: "Revenue Analytics", description: "Track fee collection, pending dues, and revenue trends monthly." },
 ];
 
@@ -201,9 +201,9 @@ const tuitionTypes = [
 ];
 
 const benefits = [
-  { title: "Automated Fee Reminders", description: "No need to manually message parents. System sends WhatsApp reminders automatically for pending fees." },
+  { title: "Automated Fee Reminders", description: "On the Autopilot plan (₹199 a month, 14 days free), WhatsApp reminders go to parents by themselves. On Free, each one is a single tap." },
   { title: "Professional Image", description: "Digital records and systematic fee collection make your center look more organized to parents." },
-  { title: "Better Parent Trust", description: "Parents can see complete payment history and attendance anytime, building transparency." },
+  { title: "Better Parent Trust", description: "Each student gets a private page with their plan, dues and receipts, so parents can check any time." },
   { title: "Focus on Teaching", description: "Spend less time on admin work and more time preparing lessons and teaching students." },
 ];
 </script>

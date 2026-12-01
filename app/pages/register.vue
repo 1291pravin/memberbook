@@ -6,6 +6,9 @@
         <div class="mb-6 text-center">
           <h1 class="text-3xl font-extrabold tracking-tight text-slate-800">Start free. <span class="serif-accent text-primary-600">We do the setup.</span></h1>
           <p class="mt-2 text-slate-600">Create your account, tell us about your business and send your list. That's it.</p>
+          <p v-if="pickedPlan" class="mt-3 rounded-2xl bg-primary-50 px-4 py-3 text-sm text-slate-700">
+            You picked <strong>{{ pickedPlan.name }}</strong>. Sign up and add your business first. Then start your {{ PLAN_TRIAL_DAYS }}-day free trial in one tap.
+          </p>
         </div>
 
       <div
@@ -108,6 +111,15 @@ const loading = ref(false);
 const { trackFunnelStep } = useAnalytics();
 
 const route = useRoute();
+
+// "Start 14 days free" on the pricing cards links here with ?plan=autopilot|pro.
+// Remember the choice through sign-up and onboarding, so the dashboard can offer the trial.
+const planIntent = useCookie<string | null>("mb_plan_intent", { maxAge: 60 * 60 * 24 * 14, sameSite: "lax" });
+const pickedPlan = computed(() => {
+  const key = route.query.plan;
+  return key === "autopilot" || key === "pro" ? getPlanDef(key) : null;
+});
+if (pickedPlan.value) planIntent.value = pickedPlan.value.key;
 
 onMounted(() => {
   trackFunnelStep("register_page_view", {

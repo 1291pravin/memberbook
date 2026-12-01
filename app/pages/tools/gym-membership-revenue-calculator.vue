@@ -126,7 +126,7 @@
                 <span>40%</span>
               </div>
               <p class="text-xs text-slate-500 mt-2">
-                Typical for Indian gyms: 15–25% for monthly plans, 8–12% with reminders.
+                There's no reliable published figure for India. Not sure? Count how many members didn't renew last month.
               </p>
             </div>
           </div>
@@ -390,7 +390,7 @@ const whatIfReductions = computed(() => {
 const faqs = [
   {
     q: "How much revenue does a gym make per month in India?",
-    a: "A small gym with 50–100 members and an average membership of ₹1,500/month can expect ₹75,000–₹1,50,000 in gross monthly revenue. Larger gyms in metro cities with premium plans can earn ₹3–10 lakh/month. Net revenue depends heavily on your default (non-renewal) rate, which typically ranges from 15–25% for monthly plans.",
+    a: "A small gym with 50–100 members and an average membership of ₹1,500/month can expect ₹75,000–₹1,50,000 in gross monthly revenue. Larger gyms in metro cities with premium plans can earn ₹3–10 lakh/month. Net revenue depends heavily on how many members don't renew each month, so measure your own rate with this calculator.",
   },
   {
     q: "How do I calculate my gym's monthly membership income?",
@@ -398,11 +398,11 @@ const faqs = [
   },
   {
     q: "What is a good default rate for gym memberships in India?",
-    a: "Industry average default (non-renewal) rates in India range from 15–25% per month for monthly plans, meaning 1 in 4–6 members does not renew. Gyms using automated reminders and online payments often bring this down to 8–12%. A default rate below 10% is considered excellent for the Indian market.",
+    a: "There is no reliable published benchmark for Indian gyms, so the useful number is your own: count how many monthly members did not renew last month and divide by your active members. If more than 1 in 10 lapse, timely renewal reminders with an easy UPI pay link are usually the cheapest fix.",
   },
   {
     q: "How can I increase my gym's annual revenue?",
-    a: "Three proven strategies work best: first, reduce default rates through timely WhatsApp and SMS renewal reminders; second, upsell members to longer-term plans (quarterly or annual) which have lower churn; and third, introduce add-on services like personal training, diet plans, or locker fees. Even a 5% reduction in defaults can add lakhs to your annual revenue.",
+    a: "Three things usually help most: first, reduce defaults with timely WhatsApp renewal reminders; second, upsell members to longer-term plans (quarterly or annual) which have lower churn; and third, introduce add-on services like personal training, diet plans, or locker fees. Even a 5% reduction in defaults can add lakhs to your annual revenue.",
   },
   {
     q: "What is the average gym membership price in India?",
@@ -410,11 +410,11 @@ const faqs = [
   },
   {
     q: "How do I reduce payment defaults in my gym?",
-    a: "Automated renewal reminders via WhatsApp or SMS — sent 7 days and 1 day before expiry — are the most effective tactic, reducing defaults by 30–50%. Easy online payment links, loyalty discounts for early renewal, and tracking expiry dates in a member management system also help significantly. MemberBook automates all of this.",
+    a: "Remind members on WhatsApp a few days before their plan ends and again on the day, with a UPI pay link so renewing takes one tap. A small discount for renewing early and a daily list of expiring members also help. MemberBook gives you that daily list and the pay links free, and on the Autopilot plan sends the reminders for you.",
   },
   {
     q: "Is there free software to track gym membership revenue?",
-    a: "Yes. MemberBook is free to start and gives you a real-time revenue dashboard, expiry tracking, and automated WhatsApp renewal reminders. It is built specifically for Indian gyms and supports all common membership plan types. You can sign up and start tracking your revenue within minutes.",
+    a: "Yes. MemberBook is free and gives you a revenue dashboard, expiry tracking and one-tap WhatsApp renewal reminders (sent for you on the Autopilot plan, ₹199 a month). It is built specifically for Indian gyms and supports all common membership plan types. You can sign up and start tracking your revenue within minutes.",
   },
 ];
 
@@ -503,7 +503,7 @@ useHead({
             "name": "How much revenue does a gym make per month in India?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A small gym with 50–100 members and an average membership of ₹1,500/month can expect ₹75,000–₹1,50,000 in gross monthly revenue. Larger gyms in metro cities with premium plans can earn ₹3–10 lakh/month. Net revenue depends heavily on your default (non-renewal) rate, which typically ranges from 15–25% for monthly plans.",
+              "text": "A small gym with 50–100 members and an average membership of ₹1,500/month can expect ₹75,000–₹1,50,000 in gross monthly revenue. Larger gyms in metro cities with premium plans can earn ₹3–10 lakh/month. Net revenue depends heavily on how many members don't renew each month, so measure your own rate with this calculator.",
             },
           },
           {
@@ -519,7 +519,7 @@ useHead({
             "name": "What is a good default rate for gym memberships in India?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Industry average default (non-renewal) rates in India range from 15–25% per month for monthly plans, meaning 1 in 4–6 members does not renew. Gyms using automated reminders and online payments often bring this down to 8–12%. A default rate below 10% is considered excellent for the Indian market.",
+              "text": "There is no reliable published benchmark for Indian gyms, so the useful number is your own: count how many monthly members did not renew last month and divide by your active members. If more than 1 in 10 lapse, timely renewal reminders with an easy UPI pay link are usually the cheapest fix.",
             },
           },
           {
@@ -527,7 +527,7 @@ useHead({
             "name": "How can I increase my gym's annual revenue?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Three proven strategies work best: first, reduce default rates through timely WhatsApp and SMS renewal reminders; second, upsell members to longer-term plans (quarterly or annual) which have lower churn; and third, introduce add-on services like personal training, diet plans, or locker fees. Even a 5% reduction in defaults can add lakhs to your annual revenue.",
+              "text": "Three things usually help most: first, reduce defaults with timely WhatsApp renewal reminders; second, upsell members to longer-term plans (quarterly or annual) which have lower churn; and third, introduce add-on services like personal training, diet plans, or locker fees. Even a 5% reduction in defaults can add lakhs to your annual revenue.",
             },
           },
           {
@@ -543,7 +543,7 @@ useHead({
             "name": "How do I reduce payment defaults in my gym?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Automated renewal reminders via WhatsApp or SMS — sent 7 days and 1 day before expiry — are the most effective tactic, reducing defaults by 30–50%. Easy online payment links, loyalty discounts for early renewal, and tracking expiry dates in a member management system also help significantly. MemberBook automates all of this.",
+              "text": "Remind members on WhatsApp a few days before their plan ends and again on the day, with a UPI pay link so renewing takes one tap. A small discount for renewing early and a daily list of expiring members also help. MemberBook gives you that daily list and the pay links free, and on the Autopilot plan sends the reminders for you.",
             },
           },
           {
@@ -551,7 +551,7 @@ useHead({
             "name": "Is there free software to track gym membership revenue?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. MemberBook is free to start and gives you a real-time revenue dashboard, expiry tracking, and automated WhatsApp renewal reminders. It is built specifically for Indian gyms and supports all common membership plan types. You can sign up and start tracking your revenue within minutes.",
+              "text": "Yes. MemberBook is free and gives you a revenue dashboard, expiry tracking and one-tap WhatsApp renewal reminders (sent for you on the Autopilot plan, ₹199 a month). It is built specifically for Indian gyms and supports all common membership plan types. You can sign up and start tracking your revenue within minutes.",
             },
           },
         ],

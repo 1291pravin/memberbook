@@ -97,7 +97,7 @@
 
         <div class="pricing">
           <div v-for="p in PLANS" :key="p.key" class="plan" :class="{ featured: p.key === 'autopilot' }">
-            <span v-if="p.key === 'autopilot'" class="ribbon">Most popular</span>
+            <span v-if="p.key === 'autopilot'" class="ribbon">Recommended</span>
             <h3>{{ p.name }}</h3>
             <div class="price">{{ p.monthly ? planRupees(p.monthly) : '₹0' }}<small>&nbsp;{{ p.monthly ? 'a month' : 'forever' }}</small></div>
             <p class="blurb">
