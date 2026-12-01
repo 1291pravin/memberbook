@@ -58,6 +58,7 @@ export async function getOwnerReminderReport(orgId: number) {
       createdAt: r.createdAt,
       memberId: r.memberId,
       memberName: r.memberName,
+      photoKey: r.photoKey,
       phone: r.phone,
       kind: r.kind,
       channel: r.channel,

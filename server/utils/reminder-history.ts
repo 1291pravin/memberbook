@@ -6,6 +6,7 @@ export interface ReminderHistoryItem {
   createdAt: string;
   memberId: number;
   memberName: string;
+  photoKey: string | null;
   phoneLast4: string | null;
   /** Full number with country code (owner's own page only; the admin card shows phoneLast4). */
   phone: string | null;
@@ -24,7 +25,7 @@ export interface ReminderHistoryItem {
 }
 
 type Row = {
-  id: number; created_at: string; member_id: number; member_name: string; member_phone: string | null;
+  id: number; created_at: string; member_id: number; member_name: string; member_photo: string | null; member_phone: string | null;
   kind: string; channel: string; via: string | null; status: string; error: string | null;
   sent_by_name: string | null; sent_by: number | null; amount: number; body: string | null;
   plan_name: string | null; start_date: string | null; end_date: string | null;
@@ -70,7 +71,7 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
   if (!org) return [];
 
   const rows = await db.all<Row>(sql`
-    SELECT r.id, r.created_at, r.member_id, m.name AS member_name, m.phone AS member_phone,
+    SELECT r.id, r.created_at, r.member_id, m.name AS member_name, m.photo_key AS member_photo, m.phone AS member_phone,
       r.kind, r.channel, r.via, r.status, r.error, r.sent_by, u.name AS sent_by_name, r.amount, r.body,
       sp.name AS plan_name, ms.start_date, ms.end_date
     FROM reminder_logs r
@@ -117,6 +118,7 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
       createdAt: r.created_at,
       memberId: Number(r.member_id),
       memberName: r.member_name,
+      photoKey: r.member_photo,
       phoneLast4: phone ? phone.slice(-4) : null,
       phone,
       kind: r.kind,
