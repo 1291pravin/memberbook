@@ -7,6 +7,32 @@ export function monthStartIsoIST(): string {
 }
 
 /**
+ * Where the monthly allowance is counted from (IST date). In the free trial:
+ * the whole trial, so it can't get a fresh 500 on the 1st. On a paid plan: the
+ * IST calendar month, but never before the day after the trial ended (trial
+ * sends are free and don't use up the first paid month).
+ */
+export function allowanceStart(plan: { inTrial: boolean; trialEndsOn: string | null }): { since: string; kind: "trial" | "month" } {
+  if (plan.inTrial && plan.trialEndsOn) return { since: addDaysToDate(plan.trialEndsOn, -(PLAN_TRIAL_DAYS - 1)), kind: "trial" };
+  const month = monthStartIST();
+  const afterTrial = plan.trialEndsOn ? addDaysToDate(plan.trialEndsOn, 1) : null;
+  return { since: afterTrial && afterTrial > month && afterTrial <= todayIST() ? afterTrial : month, kind: "month" };
+}
+
+/** Billable sends from MemberBook's number since an IST date (failed ones aren't billed). */
+export async function sharedRemindersSince(orgId: number, sinceDate: string): Promise<number> {
+  const [row] = await db.select({ n: sql<number>`count(*)` }).from(schema.reminderLogs)
+    .where(and(
+      eq(schema.reminderLogs.orgId, orgId),
+      eq(schema.reminderLogs.channel, "whatsapp_api"),
+      eq(schema.reminderLogs.via, "memberbook"),
+      sql`${schema.reminderLogs.status} != 'failed'`,
+      gte(schema.reminderLogs.createdAt, new Date(`${sinceDate}T00:00:00+05:30`).toISOString()),
+    ));
+  return Number(row?.n ?? 0);
+}
+
+/**
  * Reminders this business sent this month from MemberBook's shared number
  * (Meta bills us for these). Failed sends aren't billed, so they don't count.
  */

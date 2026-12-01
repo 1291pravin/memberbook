@@ -19,7 +19,7 @@
       <!-- Allowance -->
       <AppCard v-if="data.usage">
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">
-          This month<template v-if="data.trialUntil"> · free trial</template>
+          {{ inTrial ? `Free trial · since ${shortDate(data.period.since)}` : "This month" }}
         </p>
         <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-800">
           {{ data.usage.used }} <span class="text-base font-semibold text-slate-600">of {{ data.usage.limit }} used</span>
@@ -31,7 +31,7 @@
           <template v-if="left > 0"><span class="font-semibold text-slate-800">{{ left }} left</span> · </template>
           <template v-else-if="data.trialUntil"><span class="font-semibold text-slate-800">All used</span> · </template>
           <template v-else><span class="font-semibold text-slate-800">{{ -left }} extra</span> at 20 paise each · </template>
-          resets {{ shortDate(data.resetsOn) }}<template v-if="data.trialUntil"> · trial ends {{ shortDate(data.trialUntil) }}</template>
+          <template v-if="inTrial">trial ends {{ shortDate(data.trialUntil!) }}</template><template v-else>resets {{ shortDate(data.resetsOn) }}</template>
         </p>
         <p class="mt-1 text-xs text-slate-600">Every message from MemberBook's number that didn't fail: reminders, thank-you receipts and wishes.</p>
       </AppCard>
@@ -41,7 +41,7 @@
 
       <!-- What happened to this month's reminders: the parts add up to the total -->
       <AppCard>
-        <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">This month's reminders</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">{{ inTrial ? "Reminders in your free trial" : "This month's reminders" }}</p>
         <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-800">{{ data.month.total }} <span class="text-base font-semibold text-slate-600">sent</span></p>
         <ul class="mt-3 divide-y divide-slate-100 text-sm">
           <li class="flex items-center justify-between py-2">
@@ -68,9 +68,14 @@
       <AppCard>
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">Paid after a reminder</p>
         <p class="mt-1 text-3xl font-extrabold tracking-tight text-primary-700">{{ formatCurrency(data.month.paidAmount) }}</p>
-        <p class="text-sm text-slate-600">{{ data.month.paidCount }} {{ data.month.paidCount === 1 ? t.memberLower : t.membersLower }} paid this month after getting a reminder</p>
+        <p class="text-sm text-slate-600">{{ data.month.paidCount }} {{ data.month.paidCount === 1 ? t.memberLower : t.membersLower }} paid {{ inTrial ? "in your free trial" : "this month" }} after getting a reminder</p>
         <p class="mt-1 text-xs text-slate-600">Counts payments dated on or after the reminder day and entered within 7 days, including ones you marked paid yourself.</p>
       </AppCard>
+      <p v-if="data.previous" class="-mt-1 text-sm text-slate-600">
+        <span class="font-semibold text-slate-700">{{ data.previous.label }}:</span>
+        {{ data.previous.total }} sent, {{ data.previous.delivered }} reached, {{ data.previous.failed }} failed ·
+        {{ formatCurrency(data.previous.paidAmount) }} paid after a reminder
+      </p>
 
       <!-- Filters -->
       <div v-if="items.length" class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -180,6 +185,8 @@ interface Report {
   trialUntil: string | null;
   paidUntil: string | null;
   resetsOn: string;
+  period: { since: string; kind: "trial" | "month" };
+  previous: { label: string; total: number; delivered: number; failed: number; paidAmount: number } | null;
   month: { total: number; sent: number; waiting: number; delivered: number; read: number; failed: number; replied: number; paidCount: number; paidAmount: number };
   listDays: number;
   reminders: Reminder[];
@@ -191,6 +198,7 @@ const { formatCurrency } = useFormatCurrency();
 const { data, status, error } = await useFetch<Report>(() => `/api/orgs/${orgId.value}/reminders`);
 
 const items = computed(() => data.value?.reminders ?? []);
+const inTrial = computed(() => data.value?.period.kind === "trial" && !!data.value?.trialUntil);
 const left = computed(() => data.value?.usage ? data.value.usage.limit - data.value.usage.used : 0);
 
 type FilterKey = "all" | "paid" | "replied" | "unpaid" | "failed";

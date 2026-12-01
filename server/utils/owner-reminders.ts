@@ -23,15 +23,39 @@ export async function getOwnerReminderReport(orgId: number) {
   // owner's own phone, have no ticks, and would make the counts not add up.
   const reminders = history.filter(r => r.createdAt >= listFrom && r.channel === "whatsapp_api");
 
-  // This IST month, reminders MemberBook sent by WhatsApp (tap-to-send has no ticks).
-  const monthFrom = monthStartIsoIST();
-  const month = reminders.filter(r => r.createdAt >= monthFrom && r.channel === "whatsapp_api");
-  const count = (...s: string[]) => month.filter(r => s.includes(r.status)).length;
-  // A member can get up to 3 reminders before paying: count each payment once.
-  const paid = new Map<string, number>();
-  // A failed reminder never reached them, so a payment after it isn't the reminder's doing.
-  for (const r of month) if (r.paidAfter && r.status !== "failed") paid.set(`${r.memberId}|${r.paidAfter.at}`, r.paidAfter.amount);
-  const paidMembers = new Set([...paid.keys()].map(k => k.split("|")[0]));
+  // The same period the allowance is counted over: the whole free trial, or
+  // this IST month on a paid plan (or the business's own number).
+  const period = sending.usage
+    ? { since: sending.usage.since, kind: sending.usage.kind }
+    : { since: monthStartIST(), kind: "month" as const };
+  const istIso = (d: string) => new Date(`${d}T00:00:00+05:30`).toISOString();
+  const periodFrom = istIso(period.since);
+
+  function summarize(list: typeof reminders) {
+    const count = (...st: string[]) => list.filter(r => st.includes(r.status)).length;
+    // A member can get up to 3 reminders before paying: count each payment once.
+    // A failed reminder never reached them, so a payment after it isn't the reminder's doing.
+    const paid = new Map<string, number>();
+    for (const r of list) if (r.paidAfter && r.status !== "failed") paid.set(`${r.memberId}|${r.paidAfter.at}`, r.paidAfter.amount);
+    return {
+      total: list.length,
+      sent: list.length - count("failed"),
+      waiting: count("sent"),
+      delivered: count("delivered", "read"),
+      read: count("read"),
+      failed: count("failed"),
+      replied: list.filter(r => r.replies.length).length,
+      paidCount: new Set([...paid.keys()].map(k => k.split("|")[0])).size,
+      paidAmount: [...paid.values()].reduce((sum, x) => sum + x, 0),
+    };
+  }
+  const month = summarize(reminders.filter(r => r.createdAt >= periodFrom));
+  // Last calendar month, so the 1st doesn't wipe what the owner saw yesterday.
+  const thisMonth = monthStartIST();
+  const lastMonthStart = addDaysToDate(thisMonth, -1).slice(0, 8) + "01";
+  const previous = period.kind === "month"
+    ? summarize(reminders.filter(r => r.createdAt >= istIso(lastMonthStart) && r.createdAt < istIso(thisMonth)))
+    : null;
 
   const nextMonth = addDaysToDate(monthStartIST(), 32).slice(0, 8) + "01";
   return {
@@ -41,17 +65,9 @@ export async function getOwnerReminderReport(orgId: number) {
     trialUntil: sending.trialUntil ?? null,
     paidUntil: sending.paidUntil,
     resetsOn: nextMonth,
-    month: {
-      total: month.length,
-      sent: month.length - count("failed"),
-      waiting: count("sent"),
-      delivered: count("delivered", "read"),
-      read: count("read"),
-      failed: count("failed"),
-      replied: month.filter(r => r.replies.length).length,
-      paidCount: paidMembers.size,
-      paidAmount: [...paid.values()].reduce((s, a) => s + a, 0),
-    },
+    period,
+    month,
+    previous: previous && previous.total ? { label: new Date(`${lastMonthStart}T12:00:00+05:30`).toLocaleDateString("en-IN", { month: "long", timeZone: "Asia/Kolkata" }), ...previous } : null,
     listDays: LIST_DAYS,
     reminders: reminders.map(r => ({
       id: r.id,

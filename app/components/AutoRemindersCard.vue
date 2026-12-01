@@ -143,7 +143,7 @@
     <span class="min-w-0 flex-1">
       <span class="block font-semibold text-slate-800">Automatic reminders are on</span>
       <span class="block text-sm text-slate-700">
-        We send due reminders every morning.<template v-if="data?.reminderUsage">{{ " " }}{{ data.reminderUsage.used }} of {{ data.reminderUsage.limit }} used this month.</template>
+        We send due reminders every morning.<template v-if="data?.reminderUsage">{{ " " }}{{ data.reminderUsage.used }} of {{ data.reminderUsage.limit }} used {{ data.reminderUsage.kind === 'trial' ? 'in your free trial' : 'this month' }}.</template>
         <span class="font-semibold text-primary-700">{{ " " }}See reminders</span>
       </span>
     </span>
@@ -159,7 +159,7 @@ export interface AutoRemindersData {
   sendsFrom: "own" | "memberbook" | null;
   needsAddOn: boolean;
   canTurnOnReminders?: boolean;
-  reminderUsage: { used: number; limit: number } | null;
+  reminderUsage: { used: number; limit: number; kind?: "trial" | "month" } | null;
   reminderBlocked: "limit" | "unpaid" | null;
   reminderPlan?: { price: number; included: number; trialDays?: number };
   reminderBill?: { amount: number; status: string } | null;

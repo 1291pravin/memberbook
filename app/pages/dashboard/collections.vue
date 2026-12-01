@@ -56,7 +56,7 @@
         Tap <span class="font-medium text-slate-700">Remind</span> and WhatsApp opens with the message ready. Just press send.
       </template>
       <template v-if="data.reminderUsage && data.settings.autoRemindersEnabled && !data.reminderBlocked">
-        {{ data.reminderUsage.used }} of {{ data.reminderUsage.limit }} included reminders used this month<template v-if="data.reminderUsage.used > data.reminderUsage.limit">; extras are 20 paise each on next month's bill</template>.
+        {{ data.reminderUsage.used }} of {{ data.reminderUsage.limit }} included reminders used {{ data.reminderUsage.kind === 'trial' ? 'in your free trial' : 'this month' }}<template v-if="data.reminderUsage.used > data.reminderUsage.limit">; extras are 20 paise each on next month's bill</template>.
       </template>
       <NuxtLink v-if="data.settings.autoRemindersEnabled || data.reminderUsage?.used" to="/dashboard/reminders" class="font-semibold text-primary-700 hover:underline">See every reminder, replies and payments</NuxtLink>
     </p>
@@ -337,7 +337,7 @@ interface CollectionsResponse {
   sendsFrom: "own" | "memberbook" | null;
   sendsFromNumber: string | null;
   needsAddOn: boolean;
-  reminderUsage: { used: number; limit: number } | null;
+  reminderUsage: { used: number; limit: number; kind?: "trial" | "month" } | null;
   reminderBlocked: "limit" | "unpaid" | null;
   reminderPaidUntil: string | null;
   reminderTrialUntil: string | null;
