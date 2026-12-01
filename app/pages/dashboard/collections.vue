@@ -11,6 +11,23 @@
       </AppButton>
     </div>
 
+    <!-- Members who tapped "I have paid": always on top, whichever tab is open -->
+    <AppCard v-if="claimedItems.length" class="!border-amber-300 !bg-amber-50 !p-4">
+      <p class="text-sm font-semibold text-slate-800">
+        {{ claimedItems.length }} {{ claimedItems.length === 1 ? `${t.memberLower} says they've` : `${t.membersLower} say they've` }} paid
+      </p>
+      <p class="mt-0.5 text-sm text-slate-700">They tapped "I have paid" on the pay link. Check your UPI app or bank for the money, then tap Confirm paid.</p>
+      <ul class="mt-2 divide-y divide-amber-200">
+        <li v-for="item in claimedItems" :key="item.key" class="flex items-center justify-between gap-3 py-2">
+          <div class="min-w-0">
+            <NuxtLink :to="`/dashboard/members/${item.memberId}`" class="block truncate text-sm font-medium text-slate-800 hover:underline">{{ item.memberName }}</NuxtLink>
+            <p class="text-xs text-slate-600">{{ formatCurrency(item.amount) }} &middot; tapped {{ claimTime(item.claimedAt!) }}</p>
+          </div>
+          <AppAction icon="check" class="-mr-2.5 shrink-0" @click="openMarkPaid(item)">Confirm paid</AppAction>
+        </li>
+      </ul>
+    </AppCard>
+
     <!-- UPI ID missing -->
     <div
       v-if="data && !data.settings.upiId"
@@ -144,7 +161,7 @@
           </template>
           <span v-else class="px-2.5 text-xs text-slate-600">No phone number</span>
 
-          <AppAction icon="check" @click="openMarkPaid(item)">Mark paid</AppAction>
+          <AppAction icon="check" @click="openMarkPaid(item)">{{ item.claimedAt ? "Confirm paid" : "Mark paid" }}</AppAction>
         </div>
       </AppCard>
     </div>
@@ -360,6 +377,10 @@ const tabs = computed(() => [
   { value: "overdue" as const, label: "Overdue", count: items.value.filter(i => i.overdue).length },
   { value: "upcoming" as const, label: "Due soon", count: items.value.filter(i => !i.overdue).length },
 ]);
+const claimedItems = computed(() => items.value.filter(i => i.claimedAt));
+function claimTime(iso: string) {
+  return new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+}
 const visibleItems = computed(() => items.value.filter(i => (activeTab.value === "overdue") === i.overdue));
 
 // Open on "Due soon" when nothing is overdue.
