@@ -20,6 +20,33 @@
           <p class="text-lg text-slate-800 leading-relaxed">{{ guide.answer }}</p>
         </div>
 
+        <!-- Free downloads (templates) -->
+        <section v-if="guide.downloads" id="download" class="-mt-4 mb-10 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div class="flex flex-col gap-5 sm:flex-row">
+            <a :href="guide.downloads.files[0]?.href" download class="mx-auto block w-40 shrink-0 sm:mx-0 sm:w-44">
+              <img :src="guide.downloads.preview" :alt="guide.downloads.heading" width="794" height="1123" loading="lazy" class="w-full border border-slate-200 shadow-sm" style="border-radius: 6px">
+            </a>
+            <div class="min-w-0 flex-1">
+              <h2 class="text-xl font-bold text-slate-800">{{ guide.downloads.heading }}</h2>
+              <p class="mt-1 text-slate-600">{{ guide.downloads.text }}</p>
+              <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <a
+                  v-for="(f, i) in guide.downloads.files"
+                  :key="f.href"
+                  :href="f.href"
+                  download
+                  class="flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors"
+                  :class="i === 0 ? 'border-primary-600 bg-primary-600 text-white hover:bg-primary-700' : 'border-slate-300 text-slate-800 hover:bg-slate-50'"
+                >
+                  <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" /></svg>
+                  Download {{ f.label }}
+                </a>
+              </div>
+              <p class="mt-3 text-sm text-slate-600">Free, no sign-up. One A4 page.</p>
+            </div>
+          </div>
+        </section>
+
         <!-- Early, small CTA: most readers leave before the bottom of the page -->
         <div class="-mt-6 mb-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3">
           <p class="flex-1 min-w-[12rem] text-sm text-slate-700">
