@@ -55,7 +55,7 @@
     <section class="py-16 px-4 bg-primary-50">
       <div class="max-w-4xl mx-auto">
         <h2 class="text-3xl font-bold text-center text-slate-800 mb-4">Perfect for all types of libraries</h2>
-        <p class="text-center text-slate-600 mb-12">From small reading rooms to large lending libraries.</p>
+        <p class="text-center text-slate-600 mb-12">From small reading rooms to large self-study libraries.</p>
         <div class="grid md:grid-cols-3 gap-6">
           <div v-for="type in libraryTypes" :key="type.name" class="bg-white rounded-xl p-6 text-center">
             <div class="text-4xl mb-3">{{ type.emoji }}</div>
@@ -69,7 +69,7 @@
     <!-- Benefits -->
     <section class="py-16 px-4">
       <div class="max-w-3xl mx-auto">
-        <h2 class="text-3xl font-bold text-center text-slate-800 mb-12">Why library owners love MemberBook</h2>
+        <h2 class="text-3xl font-bold text-center text-slate-800 mb-12">Why MemberBook works for libraries</h2>
         <div class="space-y-6">
           <div v-for="benefit in benefits" :key="benefit.title" class="flex gap-4 items-start">
             <div class="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
@@ -91,7 +91,7 @@
       <div class="max-w-xl mx-auto">
         <h2 class="text-3xl font-bold mb-4">Ready to modernize your library?</h2>
         <p class="text-lg text-slate-400 mb-8">
-          Join library owners across India using MemberBook. Free forever.
+          Free forever, and we load your students, seats and due dates for you.
         </p>
         <NuxtLink to="/register">
           <AppButton size="lg" class="bg-white text-slate-800 hover:bg-slate-100">Start free</AppButton>
@@ -187,22 +187,22 @@ const problems = [
 const libraryFeatures = [
   { emoji: "👥", title: "Member Records", description: "Digital database of all library members with contact info and photos." },
   { emoji: "📅", title: "Membership Plans", description: "Monthly, quarterly, or yearly memberships with flexible pricing." },
-  { emoji: "💳", title: "Fee Collection", description: "Track subscription fees and security deposits easily." },
+  { emoji: "💳", title: "Fee Collection", description: "Track monthly fees, pending dues and every payment." },
   { emoji: "📱", title: "WhatsApp Alerts", description: "Send renewal reminders and payment notifications via WhatsApp." },
   { emoji: "✅", title: "Visit Tracking", description: "Quick check-in to track library visits and member engagement." },
   { emoji: "📊", title: "Reports", description: "See active members, revenue, and membership trends instantly." },
 ];
 
 const libraryTypes = [
-  { emoji: "📚", name: "Lending Libraries", description: "For libraries that lend books to members" },
+  { emoji: "🪑", name: "Self-study Libraries", description: "Seats and shifts for students preparing for exams" },
   { emoji: "📖", name: "Reading Rooms", description: "For subscription-based reading spaces" },
   { emoji: "🎓", name: "Study Centers", description: "For libraries with study hall facilities" },
 ];
 
 const benefits = [
-  { title: "Save Hours Weekly", description: "No more manual register entries or WhatsApp message typing. Everything is automated." },
+  { title: "No more typing reminders", description: "Each reminder is one tap, with the amount and UPI pay link filled in. On the Autopilot plan we send them for you." },
   { title: "Never Miss Renewals", description: "Automatic alerts for expiring memberships so you can follow up on time." },
   { title: "Professional Image", description: "Digital receipts and organized records make your library look more professional." },
-  { title: "Grow Your Library", description: "Analytics help you understand member preferences and grow your business." },
+  { title: "Grow Your Library", description: "See which plans and shifts sell best, and how much you collect each month." },
 ];
 </script>

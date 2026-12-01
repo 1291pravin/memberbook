@@ -71,13 +71,13 @@
 
           <aside class="space-y-4">
             <div class="rounded-2xl bg-gradient-to-br from-primary-600 to-primary-700 p-6 text-white shadow-sm">
-              <p class="text-sm font-semibold text-primary-100">Need a faster answer?</p>
-              <h3 class="mt-1 text-xl font-semibold">Book a quick product walkthrough</h3>
+              <p class="text-sm font-semibold text-primary-100">Want to see it first?</p>
+              <h3 class="mt-1 text-xl font-semibold">Try it free, no card needed</h3>
               <p class="mt-3 text-sm text-primary-100">
-                We can show you how to manage plans, payments, and reminders for your specific workflow.
+                Sign up and look around, or send us your register and we load your members for you, usually within a working day.
               </p>
               <NuxtLink to="/register" class="mt-5 inline-flex" @click="trackCtaClick('contact_start_free')">
-                <AppButton size="md" variant="secondary">Start Free & Explore</AppButton>
+                <AppButton size="md" variant="secondary">Start free</AppButton>
               </NuxtLink>
             </div>
           </aside>
@@ -95,9 +95,9 @@ const appUrl = config.public.appUrl || "https://memberbook.in";
 
 useSeoMeta({
   title: "Contact Us - MemberBook",
-  description: "Contact MemberBook for product demos, setup help, and support. We help gyms, libraries, and tuition centers manage memberships and payments.",
+  description: "Contact MemberBook for setup help and support. We help gyms, libraries, and tuition centers manage memberships and payments.",
   ogTitle: "Contact MemberBook",
-  ogDescription: "Talk to MemberBook for demos, setup help, and support for your membership business.",
+  ogDescription: "Talk to MemberBook for setup help and support for your membership business.",
   ogImage: `${appUrl}/og-image.png`,
   ogUrl: `${appUrl}/contact`,
   ogType: "website",

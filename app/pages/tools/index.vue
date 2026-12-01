@@ -6,7 +6,7 @@
           Free Gym, Tuition, and Library Management Tools
         </h1>
         <p class="mt-4 text-lg text-slate-600">
-          Use conversion-focused free tools to plan pricing, track collections, generate invoices, and improve renewals.
+          Free calculators, message generators and receipt makers for gyms, libraries and coaching centres. No sign-up needed.
         </p>
         <p class="mt-3 text-sm text-slate-600">
           Most used tool:
@@ -48,12 +48,12 @@
     <section class="py-12 px-4 bg-slate-50">
       <div class="max-w-5xl mx-auto grid md:grid-cols-3 gap-4">
         <div class="bg-white border border-slate-200 rounded-xl p-5">
-          <h3 class="text-slate-800 font-semibold mb-2">Built for SEO + Conversions</h3>
-          <p class="text-sm text-slate-600">Each tool page includes intent-matched copy, FAQs, schema markup, and clear onboarding CTA blocks.</p>
+          <h3 class="text-slate-800 font-semibold mb-2">Works on your phone</h3>
+          <p class="text-sm text-slate-600">Every tool runs in the browser on any phone or computer. Nothing to install.</p>
         </div>
         <div class="bg-white border border-slate-200 rounded-xl p-5">
           <h3 class="text-slate-800 font-semibold mb-2">No Sign-up Required</h3>
-          <p class="text-sm text-slate-600">Visitors get immediate value first. Then we guide them naturally to register for automation and analytics.</p>
+          <p class="text-sm text-slate-600">Use any tool without an account. Your numbers stay in your browser.</p>
         </div>
         <div class="bg-white border border-slate-200 rounded-xl p-5">
           <h3 class="text-slate-800 font-semibold mb-2">Ideal for India SMBs</h3>
@@ -68,7 +68,7 @@
           Want a custom tool for your niche?
         </h2>
         <p class="text-slate-600 mb-8">
-          Tell us your workflow. We can build a free tool for it and connect it with MemberBook onboarding.
+          Tell us what you'd like to work out. If many owners need the same thing, we'll add it here.
         </p>
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
           <NuxtLink to="/contact">
@@ -152,15 +152,15 @@ const liveTools = [
 
 useSeoMeta({
   title: "Free Gym, Tuition and Library Business Tools | MemberBook",
-  description: "Free business tools for gyms, tuition centers, and libraries: calculators, reminders, invoice generators, and planners designed to grow registrations.",
+  description: "Free business tools for gyms, tuition centers, and libraries: calculators, reminders, invoice generators, and planners for Indian small businesses.",
   ogTitle: "Free Gym, Tuition and Library Business Tools | MemberBook",
-  ogDescription: "Free business tools for gyms, tuition centers, and libraries: calculators, reminders, invoice generators, and planners designed to grow registrations.",
+  ogDescription: "Free business tools for gyms, tuition centers, and libraries: calculators, reminders, invoice generators, and planners for Indian small businesses.",
   ogImage: `${appUrl}/og-image.png`,
   ogUrl: `${appUrl}/tools`,
   ogType: "website",
   twitterCard: "summary_large_image",
   twitterTitle: "Free Gym, Tuition and Library Business Tools | MemberBook",
-  twitterDescription: "Free business tools for gyms, tuition centers, and libraries: calculators, reminders, invoice generators, and planners designed to grow registrations.",
+  twitterDescription: "Free business tools for gyms, tuition centers, and libraries: calculators, reminders, invoice generators, and planners for Indian small businesses.",
   twitterImage: `${appUrl}/og-image.png`,
 })
 

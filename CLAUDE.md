@@ -102,6 +102,16 @@ UI primitives in `app/components/`: `AppButton`, `AppInput`, `AppSelect`, `AppCa
 - `text-slate-300` or `text-slate-400` for readable text (fails WCAG AA)
 - `text-slate-500` for important information (barely passes AA, fails AAA)
 
+## Public pages: only promise what ships
+
+Every public page (home, /gym /library /tuition, /features, /member-management-software, guides, blog, city pages, tools, llms.txt, JSON-LD) must match the product as it is today:
+
+- No invented customers, counts, ratings, reviews, testimonials, "most popular" or "industry average" figures. Illustrations must say they are illustrations.
+- A title that says template, format, download, PDF or generator must give the visitor something to copy, download or use on that page.
+- Prices and trial length come from `shared/utils/plans.ts`. Reminders are English only; there is no Android/iOS app, no offline mode, no book lending, no clinics.
+- Before saying a feature exists, find it in the code. Before linking a CTA with `?param=`, make sure the target page reads it.
+- Run `node scripts/check-claims.mjs` (seconds, no install) before pushing any copy change, and `node scripts/check-site.mjs` to crawl the live site for broken links, downloads, assets and JSON-LD. Both also run in `.github/workflows/site-checks.yml`. When a claim becomes true, update the script; when a false claim is found, add it to `FALSE_CLAIMS` there.
+
 ## Environment Variables
 
 Required in `.env`:

@@ -86,7 +86,7 @@
           </div>
 
           <div class="bg-primary-50 border border-primary-200 rounded-xl p-6">
-            <p class="text-sm text-slate-700 mb-4">When collections are tracked manually, follow-ups get missed. MemberBook automatically shows pending students, sends reminders, and keeps payment timelines for each parent.</p>
+            <p class="text-sm text-slate-700 mb-4">When collections are tracked manually, follow-ups get missed. MemberBook lists pending students every morning, sends reminders in one tap (or by itself on the Autopilot plan), and keeps each student's payment history.</p>
             <NuxtLink to="/register">
               <AppButton variant="primary" size="md">Try MemberBook Free</AppButton>
             </NuxtLink>

@@ -66,7 +66,7 @@
     <section class="px-4 pb-12">
       <div class="max-w-3xl mx-auto rounded-2xl bg-primary-700 px-6 py-8 text-center text-white">
         <h2 class="text-2xl font-bold">Let us set up your {{ info.place }}, free</h2>
-        <p class="mt-2 text-primary-50">Send a photo of your register on WhatsApp. We load it, usually the same day.</p>
+        <p class="mt-2 text-primary-50">Send a photo of your register on WhatsApp. We load it, usually within a working day.</p>
         <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
           <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener">
             <AppButton size="lg" class="w-full bg-white !text-primary-800 hover:bg-primary-50">Send us your register</AppButton>
@@ -124,7 +124,7 @@ const otherCities = localPages.filter(p => p.kind === props.kind && p.slug !== p
 
 const steps = [
   `Send us photos of your register, or your Excel sheet, on WhatsApp. Add your fee plans, for example "${info.example}".`,
-  `We load every ${singular}, plan and due date into MemberBook for you, free, usually the same day.`,
+  `We load every ${singular}, plan and due date into MemberBook for you, free, usually within a working day.`,
   `Log in on your phone. Each morning you see who is due and who is overdue, and can remind each of them on WhatsApp with a UPI pay link.`,
 ];
 

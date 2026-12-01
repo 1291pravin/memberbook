@@ -76,7 +76,7 @@
           </div>
 
           <div class="bg-primary-50 border border-primary-200 rounded-xl p-6">
-            <p class="text-sm text-slate-700 mb-4">Pricing is not one-time. MemberBook helps test pricing against renewals and collections so you can iterate with confidence.</p>
+            <p class="text-sm text-slate-700 mb-4">Pricing is not one-time. MemberBook shows which plans your members actually buy and renew, so you can adjust prices with real numbers.</p>
             <NuxtLink to="/register">
               <AppButton variant="primary" size="md">Try MemberBook Free</AppButton>
             </NuxtLink>

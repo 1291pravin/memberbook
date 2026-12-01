@@ -83,13 +83,13 @@ export const blogPosts: BlogPost[] = [
 <p>For each existing member, set their subscription start and end date. Your system can then automatically show you who is due for renewal in the next 7, 14, or 30 days — giving you time to reach out before the subscription lapses.</p>
 
 <h3>Step 4: Set Up Reminder Workflows</h3>
-<p>Configure WhatsApp or SMS reminders to go out 7 days and 1 day before a member's subscription expires. This single step can reduce lapsed memberships by 30–50% in the first month alone. Members appreciate the reminder; they aren't surprised by an expired membership.</p>
+<p>Send a WhatsApp reminder a few days before a member's subscription expires and again on the day. It is the cheapest way to cut lapsed memberships, and members appreciate it: nobody is surprised by an expired membership.</p>
 
 <h3>Step 5: Train Your Staff</h3>
 <p>Every staff member should be able to check a member's status, record a payment, and add a new member. The system should be simple enough that this requires less than 10 minutes of training. If your software requires extensive onboarding, it's too complex.</p>
 
 <h2>How to Reduce Member Churn at Your Gym</h2>
-<p>Acquiring a new gym member in India costs 5–7x more than retaining an existing one. Here are proven strategies to keep your members coming back:</p>
+<p>Winning a new member takes far more effort and money than keeping one you already have. Here are practical ways to keep your members coming back:</p>
 <ul>
   <li><strong>Personal outreach:</strong> When a member misses a few sessions, a personal message from the gym owner or trainer goes a long way. People respond to being noticed.</li>
   <li><strong>Renewal incentives:</strong> Offer a small discount — even ₹100–200 — for members who renew 2 weeks early. This improves cash flow and reduces last-minute cancellations.</li>
@@ -100,8 +100,8 @@ export const blogPosts: BlogPost[] = [
 
 <h2>How MemberBook Helps Indian Gyms</h2>
 <p><a href="/gym">MemberBook</a> is purpose-built for Indian gyms, libraries, and tuition centers. It gives you digital member profiles, flexible subscription plans priced in INR, complete payment tracking, WhatsApp reminders, and a clean dashboard — with no technical setup required.</p>
-<p>With MemberBook, your gym staff can check a member in, record a payment, or add a new member in under 30 seconds. And you always have a real-time view of renewals due, pending payments, and total monthly revenue.</p>
-<p><a href="/register">Start your free trial today</a> — no credit card required — and see why hundreds of gym owners across India trust MemberBook to manage their members.</p>
+<p>With MemberBook, your staff can check a member in, record a payment or add a new member from their phone. And you always see renewals due, pending payments and monthly revenue in one place.</p>
+<p><a href="/register">Start free</a>, with no card and no contract. Send us your register and we load your members for you.</p>
     `,
   },
   {
@@ -126,7 +126,7 @@ export const blogPosts: BlogPost[] = [
     content: `
 <h2>The Real Cost of Payment Defaults for Your Business</h2>
 <p>If you run a gym, tuition center, or library in India, you already know the problem: members let their subscriptions lapse, fees go unpaid, and you only find out after the fact. Payment defaults are one of the biggest sources of revenue loss for membership-based businesses — yet most owners lack a reliable system to prevent them.</p>
-<p>Small businesses that implement proactive payment reminders typically recover significantly more revenue than those relying on manual follow-up. The difference is almost entirely in having the right processes in place — processes that run automatically without requiring you to chase members every month.</p>
+<p>Businesses that remind members before the due date collect more on time than those that wait and chase. The difference is almost entirely in having the right processes in place — processes that run automatically without requiring you to chase members every month.</p>
 
 <h2>Why Members Default on Payments</h2>
 <p>Most payment defaults aren't intentional. Understanding the root causes helps you design a system that prevents them:</p>
@@ -180,7 +180,7 @@ export const blogPosts: BlogPost[] = [
 <h2>How MemberBook Tracks Payments and Reminders</h2>
 <p>MemberBook records every payment — the amount, date, payment method (cash, UPI, bank transfer), and which subscription period it covers. You always know who has paid and who hasn't, with zero manual reconciliation.</p>
 <p>The dashboard shows pending payments at a glance. You can filter by "due this week" or "overdue" to prioritize daily follow-up. For members approaching their renewal date, you can send a WhatsApp message directly from the member's profile — no copy-pasting numbers, no switching apps.</p>
-<p>If payment follow-up is eating your evenings, <a href="/register">try MemberBook free today</a> — setup takes under 15 minutes and no credit card is required.</p>
+<p>If payment follow-up is eating your evenings, <a href="/register">try MemberBook free</a>. Send us your register and we set it up for you; no card is needed.</p>
     `,
   },
   {
@@ -241,8 +241,8 @@ export const blogPosts: BlogPost[] = [
 <p>Monthly gym membership prices in India range from ₹800 in smaller towns to ₹5,000+ in metro premium gyms. The average across India is around ₹1,500 per month. Higher pricing works only with better facilities and perceived value — the right price point for your location is the single biggest lever for revenue.</p>
 
 <h3>2. Member Retention and Churn</h3>
-<p>This is where most gyms lose money without realizing it. If your monthly churn rate is 20% (industry average for Indian gyms), you lose 1 in 5 members every month. On 100 members paying ₹1,500, that's ₹30,000/month in lost revenue. Over a year, that adds up to ₹3,60,000 — enough to significantly impact your income.</p>
-<p>Gyms that use <a href="/tools/gym-membership-revenue-calculator">automated renewal reminders</a> and proper member tracking bring churn down to 8–12%, recovering lakhs in annual revenue.</p>
+<p>This is where most gyms lose money without realizing it. If your monthly churn rate is 20%, you lose 1 in 5 members every month. On 100 members paying ₹1,500, that's ₹30,000/month in lost revenue. Over a year, that adds up to ₹3,60,000 — enough to significantly impact your income.</p>
+<p>Every point of churn you win back is money: on the same 100 members, cutting churn from 20% to 12% keeps ₹12,000 a month. Work out your own numbers with the <a href="/tools/gym-membership-revenue-calculator">gym revenue calculator</a>.</p>
 
 <h3>3. Location and Rent</h3>
 <p>Rent is typically the largest expense for Indian gym owners — often 25–35% of gross revenue. A gym in a prime commercial area pays more but also attracts more members. The key is finding the sweet spot: good footfall without rent that eats your profits. Many successful gym owners in India operate from first-floor or basement locations to reduce rent while staying in high-traffic areas.</p>
@@ -270,7 +270,7 @@ export const blogPosts: BlogPost[] = [
 <h2>How to Maximize Your Gym Revenue</h2>
 
 <h3>Reduce Payment Defaults</h3>
-<p>The single highest-impact action for most Indian gym owners. Sending WhatsApp reminders 7 days and 1 day before a member's subscription expires reduces defaults by 30–50%. With <a href="/">MemberBook</a>, this takes seconds instead of hours — the app shows you every upcoming expiry and lets you send a pre-filled WhatsApp reminder in one click.</p>
+<p>The single highest-impact action for most Indian gym owners. Send WhatsApp reminders a few days before a member's subscription expires and on the day itself. With <a href="/">MemberBook</a>, the app shows you every upcoming expiry and lets you send a pre-filled reminder with a UPI pay link in one tap, or sends them for you on the Autopilot plan.</p>
 
 <h3>Upsell Longer Plans</h3>
 <p>Members on quarterly (3-month) and annual plans churn at much lower rates than monthly members. Offer a meaningful discount — even 10–15% — for longer commitments. A member paying ₹4,000 for 3 months (₹1,333/month) is worth more than one paying ₹1,500/month who churns after 2 months.</p>
@@ -281,8 +281,8 @@ export const blogPosts: BlogPost[] = [
 <h3>Use a Revenue Calculator</h3>
 <p>Before setting your membership prices, use a <a href="/tools/gym-membership-revenue-calculator">gym revenue calculator</a> to model different scenarios. How does adding 20 members affect your annual income? What if you reduce churn by 5%? Data-driven pricing decisions lead to significantly better outcomes than guesswork.</p>
 
-<h2>Real Example: How a Mumbai Gym Owner Increased Income by 40%</h2>
-<p>Consider a typical mid-size gym in a Mumbai suburb with 150 members, average plan price of ₹1,800/month, and a 20% monthly churn rate:</p>
+<h2>Worked Example: How Lower Churn Could Raise a Gym Owner's Income by 40%</h2>
+<p>This is an illustration with round numbers, not a customer story. Consider a mid-size gym in a Mumbai suburb with 150 members, average plan price of ₹1,800/month, and a 20% monthly churn rate:</p>
 <ul>
   <li><strong>Before:</strong> Gross revenue ₹2,70,000/month, net after churn ₹2,16,000/month, owner income after expenses ~₹70,000/month</li>
   <li><strong>After reducing churn to 12% with automated reminders:</strong> Net revenue ₹2,37,600/month — an extra ₹21,600/month or ₹2,59,200/year in recovered revenue</li>
@@ -292,7 +292,7 @@ export const blogPosts: BlogPost[] = [
 
 <h2>Getting Started</h2>
 <p>Whether you're planning to open a gym or looking to grow an existing one, the path to higher income is clear: price your plans competitively, reduce payment defaults with automated reminders, and track every member and payment digitally.</p>
-<p><a href="/register">Start with MemberBook free today</a> — set up your gym in under 5 minutes, add your members, and start seeing exactly where your revenue stands. No credit card required.</p>
+<p><a href="/register">Start with MemberBook free</a>: send us your register and we load your members for you, then you see exactly where your revenue stands. No card needed.</p>
     `,
   },
   {
@@ -354,7 +354,8 @@ Received By: Staff Name</code></pre>
 <p>Use one system for members, plans, payments, and renewals. Every payment should be tied to a member and, when possible, to a subscription period. This makes pending dues, renewal dates, and payment history easy to verify.</p>
 
 <h2>How MemberBook Helps</h2>
-<p><a href="/">MemberBook</a> lets Indian gyms record payments by member, method, amount, and date. You can see pending dues, review payment history, and send WhatsApp reminders before a membership expires.</p>
+<p><a href="/">MemberBook</a> lets Indian gyms record payments by member, method, amount, and date, and makes a numbered PDF receipt for every payment, ready to share on WhatsApp. You can see pending dues, review payment history, and send WhatsApp reminders before a membership expires.</p>
+<p>Need a single receipt right now, without signing up? The free <a href="/tools/tuition-fee-receipt-generator">fee receipt generator</a> makes a PDF in a minute. It is laid out for coaching fees, but works for any monthly fee.</p>
 <p>Before setting prices, use the <a href="/tools/gym-membership-revenue-calculator">gym income calculator</a> to estimate monthly revenue and churn loss. Then use MemberBook to track the real payments as they come in.</p>
 <p><a href="/register">Start free with MemberBook</a> and keep your gym billing organized from day one.</p>
     `,

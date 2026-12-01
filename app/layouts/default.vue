@@ -99,7 +99,7 @@
               <BrandMark :size="28" />
               <span class="brand-name">memberbook</span>
             </div>
-            <p class="blurb">The friendly front desk for gyms, libraries, coaching centres, clinics and studios in India.</p>
+            <p class="blurb">The friendly front desk for gyms, libraries and coaching centres in India.</p>
             <a
               v-if="WHATSAPP_NUMBER"
               :href="`https://wa.me/${WHATSAPP_NUMBER}`"

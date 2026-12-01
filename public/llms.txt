@@ -9,7 +9,7 @@ Key facts:
 - Payments: members pay the owner directly by UPI. MemberBook never holds the money.
 - Members install nothing. They get a WhatsApp message and pay by UPI.
 - Works on any phone or computer in a browser. Data can be exported to Excel at any time.
-- Languages: English and Hindi support. Support hours are Mon to Sat, 10 AM to 7 PM IST, at support@memberbook.in.
+- Languages: the app and its reminders are in English; support replies in English or Hindi. Support hours are Mon to Sat, 10 AM to 7 PM IST, at support@memberbook.in.
 - Made in India, registered as a micro enterprise (Udyam).
 
 ## Product pages

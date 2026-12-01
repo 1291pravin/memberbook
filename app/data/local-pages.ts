@@ -118,7 +118,7 @@ export const localPages: LocalPage[] = [
     intro: "Jaipur's study libraries, many of them near Gopalpura, Mansarovar and Lal Kothi, are full of RAS, REET and Patwari aspirants. Owners juggle seat bookings, shifts and monthly fees across a few hundred students.",
     faqs: [
       { q: "Can I see which seats are free?", a: "Yes. Every student has a seat number, so you can see at a glance which seats are taken and which are free." },
-      { q: "How long does setup take?", a: "Send us your register on WhatsApp and we usually load it the same day." },
+      { q: "How long does setup take?", a: "Send us your register on WhatsApp and we usually load it within a working day." },
     ],
   },
   {
@@ -255,14 +255,14 @@ export const localPages: LocalPage[] = [
     intro: "Jodhpur's self-study libraries serve RAS, REET, Patwari and other Rajasthan exam aspirants, with many students studying from early morning to late night. Shifts and seat numbers change often.",
     faqs: [
       { q: "Can I run 6-hour, 12-hour and full-day plans?", a: "Yes. Make one plan per shift length with its own price. Each student's due date follows their plan." },
-      { q: "How quickly can I start?", a: "Send us your register on WhatsApp and we usually load it the same day." },
+      { q: "How quickly can I start?", a: "Send us your register on WhatsApp and we usually load it within a working day." },
     ],
   },
   {
     kind: "gym", city: "Bangalore", slug: "bangalore", state: "Karnataka",
     intro: "Bangalore has gyms in nearly every neighbourhood, from HSR Layout and Koramangala to Whitefield, and members switch gyms easily. Renewing members on time is what keeps a gym full.",
     faqs: [
-      { q: "Can I send a message to members who stopped coming?", a: "Yes. With the Autopilot plan, members whose plan ended get a friendly \"we miss you\" message on WhatsApp." },
+      { q: "Can I send a message to members who stopped coming?", a: "Yes. With the Autopilot plan, paid-up members who stop checking in for a week get a friendly \"we miss you\" message on WhatsApp (it needs member check-in switched on)." },
       { q: "Can I give GST invoices?", a: "Yes. Add your GSTIN in settings and MemberBook makes a tax invoice for each payment." },
     ],
   },

@@ -185,7 +185,7 @@ const industries = [
   {
     emoji: "📚",
     name: "Libraries",
-    description: "Ideal for lending libraries and reading rooms",
+    description: "Ideal for self-study libraries, reading rooms and abhyasikas",
   },
   {
     emoji: "🎓",

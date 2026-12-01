@@ -384,7 +384,7 @@ useHead({
             name: "Can MemberBook send the WhatsApp reminders for me?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Today MemberBook tracks every member's due date and lists who to collect from each morning. You send each reminder in one tap: WhatsApp opens with the message, the amount and a UPI pay link already filled in. Fully automatic sending from MemberBook's WhatsApp number is being switched on gradually. It works for gyms, libraries and coaching centres and is free forever.",
+              text: "Yes. MemberBook tracks every member's due date. On the free plan you send each reminder in one tap: WhatsApp opens with the message, the amount and a UPI pay link already filled in. On the Autopilot plan (₹199 a month, 14 days free) MemberBook sends them for you every morning from its WhatsApp number, with your gym's name. It works for gyms, libraries and coaching centres.",
             },
           },
         ],
@@ -531,7 +531,7 @@ const faqs = [
   },
   {
     q: "Can MemberBook send the WhatsApp reminders for me?",
-    a: "Today MemberBook tracks every member's due date and lists who to collect from each morning. You send each reminder in one tap: WhatsApp opens with the message, the amount and a UPI pay link already filled in. Fully automatic sending from MemberBook's WhatsApp number is being switched on gradually. It works for gyms, libraries and coaching centres and is free forever.",
+    a: "Yes. MemberBook tracks every member's due date. On the free plan you send each reminder in one tap: WhatsApp opens with the message, the amount and a UPI pay link already filled in. On the Autopilot plan (₹199 a month, 14 days free) MemberBook sends them for you every morning from its WhatsApp number, with your gym's name. It works for gyms, libraries and coaching centres.",
   },
 ];
 </script>

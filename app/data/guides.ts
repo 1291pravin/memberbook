@@ -158,8 +158,8 @@ export const guides: Guide[] = [
     category: "library",
     title: "Abhyasika Management Software: Seats, Fees and Reminders",
     metaTitle: "Abhyasika Management Software (Free) | MemberBook",
-    description: "Free software for abhyasikas and study centres in Maharashtra: seat allotment by shift, monthly fee tracking and WhatsApp fee reminders in Marathi, Hindi or English.",
-    answer: "Abhyasika management software tracks each student's seat, shift and monthly fee, and reminds students on WhatsApp before the fee is due. MemberBook is free for abhyasikas, and reminders can be sent in Marathi, Hindi or English.",
+    description: "Free software for abhyasikas and study centres in Maharashtra: seat allotment by shift, monthly fee tracking, WhatsApp fee reminders with UPI, and a Marathi reminder template.",
+    answer: "Abhyasika management software tracks each student's seat, shift and monthly fee, and reminds students on WhatsApp before the fee is due. MemberBook is free for abhyasikas, and below is a Marathi fee reminder you can copy.",
     content: `
 <h2>What an abhyasika needs</h2>
 <p>Abhyasikas in Pune, Mumbai, Nashik, Aurangabad and across Maharashtra run on the same rhythm: students preparing for MPSC, UPSC, banking or college exams book a seat for a month at a time, often in a morning or evening shift. The owner's real job is filling seats and collecting fees on time.</p>
@@ -185,7 +185,7 @@ UPI ने भरण्यासाठी: {लिंक}
 </ol>
 `,
     faqs: [
-      { q: "Can I send fee reminders in Marathi?", a: "Yes. You can write your reminder in Marathi, Hindi or English. MemberBook fills in the student's name, amount, date and your UPI pay link." },
+      { q: "Can I send fee reminders in Marathi?", a: "MemberBook's own reminders are in English today, with the student's name, amount, date and your UPI pay link filled in. For Marathi, copy the template above or use our free fee reminder message generator, which writes them in Marathi." },
       { q: "My register is handwritten in Marathi. Can you still load it?", a: "Yes. Send clear photos and we type it in for you, free." },
       { q: "How much does it cost?", a: "Nothing. MemberBook and its setup are free forever. Optional paid plans start at ₹199 a month, with 14 days free." },
     ],
@@ -672,10 +672,10 @@ UPI-তে এক ট্যাপে পেমেন্ট করুন: {লি
 <h2>How automatic reminders work</h2>
 <ol>
   <li><strong>Your members and due dates are in MemberBook.</strong> Send us your register in any format (photos, Excel, a list) and we load it for free.</li>
-  <li><strong>Every morning</strong> MemberBook checks who is due in the next few days and who is overdue.</li>
+  <li><strong>Every morning</strong> MemberBook checks whose fee falls due that day (or up to 2 days earlier, if you choose) and who is still overdue.</li>
   <li><strong>Each of them gets a WhatsApp message</strong> from the MemberBook number, with your business name, the amount and a <em>Pay now</em> link.</li>
   <li><strong>The money goes straight to your UPI ID.</strong> MemberBook never holds it.</li>
-  <li>Up to 3 reminders per fee, 3 days apart. Then they stop, so nobody gets spammed.</li>
+  <li>By default up to 3 reminders per fee, 3 days apart, then they stop, so nobody gets spammed. You choose how many (1 to 5) and how far apart, can pause them all, or stop them for one member.</li>
 </ol>
 
 <h2>What it costs</h2>

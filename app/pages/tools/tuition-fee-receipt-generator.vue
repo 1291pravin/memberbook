@@ -262,7 +262,7 @@
         <div class="bg-primary-50 border border-primary-200 rounded-xl p-6">
           <p class="text-slate-700 text-base mb-4">
             Need to generate receipts for 40 students every month?
-            <strong class="text-slate-800">MemberBook records every payment automatically</strong>
+            <strong class="text-slate-800">MemberBook makes a PDF receipt for every payment you record</strong>
             and keeps a full fee history for every student.
           </p>
           <NuxtLink to="/register">
