@@ -650,6 +650,7 @@ UPI-তে এক ট্যাপে পেমেন্ট করুন: {লি
   <li><strong>Study libraries and reading rooms:</strong> you need seats and shifts. See our <a href="/guides/library-seat-management-software">seat management guide</a>.</li>
   <li><strong>Coaching classes:</strong> reminders go to parents and fees vary by batch. See <a href="/guides/coaching-class-fee-management-software">coaching fee management</a>.</li>
 </ul>
+<p>For an overview of what MemberBook covers across all three, with pricing, see our <a href="/member-management-software">member management software</a> page.</p>
 `,
     faqs: [
       { q: "What is the best free gym management software in India?", a: "The best one is the one that shows you every morning who owes you money and makes paying easy. MemberBook does that for free, with setup included; larger gyms needing biometrics or member apps may need paid software." },

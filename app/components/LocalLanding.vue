@@ -87,6 +87,9 @@
               <NuxtLink :to="`/guides/${g.slug}`" class="text-primary-700 underline underline-offset-2 hover:text-primary-800">{{ g.title }}</NuxtLink>
             </li>
             <li>
+              <NuxtLink to="/member-management-software" class="text-primary-700 underline underline-offset-2 hover:text-primary-800">Member management software: features and pricing</NuxtLink>
+            </li>
+            <li>
               <NuxtLink :to="`/tools/fee-reminder-message-generator?for=${kind}`" class="text-primary-700 underline underline-offset-2 hover:text-primary-800">Free fee reminder message generator</NuxtLink>
             </li>
           </ul>

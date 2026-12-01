@@ -7,6 +7,9 @@
           <NuxtLink :to="localPagePath(p)" class="inline-block rounded-full border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:border-primary-600 hover:text-primary-700">{{ p.city }}</NuxtLink>
         </li>
       </ul>
+      <p class="mt-5 text-sm text-slate-600">
+        Run more than one kind of business? See <NuxtLink to="/member-management-software" class="text-primary-700 underline underline-offset-2 hover:text-primary-800">member management software</NuxtLink> for gyms, libraries and coaching centres.
+      </p>
     </div>
   </section>
 </template>

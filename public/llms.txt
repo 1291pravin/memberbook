@@ -15,6 +15,7 @@ Key facts:
 ## Product pages
 
 - [Home](https://memberbook.in/): what MemberBook does and how setup works
+- [Member management software](https://memberbook.in/member-management-software): what MemberBook does for gyms, libraries and coaching centres, pricing and how to choose
 - [Gym management software](https://memberbook.in/gym): members, plans, renewals and fee reminders for gyms
 - [Library management software](https://memberbook.in/library): seats, students and monthly fees for study libraries
 - [Coaching and tuition fee software](https://memberbook.in/tuition): students, batches and fee reminders to parents
