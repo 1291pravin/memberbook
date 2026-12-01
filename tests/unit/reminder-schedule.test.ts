@@ -35,3 +35,16 @@ describe("reminder schedule", () => {
     expect(remindersPaused({ remindersPausedUntil: PAUSED_INDEFINITELY }, "2030-01-01")).toBe(true);
   });
 });
+
+describe("due line in the reminder", () => {
+  it("says Today on the due date and gives the date when overdue", async () => {
+    const { dueText } = await import("../../server/utils/collections");
+    expect(dueText({ kind: "due", dueDate: "2026-12-01" }, "2026-12-01")).toBe("Today");
+    expect(dueText({ kind: "due", dueDate: "2026-11-28" }, "2026-12-01")).toBe("28 Nov (overdue)");
+    expect(dueText({ kind: "due", dueDate: "2026-12-05" }, "2026-12-01")).toBe("5 Dec");
+    // Renewal: membership ends 30 Nov, so the fee is due 1 Dec.
+    expect(dueText({ kind: "renewal", dueDate: "2026-11-30" }, "2026-12-01")).toBe("Today");
+    expect(dueText({ kind: "renewal", dueDate: "2026-11-30" }, "2026-11-30")).toBe("Tomorrow");
+    expect(dueText({ kind: "renewal", dueDate: "2026-11-15" }, "2026-12-01")).toBe("16 Nov (overdue)");
+  });
+});

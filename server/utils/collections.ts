@@ -495,12 +495,19 @@ export function reminderParts(item: Pick<CollectionItem, "kind" | "planName" | "
 export function reminderV2Parts(item: Pick<CollectionItem, "kind" | "planName" | "amount" | "dueDate" | "daysLate" | "memberName">, org: Pick<OrgCollectionSettings, "name" | "type">) {
   const p = reminderParts(item, org);
   const what = item.kind === "due" ? `${p.what} balance` : `${p.what} renewal`;
-  const due = item.kind === "due"
-    ? item.daysLate < 0 ? formatShortDate(item.dueDate) : "Now"
-    : item.daysLate > 0
-      ? `Overdue since ${formatShortDate(addDaysToDate(item.dueDate, 1))}`
-      : item.daysLate === 0 ? "Tomorrow" : formatShortDate(addDaysToDate(item.dueDate, 1));
-  return { name: p.name, orgName: org.name, emoji: businessEmoji(org.type), what: capitalize(what), amount: formatRupees(item.amount), due };
+  return { name: p.name, orgName: org.name, emoji: businessEmoji(org.type), what: capitalize(what), amount: formatRupees(item.amount), due: dueText(item) };
+}
+
+/**
+ * The "📅 Due:" line: "Today", "Tomorrow", "5 Dec", or "28 Nov (overdue)".
+ * A renewal is due the day after its paid period ends.
+ */
+export function dueText(item: Pick<CollectionItem, "kind" | "dueDate">, today = todayIST()): string {
+  const due = payDueDate(item);
+  const days = daysBetween(today, due);
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  return days > 0 ? formatShortDate(due) : `${formatShortDate(due)} (overdue)`;
 }
 
 /** Tap-to-send text (from the owner's own WhatsApp), in the same layout as the automatic reminder. */
@@ -545,11 +552,11 @@ export async function sendCloudReminder(item: CollectionItem, org: OrgCollection
 
   const p = reminderParts(item, org);
   const what = item.kind === "due" ? `${p.what} balance` : `${p.what} renewal`;
-  const when = item.kind === "due"
-    ? item.daysLate < 0 ? `on ${formatShortDate(item.dueDate)}` : "now"
-    : item.daysLate > 0
-      ? `now (it was due on ${formatShortDate(addDaysToDate(item.dueDate, 1))})`
-      : item.daysLate === 0 ? "tomorrow" : `on ${formatShortDate(addDaysToDate(item.dueDate, 1))}`;
+  const dueDays = daysBetween(todayIST(), payDueDate(item));
+  const when = dueDays === 0 ? "today"
+    : dueDays === 1 ? "tomorrow"
+      : dueDays > 0 ? `on ${formatShortDate(payDueDate(item))}`
+        : `now (it was due on ${formatShortDate(payDueDate(item))})`;
 
   // MemberBook's number: the new layout (line breaks, bold) once Meta has approved it.
   let result;
