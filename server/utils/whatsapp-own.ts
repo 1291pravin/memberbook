@@ -223,7 +223,7 @@ export interface ReminderSending {
   /** MemberBook's number is live but the business is on the Free plan (no Autopilot or Pro). */
   needsAddOn: boolean;
   /** Shared-number usage this month (null when sending from their own number). */
-  usage: { used: number; limit: number } | null;
+  usage: { used: number; limit: number; since: string; kind: "trial" | "month" } | null;
   /** Set when sending is paused: not paid upfront (or payment not verified yet), or monthly limit reached. */
   blocked: ReminderBlock | null;
   /** Prepaid through this IST date (shared number only). */
@@ -245,7 +245,10 @@ export async function reminderSending(orgId: number): Promise<ReminderSending> {
   // Look up the add-on state alongside the own-number check (saves a database
   // round trip on every Fees due / Home load); it's simply unused if they have their own number.
   const sharedState = isWhatsAppCloudEnabled()
-    ? Promise.all([getOrgPlan(orgId), sharedRemindersThisMonth(orgId)])
+    ? getOrgPlan(orgId).then(async (plan) => {
+        const window = allowanceStart(plan);
+        return [plan, await sharedRemindersSince(orgId, window.since), window] as const;
+      })
     : null;
   sharedState?.catch(() => {});
   const own = await getOwnSender(orgId);
@@ -255,7 +258,7 @@ export async function reminderSending(orgId: number): Promise<ReminderSending> {
   if (!sharedState) {
     return { available: false, via: null, sender: undefined, displayPhoneNumber: null, needsAddOn: false, usage: null, blocked: null, paidUntil: null };
   }
-  const [plan, used] = await sharedState;
+  const [plan, used, window] = await sharedState;
   if (plan.plan === "free") {
     return { available: false, via: null, sender: undefined, displayPhoneNumber: null, needsAddOn: true, usage: null, blocked: null, paidUntil: plan.paidUntil, trialEndedOn: plan.trialEndsOn };
   }
@@ -268,7 +271,7 @@ export async function reminderSending(orgId: number): Promise<ReminderSending> {
     sender: undefined,
     displayPhoneNumber: null,
     needsAddOn: false,
-    usage: { used, limit },
+    usage: { used, limit, since: window.since, kind: window.kind },
     blocked,
     paidUntil: plan.paidUntil,
     trialUntil: plan.inTrial ? plan.trialEndsOn : null,

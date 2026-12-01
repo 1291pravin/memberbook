@@ -481,7 +481,18 @@ export async function generateExtraReminderBills() {
     // Pro includes more reminders than Autopilot.
     const plan = await getOrgPlan(Number(r.orgId));
     const included = Math.max(INCLUDED_REMINDERS, plan.reminderLimit);
-    const extra = Number(r.n) - included;
+    // Sends during the free trial are free: if the trial ended inside last
+    // month, count only what was sent after it.
+    let sent = Number(r.n);
+    const afterTrial = plan.trialEndsOn ? addDaysToDate(plan.trialEndsOn, 1) : null;
+    if (afterTrial && afterTrial > `${prev}-01`) {
+      const fromPaid = new Date(`${afterTrial}T00:00:00+05:30`).toISOString();
+      const [row] = await db.all(sql`SELECT COUNT(*) AS n FROM reminder_logs
+        WHERE org_id = ${r.orgId} AND channel = 'whatsapp_api' AND via = 'memberbook' AND status != 'failed'
+          AND created_at >= ${fromPaid} AND created_at < ${to}`) as { n: number }[];
+      sent = Number(row?.n ?? 0);
+    }
+    const extra = sent - included;
     if (extra <= 0) continue;
     const amount = extra * EXTRA_REMINDER_PRICE;
     const now = new Date().toISOString();
