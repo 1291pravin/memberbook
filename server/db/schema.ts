@@ -63,6 +63,8 @@ export const organizations = sqliteTable("organizations", {
   checkInToken: text("check_in_token"), // public self check-in link /checkin/<token>, null = not set up
   googleReviewUrl: text("google_review_url"), // owner's Google "write a review" link, for the review poster
   reviewToken: text("review_token"), // public short link /r/<token> that counts scans and goes to googleReviewUrl
+  joinFormToken: text("join_form_token"), // public online joining form /join/<token>, null = not set up
+  joinFormSettings: text("join_form_settings"), // JSON OnlineFormSettings (shared/utils/membership-form.ts)
   createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
 });
 
@@ -541,6 +543,49 @@ export const siteVisits = sqliteTable("site_visits", {
 }, (table) => ({
   dayIdx: index("site_visits_day_idx").on(table.day),
   visitorIdx: index("site_visits_visitor_idx").on(table.visitorId, table.createdAt),
+}));
+
+// A filled online joining form (/join/<token>), waiting for the owner to add the person as a member.
+export const joinRequests = sqliteTable("join_requests", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  orgId: integer("org_id").notNull().references(() => organizations.id),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  email: text("email"),
+  gender: text("gender"),
+  birthDate: text("birth_date"),
+  address: text("address"),
+  planId: integer("plan_id"), // the plan they picked (the owner can change it when adding)
+  startDate: text("start_date"),
+  goal: text("goal"),
+  health: text("health"), // comma-separated HealthKey list, "" = none ticked, null = section off
+  healthNote: text("health_note"),
+  emergencyName: text("emergency_name"),
+  emergencyRelation: text("emergency_relation"),
+  emergencyPhone: text("emergency_phone"),
+  whatsappConsent: integer("whatsapp_consent", { mode: "boolean" }).notNull().default(false),
+  rulesAcceptedAt: text("rules_accepted_at"),
+  answers: text("answers"), // JSON [{ q, a }] for the owner's own questions
+  photoKey: text("photo_key"),
+  status: text("status").notNull().default("pending"), // pending, added, declined
+  memberId: integer("member_id"),
+  handledAt: text("handled_at"),
+  createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
+}, table => ({
+  orgStatusIdx: index("join_requests_org_status_idx").on(table.orgId, table.status, table.createdAt),
+}));
+
+// Uses of the free tools and online-form milestones, counted on /admin/analytics. No personal data.
+export const toolEvents = sqliteTable("tool_events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  tool: text("tool").notNull(), // membership_form
+  action: text("action").notNull(), // pdf, word, print, blank_pdf, blank_word, use_online, form_link_made, form_filled, form_member_added
+  visitorId: text("visitor_id"),
+  orgId: integer("org_id"),
+  day: text("day").notNull(), // YYYY-MM-DD IST
+  createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
+}, table => ({
+  toolDayIdx: index("tool_events_tool_day_idx").on(table.tool, table.day),
 }));
 
 // One row per scan of a business's review poster QR (or tap on its /r/ link).

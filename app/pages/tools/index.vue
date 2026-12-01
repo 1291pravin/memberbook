@@ -95,6 +95,12 @@ const appUrl = config.public.appUrl || "https://memberbook.in"
 
 const liveTools = [
   {
+    title: "Gym Membership Form Maker",
+    description: "Make your gym's admission form with your name, logo, plans and rules. Download PDF or Word in English or Hindi, or let members fill it online.",
+    href: "/tools/gym-membership-form",
+    cta: "Make your form",
+  },
+  {
     title: "Fee Reminder Message Generator",
     description: "Polite WhatsApp fee reminders for gyms, libraries and coaching classes in English, Hindi, Hinglish and Marathi. Copy or send in one tap.",
     href: "/tools/fee-reminder-message-generator",

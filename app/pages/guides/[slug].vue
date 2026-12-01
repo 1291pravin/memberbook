@@ -37,12 +37,17 @@
                   download
                   class="flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors"
                   :class="i === 0 ? 'border-primary-600 bg-primary-600 text-white hover:bg-primary-700' : 'border-slate-300 text-slate-800 hover:bg-slate-50'"
+                  @click="onDownload(f.kind)"
                 >
                   <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" /></svg>
                   Download {{ f.label }}
                 </a>
               </div>
               <p class="mt-3 text-sm text-slate-600">Free, no sign-up. One A4 page.</p>
+              <NuxtLink v-if="guide.downloads.tool" :to="guide.downloads.tool.href" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-primary-50 px-3 py-2.5 text-sm font-semibold text-primary-800 hover:bg-primary-100">
+                {{ guide.downloads.tool.label }}
+                <span aria-hidden="true">→</span>
+              </NuxtLink>
             </div>
           </div>
         </section>
@@ -125,6 +130,10 @@ const { setupHref } = useSupport();
 const setupLink = computed(() => setupHref(`Hi MemberBook team, I read "${guide.title}" and want you to set up my register.\n\nBusiness name:\nCity:\nNumber of members (approx):`));
 
 const pageUrl = `${appUrl}/guides/${slug}`;
+
+function onDownload(kind: "pdf" | "word") {
+  if (slug === "gym-membership-form-format") trackFormToolEvent(kind === "pdf" ? "blank_pdf" : "blank_word");
+}
 
 useSeoMeta({
   title: guide.metaTitle,

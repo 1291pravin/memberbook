@@ -133,9 +133,7 @@ for (const [kind, info] of Object.entries(kindInfo)) for (const g of info.guides
 // A page whose title promises something to take away must actually give it.
 // Pages still being fixed elsewhere are listed here with the reason; remove the
 // entry as soon as the page delivers.
-const PENDING_DELIVERABLES = {
-  "gym-membership-form-format": "free printable form is being built in the thread \"Build free gym membership form tool\"",
-};
+const PENDING_DELIVERABLES = {};
 const PROMISE_RE = /\b(template|templates|download|downloadable|printable|pdf|generator|format)\b/i;
 function delivers(html) {
   return /class=\\?"template\\?"/.test(html) // copy-paste blocks

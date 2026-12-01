@@ -3,7 +3,7 @@
  * Body: { u: path with query string, r: referrer (landing page only), l: 1 on the first page of a visit }.
  * Always answers 204 so it never shows up as an error in the browser.
  */
-const SKIP_PREFIXES = ["/dashboard", "/admin", "/api", "/pay/", "/checkin/", "/s/", "/_"];
+const SKIP_PREFIXES = ["/dashboard", "/admin", "/api", "/pay/", "/checkin/", "/join/", "/s/", "/_"];
 
 export default defineEventHandler(async (event) => {
   setResponseStatus(event, 204);

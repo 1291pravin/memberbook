@@ -42,6 +42,8 @@ export interface GuideDownloads {
   text: string;
   preview: string; // image path
   files: { label: string; href: string; kind: "pdf" | "word" }[];
+  /** A free tool that makes a custom version. */
+  tool?: { label: string; href: string };
 }
 
 export const guideCategories: Record<GuideCategory, { label: string; blurb: string }> = {
@@ -387,6 +389,7 @@ Dhanyavaad, {Institute}</div>
         { label: "PDF (English + Hindi)", href: "/templates/gym-membership-form-hindi.pdf", kind: "pdf" },
         { label: "Word (English + Hindi)", href: "/templates/gym-membership-form-hindi.docx", kind: "word" },
       ],
+      tool: { label: "Add your gym's name, logo and fees, or let members fill it online", href: "/tools/gym-membership-form" },
     },
     content: `
 <h2>Sections to include</h2>
@@ -421,7 +424,7 @@ Dhanyavaad, {Institute}</div>
 </ul>
 
 <h2>Going paperless</h2>
-<p>Paper forms get filed and forgotten. In MemberBook, the same details live on the member's profile, with their plan and next due date, so renewals are reminded on time. If you have a pile of old forms, send us photos and we type them in for you, free.</p>
+<p>Paper forms get filed and forgotten. With the free <a href="/tools/gym-membership-form">gym membership form maker</a>, new members can fill the same form on their phone: you share a link or a QR code at the desk, and each filled form lands in MemberBook with the member's plan and next due date, so renewals are reminded on time. If you have a pile of old forms, send us photos and we type them in for you, free.</p>
 `,
     faqs: [
       { q: "Is a health declaration necessary on a gym form?", a: "It is strongly advised. It makes members think about their health before training and gives trainers information they need. It is not a substitute for a doctor's advice." },

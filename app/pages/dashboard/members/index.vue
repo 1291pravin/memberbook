@@ -8,6 +8,10 @@
         </NuxtLink>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <NuxtLink to="/dashboard/joining-form" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold" :class="joinPending ? 'bg-primary-600 text-white hover:bg-primary-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v13H7a2 2 0 01-2-2V5a2 2 0 012-2zM14 3v5h5M9 13h6M9 17h4" /></svg>
+          Joining form<template v-if="joinPending">: {{ joinPending }} new</template>
+        </NuxtLink>
         <button type="button" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-200" @click="showImport = true">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L8 8m4-4l4 4M5 20h14" /></svg>
           Import
@@ -185,6 +189,8 @@
 definePageMeta({ layout: "dashboard", middleware: "org-required" });
 
 const { orgId } = useOrg();
+const { data: joinCount } = useFetch<{ pending: number }>(() => `/api/orgs/${orgId.value}/join-form/count`, { key: `join-count-${orgId.value}`, lazy: true, server: false });
+const joinPending = computed(() => joinCount.value?.pending ?? 0);
 const t = useTerminology();
 
 interface Member {

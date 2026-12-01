@@ -58,6 +58,8 @@
 </template>
 
 <script setup lang="ts">
+import { FORM_DRAFT_STORAGE_KEY } from "~~/shared/utils/membership-form";
+
 definePageMeta({ layout: "default", middleware: "auth" });
 
 useSeoMeta({ robots: "noindex, nofollow" });
@@ -71,7 +73,20 @@ const { trackFunnelStep } = useAnalytics();
 
 // New Google sign-ups land here with ?signup=google (email sign-ups are tracked on /register).
 const route = useRoute();
+// Came from the free membership form tool: fill in what they already typed there.
+const fromFormTool = ref(false);
 onMounted(() => {
+  try {
+    const d = JSON.parse(localStorage.getItem(FORM_DRAFT_STORAGE_KEY) || "null");
+    if (d?.wantsOnline) {
+      fromFormTool.value = true;
+      if (!form.type) form.type = "gym";
+      if (!form.name && d.settings?.businessName) form.name = String(d.settings.businessName).slice(0, 80);
+    }
+  }
+  catch {
+    // nothing saved
+  }
   if (route.query.signup === "google") {
     trackFunnelStep("registration_success", { method: "google" });
     navigateTo({ query: {} }, { replace: true });
@@ -109,7 +124,7 @@ async function handleCreate() {
       business_type: res.org.type,
     });
     await refreshSession();
-    navigateTo("/onboarding/wizard/upload");
+    navigateTo(fromFormTool.value ? "/dashboard/joining-form" : "/onboarding/wizard/upload");
   } catch (e: unknown) {
     const err = e as { data?: { statusMessage?: string } };
     error.value = err.data?.statusMessage || "Failed to create workspace";

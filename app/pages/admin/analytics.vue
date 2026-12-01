@@ -80,6 +80,24 @@
         </ol>
       </AppCard>
 
+      <AppCard v-if="forms" title="Gym membership form (guide, free tool, online form)">
+        <p class="mb-3 text-xs text-slate-600">
+          Last {{ forms.days }} days. All time: {{ fmt(forms.allTime.downloads) }} downloads, {{ fmt(forms.allTime.formsMade) }} businesses with an online form, {{ fmt(forms.allTime.formsFilled) }} forms filled, {{ fmt(forms.allTime.membersAdded) }} added as members.
+        </p>
+        <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div v-for="m in formMetrics" :key="m.label" class="rounded-xl bg-slate-50 p-3">
+            <dt class="text-xs text-slate-600">{{ m.label }}</dt>
+            <dd class="text-xl font-bold text-slate-800">{{ fmt(m.value) }}</dd>
+          </div>
+        </dl>
+        <ul v-if="forms.businesses.length" class="mt-4 divide-y divide-slate-100 text-sm">
+          <li v-for="b in forms.businesses" :key="b.orgId" class="flex justify-between py-1.5">
+            <NuxtLink :to="`/admin/businesses/${b.orgId}`" class="font-medium text-primary-700 hover:underline">{{ b.name }}</NuxtLink>
+            <span class="text-slate-600">{{ b.filled }} filled · {{ b.added }} added</span>
+          </li>
+        </ul>
+      </AppCard>
+
       <div class="grid gap-6 xl:grid-cols-2">
         <AppCard title="Where visitors come from">
           <div class="overflow-x-auto">
@@ -251,6 +269,33 @@ const { data, pending, error } = await useAsyncData<Analytics>(
   () => requestFetch("/api/admin/analytics", { query: { days: days.value } }),
   { watch: [days] },
 );
+
+interface FormUsage {
+  days: number;
+  pages: { path: string; visitors: number; fromSearch: number }[];
+  period: Record<"blankDownloads" | "customDownloads" | "downloaders" | "prints" | "useOnlineTaps" | "signups" | "formsMade" | "formsFilled" | "membersAdded", number>;
+  allTime: { downloads: number; formsMade: number; formsFilled: number; membersAdded: number };
+  businesses: { orgId: number; name: string; filled: number; added: number }[];
+}
+const { data: forms } = await useAsyncData<FormUsage>(
+  "admin-form-usage",
+  () => requestFetch("/api/admin/tool-usage", { query: { days: days.value } }),
+  { watch: [days] },
+);
+const formMetrics = computed(() => {
+  const f = forms.value;
+  if (!f) return [];
+  return [
+    { label: "Guide visitors", value: f.pages[0]?.visitors ?? 0 },
+    { label: "Tool visitors", value: f.pages[1]?.visitors ?? 0 },
+    { label: "Blank form downloads", value: f.period.blankDownloads },
+    { label: "Custom form downloads", value: f.period.customDownloads },
+    { label: "Tapped \"use online\"", value: f.period.useOnlineTaps },
+    { label: "Signups from these pages", value: f.period.signups },
+    { label: "Online forms set up", value: f.period.formsMade },
+    { label: "Forms filled by members", value: f.period.formsFilled },
+  ];
+});
 
 const fmt = (n: number) => new Intl.NumberFormat("en-IN").format(n);
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "0%");
