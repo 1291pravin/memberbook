@@ -53,9 +53,12 @@ export async function loadPayLink(token: string) {
   return { ...row, link, amount, paid };
 }
 
-export async function markPayLinkClaimed(id: number) {
+/** Returns true the first time a link is claimed (so the owner is told once). */
+export async function markPayLinkClaimed(id: number): Promise<boolean> {
   const now = new Date().toISOString();
-  await db.update(schema.paymentLinks)
+  const rows = await db.update(schema.paymentLinks)
     .set({ claimedAt: now, updatedAt: now })
-    .where(and(eq(schema.paymentLinks.id, id), sql`${schema.paymentLinks.claimedAt} IS NULL`));
+    .where(and(eq(schema.paymentLinks.id, id), sql`${schema.paymentLinks.claimedAt} IS NULL`))
+    .returning({ id: schema.paymentLinks.id });
+  return rows.length > 0;
 }

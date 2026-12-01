@@ -16,6 +16,14 @@
     <p v-else-if="error" class="text-sm text-red-700">Could not load your reminders. Pull down to try again.</p>
 
     <template v-else-if="data">
+      <!-- Members who tapped "I have paid": the owner confirms in Fees due -->
+      <NuxtLink v-if="data.saysPaidCount" to="/dashboard/collections" class="block rounded-2xl border border-amber-300 bg-amber-50 p-4">
+        <p class="text-sm font-semibold text-slate-800">
+          {{ data.saysPaidCount }} {{ data.saysPaidCount === 1 ? `${t.memberLower} says they've` : `${t.membersLower} say they've` }} paid
+        </p>
+        <p class="mt-0.5 text-sm text-slate-700">Check your UPI app or bank, then tap Confirm paid. <span class="font-semibold text-primary-700">Go to Fees due →</span></p>
+      </NuxtLink>
+
       <!-- Allowance -->
       <AppCard v-if="data.usage">
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">
@@ -176,6 +184,9 @@
                 <span v-if="r.paidAfter" class="mt-1.5 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
                   Paid {{ formatCurrency(r.paidAfter.amount) }} · {{ dayText(`${r.paidAfter.date}T12:00:00+05:30`) }}
                 </span>
+                <span v-else-if="r.saysPaidAt" class="mt-1.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                  Says paid {{ dayText(r.saysPaidAt) }}, {{ time(r.saysPaidAt) }} · confirm it
+                </span>
                 <span v-else-if="r.status === 'failed'" class="mt-1.5 inline-block rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-800">
                   {{ failText(r.error) }}
                 </span>
@@ -196,12 +207,13 @@
                 </div>
 
                 <div class="-ml-2.5 mt-1 flex flex-wrap">
+                  <AppAction v-if="r.saysPaidAt" icon="check" tone="primary" to="/dashboard/collections">Confirm paid</AppAction>
                   <AppAction v-if="r.replies.length && r.phone" icon="whatsapp" tone="whatsapp" :href="`https://wa.me/${r.phone}`" external>Reply</AppAction>
                   <AppAction v-if="r.status === 'failed'" icon="edit" tone="primary" :to="`/dashboard/members/${r.memberId}`">Fix number</AppAction>
                   <AppAction v-if="r.status === 'failed' && r.phone" icon="phone" tone="slate" :href="`tel:+${r.phone}`">Call</AppAction>
                   <AppAction icon="eye" tone="slate" @click="open = open === r.id ? null : r.id">{{ open === r.id ? "Hide" : "Message" }}</AppAction>
                   <AppAction v-if="r.stopped" icon="play" tone="slate" :loading="stopping === r.memberId" @click="setStopped(r.memberId, false)">Restart reminders</AppAction>
-                  <AppAction v-else-if="!r.paidAfter" icon="pause" tone="slate" :loading="stopping === r.memberId" @click="setStopped(r.memberId, true)">Stop reminders</AppAction>
+                  <AppAction v-else-if="!r.paidAfter && !r.saysPaidAt" icon="pause" tone="slate" :loading="stopping === r.memberId" @click="setStopped(r.memberId, true)">Stop reminders</AppAction>
                 </div>
               </div>
             </div>
@@ -238,6 +250,7 @@ interface Reminder {
   replies: Array<{ at: string; body: string }>;
   paidAfter: { at: string; date: string; amount: number } | null;
   stopped: boolean;
+  saysPaidAt: string | null;
 }
 interface Report {
   via: "own" | "memberbook" | null;
@@ -250,6 +263,7 @@ interface Report {
   previous: { label: string; total: number; delivered: number; failed: number; paidAmount: number } | null;
   month: { total: number; sent: number; waiting: number; delivered: number; read: number; failed: number; replied: number; paidCount: number; paidAmount: number };
   listDays: number;
+  saysPaidCount: number;
   schedule: { autoOn: boolean; startDay: number; maxCount: number; gapDays: number; pausedUntil: string | null };
   stoppedMembers: Array<{ id: number; name: string; photoKey: string | null }>;
   reminders: Reminder[];
@@ -330,16 +344,17 @@ const items = computed(() => data.value?.reminders ?? []);
 const inTrial = computed(() => data.value?.period.kind === "trial" && !!data.value?.trialUntil);
 const left = computed(() => data.value?.usage ? data.value.usage.limit - data.value.usage.used : 0);
 
-type FilterKey = "all" | "paid" | "replied" | "unpaid" | "failed";
+type FilterKey = "all" | "says" | "paid" | "replied" | "unpaid" | "failed";
 const filter = ref<FilterKey>("all");
 const open = ref<number | null>(null);
 const matches = (r: Reminder, f: FilterKey) =>
   f === "all"
+  || (f === "says" && !!r.saysPaidAt)
   || (f === "paid" && !!r.paidAfter)
   || (f === "replied" && r.replies.length > 0)
-  || (f === "unpaid" && !r.paidAfter && r.status !== "failed")
+  || (f === "unpaid" && !r.paidAfter && !r.saysPaidAt && r.status !== "failed")
   || (f === "failed" && r.status === "failed");
-const LABELS: Record<FilterKey, string> = { all: "All", paid: "Paid", replied: "Replied", unpaid: "Not paid", failed: "Failed" };
+const LABELS: Record<FilterKey, string> = { all: "All", says: "Says paid, confirm", paid: "Paid", replied: "Replied", unpaid: "Not paid", failed: "Failed" };
 const filters = computed(() => (Object.keys(LABELS) as FilterKey[])
   .map(key => ({ key, label: LABELS[key], count: items.value.filter(r => matches(r, key)).length }))
   .filter(f => f.key === "all" || f.count > 0 || filter.value === f.key));
