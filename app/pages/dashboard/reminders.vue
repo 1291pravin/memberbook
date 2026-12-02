@@ -27,7 +27,7 @@
       <!-- Allowance -->
       <AppCard v-if="data.usage">
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">
-          {{ inTrial ? `Free trial · since ${shortDate(data.period.since)}` : "This month" }}
+          {{ inTrial ? `Free trial · ${shortDate(data.period.since)} to ${shortDate(data.trialUntil!)}` : "This month" }}
         </p>
         <p class="mt-1 text-3xl font-extrabold tracking-tight text-slate-800">
           {{ data.usage.used }} <span class="text-base font-semibold text-slate-600">of {{ data.usage.limit }} used</span>
