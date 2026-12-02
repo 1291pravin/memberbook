@@ -69,6 +69,7 @@ export async function createMember(event: H3Event, orgId: number, input: NewMemb
       if (payment.date !== undefined && payment.date !== "" && !isIsoDate(payment.date)) {
         throw createError({ statusCode: 400, statusMessage: "Invalid payment date" });
       }
+      if (payment.date) assertPaymentDateNotFuture(payment.date);
     }
   }
 

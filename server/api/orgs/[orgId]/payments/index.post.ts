@@ -9,6 +9,7 @@ export default defineEventHandler(async (event) => {
   if (!Number.isInteger(memberId) || memberId <= 0 || !amount || !isIsoDate(body.date)) {
     throw createError({ statusCode: 400, statusMessage: "Member, positive amount, and valid date are required" });
   }
+  assertPaymentDateNotFuture(body.date);
   if (body.method !== undefined && !isPaymentMethod(body.method)) {
     throw createError({ statusCode: 400, statusMessage: "Invalid payment method" });
   }

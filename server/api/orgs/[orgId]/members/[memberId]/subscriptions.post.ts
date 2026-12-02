@@ -54,6 +54,7 @@ export default defineEventHandler(async (event) => {
     if (payment.date !== undefined && payment.date !== "" && !isIsoDate(payment.date)) {
       throw createError({ statusCode: 400, statusMessage: "Invalid payment date" });
     }
+    if (payment.date) assertPaymentDateNotFuture(payment.date);
   }
 
   const endDate = calculateEndDate(startDate, plan.durationType, plan.durationValue);
