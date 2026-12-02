@@ -351,6 +351,7 @@
       <form class="space-y-4" @submit.prevent="recordPayment">
         <AppInput v-model="paymentForm.amount" label="Amount (Rupees)" type="number" required />
         <AppInput v-model="paymentForm.date" label="Date" type="date" required />
+        <p v-if="futurePaymentWarning(paymentForm.date)" class="-mt-2 text-sm text-amber-800">{{ futurePaymentWarning(paymentForm.date) }}</p>
         <AppSelect
           v-model="paymentForm.method"
           label="Payment Method"
@@ -369,6 +370,7 @@
       <form class="space-y-4" @submit.prevent="savePaymentEdit">
         <AppInput v-model="editPaymentForm.amount" label="Amount (Rupees)" type="number" required />
         <AppInput v-model="editPaymentForm.date" label="Date" type="date" required />
+        <p v-if="futurePaymentWarning(editPaymentForm.date)" class="-mt-2 text-sm text-amber-800">{{ futurePaymentWarning(editPaymentForm.date) }}</p>
         <AppSelect v-model="editPaymentForm.method" label="Payment Method" :options="paymentMethods" />
         <AppSelect v-model="editPaymentForm.subscriptionId" label="Subscription" :options="subscriptionOptions" />
         <AppInput v-model="editPaymentForm.notes" label="Notes" placeholder="Optional" />
@@ -1107,6 +1109,7 @@ async function assignPlan() {
 }
 
 async function recordPayment() {
+  if (!confirmPaymentDate(paymentForm.date)) return;
   recordingPayment.value = true;
   errorMessage.value = "";
   try {
@@ -1155,6 +1158,7 @@ function openEditPayment(payment: Payment) {
 }
 
 async function savePaymentEdit() {
+  if (!confirmPaymentDate(editPaymentForm.date)) return;
   savingPaymentEdit.value = true;
   editPaymentError.value = "";
   try {

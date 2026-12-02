@@ -350,7 +350,8 @@ const open = ref<number | null>(null);
 const matches = (r: Reminder, f: FilterKey) =>
   f === "all"
   || (f === "says" && !!r.saysPaidAt)
-  || (f === "paid" && !!r.paidAfter)
+  // Same rule as the "Paid after a reminder" card: a reminder that never reached them doesn't count.
+  || (f === "paid" && !!r.paidAfter && r.status !== "failed")
   || (f === "replied" && r.replies.length > 0)
   || (f === "unpaid" && !r.paidAfter && !r.saysPaidAt && r.status !== "failed")
   || (f === "failed" && r.status === "failed");

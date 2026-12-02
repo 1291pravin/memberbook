@@ -112,7 +112,9 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
     // Recorded after the reminder AND dated on or after its day: an old payment
     // typed in late (e.g. cash taken on the 16th, entered today) doesn't count.
     const remindedOn = istDay(r.created_at);
-    const paid = payments.find(p => p.member_id === r.member_id && inWindow(p.created_at) && String(p.date) >= remindedOn);
+    // A payment dated after the day it was entered is a typo (e.g. 1 Jan for 2 Dec): skip it.
+    const paid = payments.find(p => p.member_id === r.member_id && inWindow(p.created_at) && String(p.date) >= remindedOn
+      && String(p.date) <= addDaysToDate(istDay(p.created_at), 1));
     return {
       id: Number(r.id),
       createdAt: r.created_at,
