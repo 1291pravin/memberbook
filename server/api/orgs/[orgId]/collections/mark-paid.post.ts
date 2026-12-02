@@ -18,7 +18,6 @@ export default defineEventHandler(async (event) => {
   if (!isPaymentMethod(method)) throw createError({ statusCode: 400, statusMessage: "Invalid payment method" });
   const date = body.date ?? todayIST();
   if (!isIsoDate(date)) throw createError({ statusCode: 400, statusMessage: "Invalid payment date" });
-  assertPaymentDateNotFuture(date);
 
   // A due item on an instalment plan asks for only the part that is due: record that much.
   const amount = body.amount === undefined || body.amount === null ? undefined : Number(body.amount);

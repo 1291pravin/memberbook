@@ -16,16 +16,6 @@ export function isIsoDate(value: unknown): value is string {
     && date.getUTCDate() === day;
 }
 
-/**
- * Money can't be received in the future: a payment dated after tomorrow (IST)
- * is a typo, e.g. 01/01 picked instead of 02/12. Throws a 400 the owner sees.
- */
-export function assertPaymentDateNotFuture(date: string): void {
-  if (date > addDaysToDate(todayIST(), 1)) {
-    throw createError({ statusCode: 400, statusMessage: "The payment date is in the future. Please pick the day the money was received." });
-  }
-}
-
 export function parsePaymentAmount(value: unknown): number | null {
   const amount = Number(value);
   return Number.isInteger(amount) && amount > 0 ? amount : null;

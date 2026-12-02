@@ -164,6 +164,7 @@
         </div>
         <AppSelect v-model="payForm.method" label="Paid by" :options="methodOptions" />
         <AppInput v-model="payForm.date" type="date" label="Payment date" required />
+        <p v-if="futurePaymentWarning(payForm.date)" class="-mt-2 text-sm text-amber-800">{{ futurePaymentWarning(payForm.date) }}</p>
         <div v-if="payingItem.kind === 'renewal'">
           <AppInput v-model="payForm.startDate" type="date" label="New period starts" required />
           <p class="text-xs text-slate-600 mt-1">Defaults to the day after the current period ends.</p>
@@ -459,7 +460,7 @@ function openMarkPaid(item: CollectionItem) {
 }
 
 async function confirmMarkPaid() {
-  if (!payingItem.value) return;
+  if (!payingItem.value || !confirmPaymentDate(payForm.date)) return;
   payError.value = "";
   markingPaid.value = true;
   try {

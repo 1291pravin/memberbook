@@ -98,6 +98,7 @@
 
         <AppInput v-model="paymentForm.amount" label="Amount (Rupees)" type="number" required />
         <AppInput v-model="paymentForm.date" label="Date" type="date" required />
+        <p v-if="futurePaymentWarning(paymentForm.date)" class="-mt-2 text-sm text-amber-800">{{ futurePaymentWarning(paymentForm.date) }}</p>
         <AppSelect
           v-model="paymentForm.method"
           label="Payment Method"
@@ -126,6 +127,7 @@
         <p class="text-sm text-slate-600">Payment for <strong class="text-slate-800">{{ editingPayment?.memberName }}</strong></p>
         <AppInput v-model="editForm.amount" label="Amount (Rupees)" type="number" required />
         <AppInput v-model="editForm.date" label="Date" type="date" required />
+        <p v-if="futurePaymentWarning(editForm.date)" class="-mt-2 text-sm text-amber-800">{{ futurePaymentWarning(editForm.date) }}</p>
         <AppSelect v-model="editForm.method" label="Payment Method" :options="paymentMethodOptions" />
         <AppInput v-model="editForm.notes" label="Notes" placeholder="Optional" />
         <div v-if="editError" class="bg-red-50 border border-red-200 rounded-lg px-3 py-2"><p class="text-sm text-red-700">{{ editError }}</p></div>
@@ -248,7 +250,7 @@ function clearPaymentMember() {
 const { parseCurrencyToInt } = useFormatCurrency();
 
 async function submitPayment() {
-  if (!selectedMember.value) return;
+  if (!selectedMember.value || !confirmPaymentDate(paymentForm.date)) return;
   submittingPayment.value = true;
   paymentError.value = "";
   try {
@@ -288,7 +290,7 @@ function openEditPayment(payment: PaymentRow) {
 }
 
 async function savePaymentEdit() {
-  if (!editingPayment.value) return;
+  if (!editingPayment.value || !confirmPaymentDate(editForm.date)) return;
   savingEdit.value = true;
   editError.value = "";
   try {

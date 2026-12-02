@@ -21,7 +21,6 @@ export default defineEventHandler(async (event) => {
   const method = body.method === undefined ? payment.method : body.method;
   if (!amount) throw createError({ statusCode: 400, statusMessage: "Amount must be a positive number of paise" });
   if (!isIsoDate(date)) throw createError({ statusCode: 400, statusMessage: "A valid date is required" });
-  if (body.date !== undefined) assertPaymentDateNotFuture(date);
   if (!isPaymentMethod(method)) throw createError({ statusCode: 400, statusMessage: "Invalid payment method" });
 
   let subscriptionId = payment.subscriptionId;
