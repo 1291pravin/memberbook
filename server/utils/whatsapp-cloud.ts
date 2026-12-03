@@ -747,6 +747,50 @@ export async function ensureMemberMessageTemplates(): Promise<{ ok: boolean; res
   return { ok: !Object.values(results).some(v => v.startsWith("error")), results };
 }
 
+// ------------------------------------------------------------ owner setup help
+
+/**
+ * owner_setup_help: sent to a new owner who ticked "contact me on WhatsApp for
+ * setup help" and has not written to us yet (so the 24-hour window is closed).
+ * {{1}} first name or "there", {{2}} business name, {{3}} one line on where
+ * their setup stands. Their reply opens the chat, and the inbox AI takes over.
+ */
+export const OWNER_SETUP_HELP_TEMPLATE = "owner_setup_help";
+
+export const OWNER_SETUP_HELP_BODY = [
+  "Hi {{1}}, this is MemberBook support 👋",
+  "",
+  "Thanks for signing up *{{2}}*. {{3}}",
+  "",
+  "Reply to this message with any question, or send your list here (Excel, PDF or clear photos) and we will finish the setup for you.",
+].join("\n");
+
+/** Submit owner_setup_help to Meta if it is missing. */
+export async function ensureOwnerSetupTemplate(): Promise<{ ok: boolean; results: Record<string, string>; error?: string }> {
+  const c = getWhatsAppCloudConfig();
+  const list = await listSharedTemplates();
+  if (!list.ok) return { ok: false, results: {}, error: list.error };
+  const existing = list.templates?.find(t => t.name === OWNER_SETUP_HELP_TEMPLATE);
+  if (existing) return { ok: true, results: { [OWNER_SETUP_HELP_TEMPLATE]: existing.status } };
+  const wabaId = await findBusinessAccountId().catch(() => null);
+  const r = await graph<{ id?: string; status?: string; category?: string }>(`${wabaId}/message_templates`, {
+    method: "POST",
+    body: {
+      name: OWNER_SETUP_HELP_TEMPLATE,
+      language: c.templateLanguage || "en",
+      category: "UTILITY",
+      components: [{
+        type: "BODY",
+        text: OWNER_SETUP_HELP_BODY,
+        example: { body_text: [["Rahul", "Iron Temple Gym", "We have added 30 members from your register photo, but it had no phone numbers or fee due dates, so reminders can't start yet."]] },
+      }],
+    },
+  });
+  statusCache = null;
+  const status = r.ok ? `${r.data.status ?? "PENDING"}${r.data.category ? ` (${r.data.category})` : ""}` : `error: ${graphError(r)}`;
+  return { ok: r.ok, results: { [OWNER_SETUP_HELP_TEMPLATE]: status } };
+}
+
 /** Delete a template from MemberBook's account by name (all languages). */
 export async function deleteSharedTemplate(name: string): Promise<{ ok: boolean; error?: string }> {
   const wabaId = await findBusinessAccountId().catch(() => null);
