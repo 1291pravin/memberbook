@@ -184,7 +184,7 @@ const what = computed(() => {
 
 const steps = computed(() => {
   const s = upload.value?.status;
-  const reading = s === "processing" || elapsed.value > 8;
+  const reading = s === "processing" || elapsed.value > 2;
   const adding = s === "processing" && elapsed.value > 20;
   return [
     { label: `Got ${what.value}`, state: "done" },
