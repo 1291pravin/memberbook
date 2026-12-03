@@ -41,7 +41,7 @@ export default defineEventHandler(async (event) => {
     )),
     // Active members we can't track yet: no fee period (so no due date) or no phone.
     db.select({
-      withoutDueDate: sql<number>`coalesce(sum(case when not exists (select 1 from member_subscriptions ms where ms.member_id = ${schema.members.id}) then 1 else 0 end), 0)`,
+      withoutDueDate: sql<number>`coalesce(sum(case when not exists (select 1 from member_subscriptions ms where ms.member_id = members.id) then 1 else 0 end), 0)`,
       withoutPhone: sql<number>`coalesce(sum(case when coalesce(trim(${schema.members.phone}), '') = '' then 1 else 0 end), 0)`,
     }).from(schema.members).where(realMember),
   ]);
