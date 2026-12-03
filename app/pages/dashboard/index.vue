@@ -79,7 +79,7 @@
     </template>
 
     <!-- Loaded, but we can't tell who has to pay yet (e.g. a register with names only) -->
-    <section v-if="realMembers > 0 && setupGaps.withoutDueDate > 0" class="rounded-[32px] border border-accent-300 bg-accent-50 p-6 sm:p-8">
+    <section v-if="realMembers > 0 && setupGaps.withoutDueDate > 0" class="rounded-[32px] bg-accent-100 p-6 sm:p-8">
       <p class="text-sm font-semibold text-accent-700">One step left</p>
       <h2 class="mt-1 text-xl font-extrabold tracking-tight text-slate-800">
         {{ setupGaps.withoutDueDate === realMembers ? `None of your ${realMembers} ${t.membersLower} have` : `${setupGaps.withoutDueDate} of your ${realMembers} ${t.membersLower} don't have` }} a fee due date yet
