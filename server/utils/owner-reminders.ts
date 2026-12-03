@@ -110,6 +110,7 @@ export async function getOwnerReminderReport(orgId: number) {
       amount: r.amount,
       body: r.body,
       replies: r.replies,
+      seq: r.seq,
       paidAfter: r.paidAfter,
       stopped: stoppedIds.has(r.memberId),
       // Only the newest reminder per member carries the claim (it's one claim, not one per reminder).
