@@ -8,10 +8,6 @@
       </p>
     </div>
 
-    <div v-if="justSent" class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
-      Got it. We're adding your data now, usually within a few hours. This page shows when it's done.
-    </div>
-
     <AppCard v-if="uploads?.length" title="What you've sent">
       <ul class="divide-y divide-slate-100">
         <li v-for="u in uploads" :key="u.id" class="py-3">
@@ -22,7 +18,10 @@
               </p>
               <p class="text-xs text-slate-600">Sent {{ formatDate(u.createdAt) }}</p>
             </div>
-            <AppBadge :color="statusColor(u.status)">{{ statusLabel(u.status) }}</AppBadge>
+            <div class="flex shrink-0 flex-col items-end gap-1">
+              <AppBadge :color="statusColor(u.status)">{{ statusLabel(u.status) }}</AppBadge>
+              <NuxtLink :to="`/dashboard/upload/${u.id}`" class="text-xs font-semibold text-primary-700 hover:underline">{{ u.status === "pending" || u.status === "processing" ? "Watch progress" : "Open" }}</NuxtLink>
+            </div>
           </div>
 
           <div v-if="u.status === 'done' && u.result" class="mt-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
@@ -86,7 +85,6 @@ const { orgId, currentOrg } = useOrg();
 const t = useTerminology();
 const { whatsappLink } = useSupport();
 const isOwner = computed(() => currentOrg.value?.role === "owner");
-const justSent = ref(useRoute().query.sent === "1");
 
 const { data: uploads, refresh } = await useFetch<Upload[]>(() => `/api/orgs/${orgId.value}/uploads`, {
   key: `uploads-${orgId.value}`,
@@ -101,13 +99,12 @@ let timer: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
   timer = setInterval(() => {
     if (uploads.value?.some(u => u.status === "pending" || u.status === "processing")) refresh();
-  }, 60000);
+  }, 10000);
 });
 onBeforeUnmount(() => clearInterval(timer));
 
-async function onUploaded() {
-  justSent.value = true;
-  await refresh();
+function onUploaded(id: number) {
+  navigateTo(`/dashboard/upload/${id}`);
 }
 
 function describe(u: Upload) {

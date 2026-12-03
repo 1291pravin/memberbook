@@ -49,7 +49,7 @@
           <div>
             <h2 class="text-xl font-extrabold tracking-tight text-slate-800">We've got your list</h2>
             <p class="mt-1 text-slate-600">We're adding your plans, {{ t.membersLower }} and due dates now. This usually takes a minute or two, and this page fills in by itself when it's done.</p>
-            <NuxtLink to="/dashboard/upload" class="mt-4 inline-block text-sm font-bold text-primary-700 hover:underline">See what you sent, or send more</NuxtLink>
+            <NuxtLink :to="openUploadId ? `/dashboard/upload/${openUploadId}` : '/dashboard/upload'" class="mt-4 inline-block text-sm font-bold text-primary-700 hover:underline">Watch progress</NuxtLink>
           </div>
         </div>
       </section>
@@ -247,7 +247,8 @@ const nudgeCount = computed(() => summary.value.overdueCount + summary.value.upc
 const hasDemoData = computed(() => demoStatus.value?.hasDemoData ?? false);
 // Fall back to the plain count if the request failed, so the setup card doesn't flash for active orgs.
 const realMembers = computed(() => demoStatus.value?.realMembers ?? stats.value.activeMembers);
-const openUpload = computed(() => (uploads.value ?? []).some(u => u.status === "pending" || u.status === "processing"));
+const openUploadId = computed(() => (uploads.value ?? []).find(u => u.status === "pending" || u.status === "processing")?.id ?? null);
+const openUpload = computed(() => openUploadId.value !== null);
 const setupGaps = computed(() => ({
   withoutDueDate: demoStatus.value?.withoutDueDate ?? 0,
   withoutPhone: demoStatus.value?.withoutPhone ?? 0,
