@@ -4,6 +4,7 @@
  * "ensure" creates the v2 reminder and receipt templates if missing,
  * "ensure_member_messages" submits the birthday and miss-you templates (MARKETING;
  * only with the founder's OK, per the Meta rule),
+ * "ensure_owner_setup" submits owner_setup_help (setup-help offer to new owners),
  * "delete" with { name } deletes one (not the live v1 reminder while v2 isn't approved).
  */
 export default defineEventHandler(async (event) => {
@@ -34,6 +35,12 @@ export default defineEventHandler(async (event) => {
     return result;
   }
 
+  if (action === "ensure_owner_setup") {
+    const result = await ensureOwnerSetupTemplate();
+    await recordAdminAuditLog(event, "whatsapp_templates_ensure", { metadata: result.results });
+    return result;
+  }
+
   if (action === "delete") {
     const name = String(body?.name || "");
     if (!/^[a-z0-9_]{1,512}$/.test(name)) throw createError({ statusCode: 400, statusMessage: "name is required" });
@@ -47,5 +54,5 @@ export default defineEventHandler(async (event) => {
     return result;
   }
 
-  throw createError({ statusCode: 400, statusMessage: "action must be list, ensure, ensure_member_messages or delete" });
+  throw createError({ statusCode: 400, statusMessage: "action must be list, ensure, ensure_member_messages, ensure_owner_setup or delete" });
 });
