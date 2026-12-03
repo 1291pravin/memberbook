@@ -177,6 +177,7 @@
                 </div>
                 <p class="mt-0.5 text-sm text-slate-600">
                   {{ time(r.createdAt) }} ·
+                  <span class="font-semibold text-slate-700">{{ ordinal(r.seq) }} reminder</span> ·
                   <span :class="tick(r).cls">{{ tick(r).label }}</span>
                   <template v-if="r.sentBy"> · by {{ r.sentBy }}</template>
                 </p>
@@ -234,6 +235,8 @@ useHead({ title: "WhatsApp reminders - MemberBook" });
 
 interface Reminder {
   id: number;
+  /** 1 for the first reminder for this fee, 2 for the second, and so on. */
+  seq: number;
   createdAt: string;
   memberId: number;
   memberName: string;
@@ -341,6 +344,11 @@ async function setStopped(memberId: number, stopped: boolean) {
 }
 
 const items = computed(() => data.value?.reminders ?? []);
+function ordinal(n: number) {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+}
 const inTrial = computed(() => data.value?.period.kind === "trial" && !!data.value?.trialUntil);
 const left = computed(() => data.value?.usage ? data.value.usage.limit - data.value.usage.used : 0);
 

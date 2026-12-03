@@ -21,6 +21,8 @@ export interface ReminderHistoryItem {
   /** true when the text was rebuilt from the template (rows logged before the text was stored) */
   bodyRebuilt: boolean;
   replies: Array<{ at: string; body: string }>;
+  /** 1 for the first reminder for this fee, 2 for the second, and so on. */
+  seq: number;
   paidAfter: { at: string; date: string; amount: number } | null;
 }
 
@@ -28,7 +30,7 @@ type Row = {
   id: number; created_at: string; member_id: number; member_name: string; member_photo: string | null; member_phone: string | null;
   kind: string; channel: string; via: string | null; status: string; error: string | null;
   sent_by_name: string | null; sent_by: number | null; amount: number; body: string | null;
-  plan_name: string | null; start_date: string | null; end_date: string | null;
+  plan_name: string | null; start_date: string | null; end_date: string | null; seq: number | null;
 };
 
 function daysBetween(from: string, to: string): number {
@@ -73,7 +75,11 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
   const rows = await db.all<Row>(sql`
     SELECT r.id, r.created_at, r.member_id, m.name AS member_name, m.photo_key AS member_photo, m.phone AS member_phone,
       r.kind, r.channel, r.via, r.status, r.error, r.sent_by, u.name AS sent_by_name, r.amount, r.body,
-      sp.name AS plan_name, ms.start_date, ms.end_date
+      sp.name AS plan_name, ms.start_date, ms.end_date,
+      -- Which reminder this is for this fee: earlier ones that went out, plus this one.
+      1 + (SELECT COUNT(*) FROM reminder_logs r2
+        WHERE r2.org_id = r.org_id AND r2.subscription_id = r.subscription_id AND r2.kind = r.kind
+          AND r2.status != 'failed' AND r2.created_at < r.created_at) AS seq
     FROM reminder_logs r
     JOIN members m ON m.id = r.member_id
     LEFT JOIN users u ON u.id = r.sent_by
@@ -135,6 +141,7 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
       replies: phone && r.channel === "whatsapp_api"
         ? replies.filter(m => m.phone === phone && inWindow(m.created_at)).slice(0, 3).map(m => ({ at: m.created_at, body: m.body }))
         : [],
+      seq: Number(r.seq ?? 1),
       paidAfter: paid ? { at: paid.created_at, date: String(paid.date), amount: Number(paid.amount) } : null,
     };
   });
