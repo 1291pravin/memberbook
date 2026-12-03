@@ -13,6 +13,26 @@
       </div>
     </div>
 
+    <!-- No seats yet: set them all up in one step -->
+    <section v-if="noSeatsYet" class="rounded-[32px] border border-slate-200 bg-white p-6 sm:p-8">
+      <span class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+      </span>
+      <h2 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-800">Set up your seat map</h2>
+      <p class="mt-1 text-slate-600">Tell us how many seats you have. We'll number them 1, 2, 3… and show which are free and who sits where.</p>
+      <form class="mt-5 space-y-4" @submit.prevent="quickSetup">
+        <AppInput v-model="setupCount" type="number" inputmode="numeric" min="1" max="300" label="How many seats?" placeholder="e.g. 50" />
+        <p v-if="setupError" class="rounded-2xl bg-danger-100 p-3 text-sm text-danger-700">{{ setupError }}</p>
+        <AppButton type="submit" size="lg" class="w-full" :loading="settingUp">Create {{ Number(setupCount) > 0 ? Number(setupCount) : "" }} seats</AppButton>
+      </form>
+      <p class="mt-4 text-sm text-slate-600">
+        After this, tap any seat to give it to a {{ memberWord }}. Need seat names like A1, B1 or morning and evening shifts?
+        <NuxtLink to="/dashboard/seats/manage" class="font-semibold text-primary-700 hover:underline">Set up seats in detail</NuxtLink>
+      </p>
+    </section>
+
+    <template v-else>
+
     <!-- Batch Tabs (if org has batches) -->
     <div v-if="batches.length > 0" class="flex gap-2 overflow-x-auto pb-1">
       <button
@@ -335,6 +355,7 @@
         </div>
       </div>
     </AppModal>
+    </template>
   </div>
 </template>
 
@@ -356,6 +377,7 @@ const statusFilter = ref("all");
 const timeFilter = ref("all");
 const genderFilter = ref("all");
 const loading = ref(false);
+const loadedOnce = ref(false);
 const showSeatModal = ref(false);
 const selectedSeat = ref<any>(null);
 const checkingOut = ref(false);
@@ -531,6 +553,7 @@ async function fetchSeats() {
     });
     seats.value = data.seats;
     stats.value = data.stats;
+    loadedOnce.value = true;
   } catch (error: any) {
     console.error("Failed to fetch seats:", error);
   } finally {
@@ -542,6 +565,34 @@ onMounted(async () => {
   await fetchBatches();
   await fetchSeats();
 });
+
+// A business with no seats at all gets the one-step setup instead of an empty map.
+const noSeatsYet = computed(() => loadedOnce.value && !selectedBatchId.value && statusFilter.value === "all"
+  && timeFilter.value === "all" && genderFilter.value === "all" && (stats.value?.total ?? 0) === 0);
+const memberWord = computed(() => (currentOrg.value?.type === "tuition" ? "student" : "member"));
+const setupCount = ref("");
+const settingUp = ref(false);
+const setupError = ref("");
+async function quickSetup() {
+  setupError.value = "";
+  const n = Number(setupCount.value);
+  if (!Number.isInteger(n) || n < 1 || n > 300) {
+    setupError.value = "Enter a number from 1 to 300.";
+    return;
+  }
+  settingUp.value = true;
+  try {
+    await api(`/api/orgs/${orgId.value}/seats/bulk`, { method: "POST", body: { prefix: "", startNumber: 1, endNumber: n } });
+    await fetchSeats();
+  }
+  catch (e: unknown) {
+    const err = e as { data?: { statusMessage?: string } };
+    setupError.value = err.data?.statusMessage || "Couldn't create the seats. Please try again.";
+  }
+  finally {
+    settingUp.value = false;
+  }
+}
 
 // Watch filters and batch selection
 watch([statusFilter, timeFilter, genderFilter, selectedBatchId], () => {

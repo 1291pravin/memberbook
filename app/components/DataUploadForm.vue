@@ -56,10 +56,10 @@
     </div>
 
     <AppButton type="submit" size="lg" class="w-full" :loading="sending">
-      Send my list
+      {{ sending ? (files.length ? "Sending your files…" : "Sending your list…") : "Send my list" }}
     </AppButton>
     <p class="text-center text-xs text-slate-600">
-      We'll add your plans, {{ t.membersLower }} and due dates for you, usually within a few hours.
+      We add your plans, {{ t.membersLower }} and due dates for you. It takes about a minute, and you'll see it happen.
     </p>
   </form>
 </template>

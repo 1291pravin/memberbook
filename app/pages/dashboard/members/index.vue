@@ -236,7 +236,7 @@ onMounted(() => {
 });
 
 const search = ref("");
-const quickFilter = ref("all");
+const quickFilter = ref(route.query.filter === "action-required" ? "action-required" : "all");
 const statusFilter = ref("all");
 const subscriptionFilter = ref("all");
 const paymentFilter = ref("all");

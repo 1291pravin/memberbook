@@ -5,10 +5,12 @@ export default defineEventHandler(async (event) => {
   const body = await readBody(event);
 
   // Validation
-  if (!body.prefix?.trim()) {
+  // An empty prefix gives plain numbers (1, 2, 3…), as most libraries use.
+  const prefix = typeof body.prefix === "string" ? body.prefix.trim() : "";
+  if (prefix.length > 10) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Prefix is required",
+      statusMessage: "Prefix is too long",
     });
   }
 
@@ -29,10 +31,10 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  if (endNumber - startNumber + 1 > 100) {
+  if (startNumber < 0 || endNumber - startNumber + 1 > 300) {
     throw createError({
       statusCode: 400,
-      statusMessage: "Cannot create more than 100 seats at once",
+      statusMessage: "Cannot create more than 300 seats at once",
     });
   }
 
@@ -48,7 +50,7 @@ export default defineEventHandler(async (event) => {
   for (let i = startNumber; i <= endNumber; i++) {
     seatsToCreate.push({
       orgId: access.orgId,
-      seatNumber: `${body.prefix.trim()}${i}`,
+      seatNumber: `${prefix}${i}`,
       seatLabel: null,
       timePreference: body.timePreference || null,
       genderPreference: body.genderPreference || null,

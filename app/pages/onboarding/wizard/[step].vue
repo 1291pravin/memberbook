@@ -26,7 +26,7 @@
             <p class="mt-2 text-slate-600">Photos of your register, an Excel sheet or a pasted list, in any format. We add your plans, {{ t.membersLower }} and due dates, then show you exactly who to remind and when.</p>
           </div>
 
-          <DataUploadForm show-upi @uploaded="navigateTo('/dashboard')" />
+          <DataUploadForm show-upi @uploaded="navigateTo(`/dashboard/upload/${$event}`)" />
 
           <p class="mt-6 text-center text-sm text-slate-600">
             Don't have it handy?

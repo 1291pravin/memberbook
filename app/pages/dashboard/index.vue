@@ -48,8 +48,8 @@
           </span>
           <div>
             <h2 class="text-xl font-extrabold tracking-tight text-slate-800">We've got your list</h2>
-            <p class="mt-1 text-slate-600">We're adding your plans, {{ t.membersLower }} and due dates now, usually within a few hours. You don't need to do anything else. This page fills in as soon as it's done.</p>
-            <NuxtLink to="/dashboard/upload" class="mt-4 inline-block text-sm font-bold text-primary-700 hover:underline">See what you sent, or send more</NuxtLink>
+            <p class="mt-1 text-slate-600">We're adding your plans, {{ t.membersLower }} and due dates now. This usually takes a minute or two, and this page fills in by itself when it's done.</p>
+            <NuxtLink :to="openUploadId ? `/dashboard/upload/${openUploadId}` : '/dashboard/upload'" class="mt-4 inline-block text-sm font-bold text-primary-700 hover:underline">Watch progress</NuxtLink>
           </div>
         </div>
       </section>
@@ -77,6 +77,23 @@
 
       <AutoRemindersCard :data="collectionsData" :is-owner="isOwner" quiet @turn-on="turnOnReminders" @pay="payForReminders" />
     </template>
+
+    <!-- Loaded, but we can't tell who has to pay yet (e.g. a register with names only) -->
+    <section v-if="realMembers > 0 && setupGaps.withoutDueDate > 0" class="rounded-[32px] bg-accent-100 p-6 sm:p-8">
+      <p class="text-sm font-semibold text-accent-700">One step left</p>
+      <h2 class="mt-1 text-xl font-extrabold tracking-tight text-slate-800">
+        {{ setupGaps.withoutDueDate === realMembers ? `None of your ${realMembers} ${t.membersLower} have` : `${setupGaps.withoutDueDate} of your ${realMembers} ${t.membersLower} don't have` }} a fee due date yet
+      </h2>
+      <p class="mt-2 text-slate-700">
+        Until they do, MemberBook can't show who has to pay or remind them<span v-if="setupGaps.withoutPhone > 0">, and {{ setupGaps.withoutPhone === realMembers ? "none have" : `${setupGaps.withoutPhone} have no` }} phone number<span v-if="setupGaps.withoutPhone === realMembers">s</span> for WhatsApp</span>.
+        Send us each {{ t.memberLower }}'s plan, next due date and phone number in any format and we'll fill them in for you.
+      </p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <NuxtLink to="/dashboard/upload" class="app-pill-btn">Send due dates and phones</NuxtLink>
+        <a v-if="registerHelpLink" :href="registerHelpLink" target="_blank" rel="noopener" class="app-pill-btn app-pill-btn--ghost">Send on WhatsApp</a>
+        <NuxtLink to="/dashboard/members?filter=action-required" class="app-pill-btn app-pill-btn--ghost">Add them myself</NuxtLink>
+      </div>
+    </section>
 
     <!-- Running: the numbers that matter -->
     <template v-if="stats.activeMembers > 0">
@@ -111,7 +128,8 @@
             <NuxtLink to="/dashboard/collections" class="text-sm font-bold text-primary-700 hover:underline">See all</NuxtLink>
           </div>
           <div v-if="nudgeList.length === 0" class="px-1 py-6 text-slate-600">
-            Everyone is paid up. We'll show people here a few days before they're due.
+            <template v-if="setupGaps.withoutDueDate > 0">Nobody shows here until your {{ t.membersLower }} have due dates.</template>
+            <template v-else>Everyone is paid up. We'll show people here a few days before they're due.</template>
           </div>
           <ul v-else class="space-y-1">
             <li v-for="(item, i) in nudgeList" :key="item.key" class="flex items-center gap-3 rounded-2xl p-3" :class="i % 2 === 0 ? 'bg-slate-50' : ''">
@@ -205,11 +223,11 @@ const [
   { data: dashData },
   { data: collectionsData, refresh: refreshCollections },
   { data: demoStatus, refresh: refreshDemoStatus },
-  { data: uploads },
+  { data: uploads, refresh: refreshUploads },
 ] = await Promise.all([
   useFetch<DashboardData>(`/api/orgs/${orgId.value}/dashboard`),
   useFetch<CollectionsResponse>(`/api/orgs/${orgId.value}/collections`),
-  useFetch<{ hasDemoData: boolean; realMembers: number; realPlans: number }>(`/api/orgs/${orgId.value}/demo-data`),
+  useFetch<{ hasDemoData: boolean; realMembers: number; realPlans: number; withoutDueDate?: number; withoutPhone?: number }>(`/api/orgs/${orgId.value}/demo-data`),
   useFetch<Array<{ id: number; status: string }>>(`/api/orgs/${orgId.value}/uploads`, { key: `uploads-${orgId.value}` }),
 ]);
 
@@ -229,7 +247,31 @@ const nudgeCount = computed(() => summary.value.overdueCount + summary.value.upc
 const hasDemoData = computed(() => demoStatus.value?.hasDemoData ?? false);
 // Fall back to the plain count if the request failed, so the setup card doesn't flash for active orgs.
 const realMembers = computed(() => demoStatus.value?.realMembers ?? stats.value.activeMembers);
-const openUpload = computed(() => (uploads.value ?? []).some(u => u.status === "pending" || u.status === "processing"));
+const openUploadId = computed(() => (uploads.value ?? []).find(u => u.status === "pending" || u.status === "processing")?.id ?? null);
+const openUpload = computed(() => openUploadId.value !== null);
+const setupGaps = computed(() => ({
+  withoutDueDate: demoStatus.value?.withoutDueDate ?? 0,
+  withoutPhone: demoStatus.value?.withoutPhone ?? 0,
+}));
+
+// While a list is being loaded, check every 10 seconds and fill the page in when it's done.
+let uploadPoll: ReturnType<typeof setInterval> | null = null;
+function stopUploadPoll() {
+  if (uploadPoll) clearInterval(uploadPoll);
+  uploadPoll = null;
+}
+watch(openUpload, (open) => {
+  if (!import.meta.client) return;
+  if (!open) {
+    if (uploadPoll) {
+      stopUploadPoll();
+      refreshNuxtData();
+    }
+    return;
+  }
+  if (!uploadPoll) uploadPoll = setInterval(() => refreshUploads(), 10000);
+}, { immediate: true });
+onBeforeUnmount(stopUploadPoll);
 
 const now = new Date();
 const todayLabel = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
@@ -239,6 +281,7 @@ const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Go
 const headline = computed(() => {
   if (realMembers.value === 0) return openUpload.value ? "Your setup is on its way." : "Let's get you set up.";
   const n = nudgeCount.value;
+  if (n === 0 && setupGaps.value.withoutDueDate > 0) return "Let's add your due dates.";
   if (n === 0) return "Everyone is paid up.";
   return `${n} ${n === 1 ? "person needs" : "people need"} a nudge.`;
 });
