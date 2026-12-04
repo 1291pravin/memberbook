@@ -15,6 +15,14 @@
       </form>
     </AppCard>
 
+    <!-- UPI ID lives in Fees due's Payment settings; owners look for it here too -->
+    <AppCard v-if="isOwner" title="UPI ID for fee payments">
+      <p class="text-sm text-slate-600">
+        Reminders and pay links send money straight to your UPI ID. Add or change it in Payment settings.
+      </p>
+      <NuxtLink to="/dashboard/collections?settings=1" class="mt-3 inline-flex items-center rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200">Add or change UPI ID</NuxtLink>
+    </AppCard>
+
     <!-- Staff Management -->
     <AppCard title="Staff Members">
       <!-- Invite via WhatsApp (owner only) -->

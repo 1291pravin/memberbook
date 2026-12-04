@@ -111,12 +111,12 @@
       <AppActionIcon name="whatsapp" class="!h-5 !w-5" />
     </span>
     <div class="min-w-0 flex-1">
-      <p class="font-semibold text-slate-800">Automatic reminders are on, free until {{ trialEndText }}</p>
-      <p class="mt-0.5 text-sm text-slate-700">
-        <template v-if="resultsLine">{{ resultsLine }} </template>
-        <template v-else>We send due reminders every morning. </template>
+      <p class="font-semibold text-slate-800">Automatic reminders are on</p>
+      <p class="mt-0.5 text-sm text-slate-700">{{ resultsLine || "We send due reminders every morning on WhatsApp." }}</p>
+      <p class="mt-1 text-sm text-slate-600">
+        Free trial until {{ trialEndText }}.
         <template v-if="billStatus === 'claimed'">Thanks, we're checking your payment.</template>
-        <template v-else>Then {{ formatCurrency(price) }} a month to keep them going.</template>
+        <template v-else>After that, {{ formatCurrency(price) }} a month.</template>
       </p>
     </div>
     <div class="-ml-2.5 flex shrink-0 flex-wrap sm:ml-0">
@@ -203,14 +203,14 @@ const trialEndText = computed(() => {
   return new Date(`${d}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 });
 
-// "12 reminders sent. 5 members paid ₹4,500 after one." Only once something was sent.
+// "12 reminders sent so far. 5 members paid ₹4,500 after a reminder." Only once something was sent.
 const resultsLine = computed(() => {
   const r = props.data?.trialResults;
   if (!r || r.sent === 0) return "";
   const sent = `${r.sent} ${r.sent === 1 ? "reminder" : "reminders"} sent so far.`;
   if (r.paidCount === 0) return sent;
   const who = r.paidCount === 1 ? t.value.memberLower : t.value.membersLower;
-  return `${sent} ${r.paidCount} ${who} paid ${formatCurrency(r.paidAmount)} after one.`;
+  return `${sent} ${r.paidCount} ${who} paid ${formatCurrency(r.paidAmount)} after a reminder.`;
 });
 
 const state = computed<"hidden" | "off" | "pay" | "checking" | "trial" | "on">(() => {
