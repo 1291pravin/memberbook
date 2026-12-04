@@ -26,3 +26,4 @@ Format: `date | decision | why | measure | check on | outcome`
 2026-12-04 | Send the 9 ready front desk demo emails from support@, inside the 20-a-day cap (Pravin OK) | test whether a ready-made bot gets coaching centres to reply | replies, /try visits, signups | 2027-01-05 (keep or drop) |
 2026-12-04 | Small UI changes merged after Claude's own phone-screenshot check, shown in the Monday report (Pravin OK); big new flows still go to Pravin first | speed | n/a | n/a |
 2026-12-04 | Judge city pages and free tools on Search Console data | they are too new to judge before then | impressions, clicks, position per page | 2026-12-15 |
+2026-12-04 | Gym calculator now shows profit after costs and is retitled "Gym Profit Calculator"; tuition guide retitled to "How to ask for tuition fees politely" (PR #120) | top queries ask for profit and polite wording; pages rank ~8 with almost no clicks | clicks and CTR per page in Search Console | 2026-12-18 |
