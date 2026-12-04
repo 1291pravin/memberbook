@@ -14,7 +14,8 @@ export default defineTask({
     const referrals = await grantReferralRewards();
     const renewals = await generatePrepaidRenewals();
     const extras = await generateExtraReminderBills();
-    console.log(`[addons:billing] created=${result.created} businesses=${result.businesses} prepaidRenewals=${renewals} referralRewards=${referrals} extraReminderBills=${extras}`);
-    return { result: `created ${result.created} bills, ${renewals} prepaid renewals, ${referrals} referral rewards` };
+    const lapses = await generateLapseNotices();
+    console.log(`[addons:billing] created=${result.created} businesses=${result.businesses} prepaidRenewals=${renewals} referralRewards=${referrals} extraReminderBills=${extras} lapseNotices=${lapses}`);
+    return { result: `created ${result.created} bills, ${renewals} prepaid renewals, ${referrals} referral rewards, ${lapses} lapse notices` };
   },
 });

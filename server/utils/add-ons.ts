@@ -238,6 +238,36 @@ export async function generatePrepaidRenewals() {
   return created;
 }
 
+/**
+ * Daily: a prepaid plan that ran out unpaid (its renewal bill still "due", not
+ * claimed) gets a lapse email the day after it ended and once more 7 days later.
+ */
+export const LAPSE_NOTICE_DAYS_AFTER = [1, 8];
+
+export function isLapseNoticeDay(paidUntil: string | null, today = todayIST()) {
+  return !!paidUntil && LAPSE_NOTICE_DAYS_AFTER.some(d => addDaysToDate(paidUntil, d) === today);
+}
+
+export async function generateLapseNotices() {
+  const today = todayIST();
+  const rows = await db.select().from(schema.orgAddOns)
+    .where(and(eq(schema.orgAddOns.status, "active"), isNotNull(schema.orgAddOns.paidUntil)));
+  let sent = 0;
+  for (const r of rows) {
+    const def = getAddOn(r.addOn);
+    if (!def?.prepaid || r.price <= 0 || !isLapseNoticeDay(r.paidUntil, today)) continue;
+    const bill = await openPrepaidBill(r.orgId, def.key);
+    if (bill && bill.status !== "due") continue; // claimed: owner says they paid, admin is checking
+    if (await sendLapseNotice(r.orgId, {
+      planName: def.name,
+      amount: r.price,
+      endedOn: r.paidUntil!,
+      wasTrial: Boolean(r.trialEndsOn) && r.trialEndsOn === r.paidUntil,
+    })) sent++;
+  }
+  return sent;
+}
+
 export async function stopAddOn(orgId: number, key: AddOnKey) {
   await upsertAddOn(orgId, key, { status: "off", cancelledAt: new Date().toISOString() });
   // Switching the website off takes it offline; switching on again and
