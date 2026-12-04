@@ -54,3 +54,4 @@ screenshots/
 
 # Autopilot active state (ephemeral, never commit)
 autopilot/active/
+autopilot-report/
