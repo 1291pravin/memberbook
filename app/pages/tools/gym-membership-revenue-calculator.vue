@@ -9,14 +9,14 @@
           <span class="text-slate-400">/</span>
           <NuxtLink to="/tools" class="hover:text-primary-600 transition-colors">Free Tools</NuxtLink>
           <span class="text-slate-400">/</span>
-          <span class="text-slate-800 font-medium">Gym Revenue Calculator</span>
+          <span class="text-slate-800 font-medium">Gym Profit Calculator</span>
         </nav>
 
         <h1 class="text-4xl font-bold text-slate-800">
-          Gym Income Calculator: How Much Does a Gym Earn per Month?
+          Gym Profit Calculator: How Much Does a Gym Owner Earn per Month?
         </h1>
         <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
-          A gym with 150 members paying ₹1,200 a month brings in about ₹1,80,000 a month before costs. If 1 in 5 members stops paying, that drops by ₹36,000. Enter your own numbers below to see your monthly income, yearly revenue and how much unpaid fees cost you.
+          A gym with 150 members paying ₹1,200 a month brings in about ₹1,80,000 a month before costs. If 1 in 5 members stops paying, that drops by ₹36,000. Enter your own members, fees, rent and salaries below to see your monthly profit, yearly revenue and how much unpaid fees cost you.
         </p>
       </div>
     </section>
@@ -104,6 +104,25 @@
               <span class="text-lg leading-none">+</span> Add Another Plan
             </button>
 
+            <!-- Monthly Costs -->
+            <div class="bg-white border border-slate-200 rounded-lg p-4 mb-8">
+              <h3 class="text-sm font-semibold text-slate-700 mb-1">Monthly costs</h3>
+              <p class="text-xs text-slate-600 mb-3">Example numbers. Change them to yours to see your profit.</p>
+              <div class="grid grid-cols-3 gap-3">
+                <div v-for="c in costFields" :key="c.key">
+                  <label :for="'cost-' + c.key" class="block text-xs font-medium text-slate-700 mb-1">{{ c.label }}</label>
+                  <input
+                    :id="'cost-' + c.key"
+                    v-model.number="costs[c.key]"
+                    type="number"
+                    min="0"
+                    inputmode="numeric"
+                    class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  >
+                </div>
+              </div>
+            </div>
+
             <!-- Churn Slider -->
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -133,7 +152,16 @@
 
           <!-- Right: Results -->
           <div class="space-y-6">
-            <h2 class="text-xl font-semibold text-slate-800">Revenue Breakdown</h2>
+            <h2 class="text-xl font-semibold text-slate-800">Your profit and revenue</h2>
+
+            <!-- Profit -->
+            <div class="rounded-xl p-5 text-center border" :class="monthlyProfit >= 0 ? 'bg-primary-50 border-primary-200' : 'bg-red-50 border-red-200'">
+              <p class="text-sm font-medium text-slate-700 mb-1">Monthly profit after costs</p>
+              <p class="text-3xl font-bold" :class="monthlyProfit >= 0 ? 'text-slate-800' : 'text-red-700'">{{ formatCurrency(monthlyProfit) }}</p>
+              <p class="text-xs text-slate-600 mt-1">
+                {{ formatCurrency(monthlyNet) }} net revenue minus {{ formatCurrency(monthlyCosts) }} costs. About {{ formatCurrency(monthlyProfit * 12) }} a year.
+              </p>
+            </div>
 
             <!-- Revenue Cards 2×2 -->
             <div class="grid grid-cols-2 gap-4">
@@ -326,6 +354,12 @@ const plans = ref<Plan[]>([
   { id: 2, name: "Quarterly Plan", price: 4000, duration: 3, members: 15 },
 ]);
 const defaultRate = ref(15);
+const costs = ref<Record<"rent" | "staff" | "other", number>>({ rent: 20000, staff: 15000, other: 8000 });
+const costFields = [
+  { key: "rent", label: "Rent (₹)" },
+  { key: "staff", label: "Salaries (₹)" },
+  { key: "other", label: "Power & other (₹)" },
+] as const;
 let nextId = 3;
 
 // --- Plan management ---
@@ -355,6 +389,12 @@ const monthlyNet = computed(() =>
   Math.round(monthlyGross.value * (1 - defaultRate.value / 100)),
 );
 
+const monthlyCosts = computed(() =>
+  (costs.value.rent || 0) + (costs.value.staff || 0) + (costs.value.other || 0),
+);
+
+const monthlyProfit = computed(() => monthlyNet.value - monthlyCosts.value);
+
 const annualRevenue = computed(() => monthlyNet.value * 12);
 
 const annualDefaultLoss = computed(() =>
@@ -369,7 +409,7 @@ function planPercentage(plan: Plan): number {
 }
 
 function formatCurrency(n: number): string {
-  return "₹" + n.toLocaleString("en-IN");
+  return (n < 0 ? "−₹" : "₹") + Math.abs(n).toLocaleString("en-IN");
 }
 
 function whatIfRecovery(reduceBy: number): number {
@@ -421,19 +461,19 @@ const faqs = [
 // --- SEO & Schemas ---
 
 useSeoMeta({
-  title: "Gym Monthly Income Calculator: What Your Gym Earns (India)",
+  title: "Gym Profit Calculator India: Monthly Income After Costs",
   description:
-    "How much does a gym earn a month? 150 members at ₹1,200 bring in ₹1.8 lakh. Enter your own members and fees to see your monthly income in seconds. Free.",
-  ogTitle: "Gym Monthly Income Calculator: What Your Gym Earns (India)",
+    "How much does a gym owner earn per month in India? Enter your members, fees, rent and salaries to see your gym's monthly profit. Free, no signup.",
+  ogTitle: "Gym Profit Calculator India: Monthly Income After Costs",
   ogDescription:
-    "How much does a gym earn a month? 150 members at ₹1,200 bring in ₹1.8 lakh. Enter your own members and fees to see your monthly income in seconds. Free.",
+    "How much does a gym owner earn per month in India? Enter your members, fees, rent and salaries to see your gym's monthly profit. Free, no signup.",
   ogImage: `${appUrl}/og-image.png`,
   ogUrl: `${appUrl}/tools/gym-membership-revenue-calculator`,
   ogType: "website",
   twitterCard: "summary_large_image",
-  twitterTitle: "Gym Monthly Income Calculator: What Your Gym Earns (India)",
+  twitterTitle: "Gym Profit Calculator India: Monthly Income After Costs",
   twitterDescription:
-    "Free calculator for Indian gym owners: estimate monthly revenue, owner income, churn loss, and membership plan pricing.",
+    "Free calculator for Indian gym owners: monthly revenue, costs, profit and money lost to members who don't renew.",
   twitterImage: `${appUrl}/og-image.png`,
 });
 
@@ -447,14 +487,15 @@ useHead({
       innerHTML: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Gym Membership Revenue Calculator",
-        "description": "Free tool to estimate monthly and annual gym revenue with default rate analysis for Indian gyms",
+        "name": "Gym Profit and Revenue Calculator",
+        "description": "Free tool to estimate a gym's monthly revenue, costs and profit, and the money lost to members who don't renew, for Indian gyms",
         "url": `${appUrl}/tools/gym-membership-revenue-calculator`,
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web Browser",
         "isAccessibleForFree": true,
         "featureList": [
           "Monthly and annual gym revenue estimate",
+          "Monthly profit after rent, salaries and other costs",
           "Default loss impact calculator",
           "Renewal rate what-if analysis",
         ],
@@ -486,7 +527,7 @@ useHead({
           {
             "@type": "ListItem",
             "position": 3,
-            "name": "Gym Revenue Calculator",
+            "name": "Gym Profit Calculator",
             "item": `${appUrl}/tools/gym-membership-revenue-calculator`,
           },
         ],
