@@ -24,6 +24,7 @@ run, 8:47 AM IST). Pravin approved the design on 4 Dec 2026.
    1. The robot's journey fails (an owner can't get through) or a server error hits real owners.
    2. A high issue from the health watch that code can fix.
    3. A medium issue that shows up for 2+ owners.
+   Skip an issue whose examples you already handled: if docs/decisions.md has an "Autopilot:" line for the same cause (fixed, or judged not fixable in code), move to the next one. Old stuck owners stay in the list for 28 days; that alone is not a reason to act again.
    Skip anything that is the owner's data (wrong phone numbers, WhatsApp 131026 "not on WhatsApp") or that needs Pravin (money, Meta, logins).
 5. Find the cause before writing code: reproduce with the robot (`--keep` to look around, then clean up), read the screenshot, read the code. If the robot itself is wrong (a selector changed because the UI was improved), fix the robot, not the app.
 6. Fix it on a branch, smallest change that solves it. Run `node scripts/check-claims.mjs`, `npx eslint` on changed files and the related unit tests. Add a check to the robot or the watch so the same problem is caught next time.
