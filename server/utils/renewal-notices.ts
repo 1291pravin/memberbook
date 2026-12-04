@@ -20,6 +20,8 @@ export interface RenewalNotice {
   endsOn: string; // last paid / trial day, YYYY-MM-DD
   inTrial: boolean;
   yearly: boolean;
+  /** What the trial did, so the owner pays for something they've seen work. */
+  results?: { sent: number; paidCount: number; paidAmount: number } | null;
 }
 
 function firstName(name: string | null | undefined) {
@@ -55,9 +57,16 @@ export function renewalNoticeText(n: RenewalNotice) {
   const opening = n.inTrial
     ? `Your free ${plan} trial for ${n.businessName} ends on ${prettyDate(n.endsOn)}. To keep automatic WhatsApp fee reminders going after that, pay ${price} by UPI.`
     : `${plan} for ${n.businessName} is paid until ${prettyDate(n.endsOn)}. To keep automatic WhatsApp fee reminders going, pay ${price} by UPI.`;
+  const r = n.inTrial ? n.results : null;
+  const results = r && r.sent > 0
+    ? r.paidCount > 0
+      ? `So far in your trial, MemberBook sent ${r.sent} WhatsApp reminder${r.sent === 1 ? "" : "s"} for you, and ${r.paidCount} member${r.paidCount === 1 ? "" : "s"} paid ${rupees(r.paidAmount)} after one.`
+      : `So far in your trial, MemberBook sent ${r.sent} WhatsApp reminder${r.sent === 1 ? "" : "s"} for you.`
+    : null;
   return [
     hi ? `Hi ${hi},` : "Hello,",
     opening,
+    ...(results ? [results] : []),
     "Open your MemberBook plan page, scan the QR code or tap Pay with UPI, then enter the UPI reference number. We confirm it within a day.",
     `[Pay ${rupees(n.amount)} by UPI](${BILLING_LINK})`,
     `If you don't pay, nothing is charged: automatic reminders just pause, and you can still send reminders yourself on the Free plan.`,
@@ -85,7 +94,17 @@ export async function sendRenewalNotice(orgId: number, n: Omit<RenewalNotice, "b
   try {
     const owner = await ownerOf(orgId);
     if (!owner || !deliverable(owner.email) || /test/i.test(owner.businessName)) return false;
-    const notice: RenewalNotice = { ...n, businessName: owner.businessName, ownerName: owner.name };
+    let results: RenewalNotice["results"] = null;
+    if (n.inTrial) {
+      try {
+        const { month } = await getOwnerReminderReport(orgId);
+        results = { sent: month.sent, paidCount: month.paidCount, paidAmount: month.paidAmount };
+      }
+      catch (err) {
+        console.error(`[renewal-notices] results for org ${orgId}`, err);
+      }
+    }
+    const notice: RenewalNotice = { ...n, results, businessName: owner.businessName, ownerName: owner.name };
     const res = await sendNewEmail({ to: owner.email, name: owner.name, subject: renewalNoticeSubject(notice), text: renewalNoticeText(notice), by: "system" });
     return Boolean(res?.ok);
   }
