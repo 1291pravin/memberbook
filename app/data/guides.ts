@@ -284,9 +284,9 @@ UPI ने भरण्यासाठी: {लिंक}
   {
     slug: "tuition-fee-reminder-message",
     category: "coaching",
-    title: "Tuition Fee Reminder Message Format (English and Hindi)",
-    metaTitle: "Tuition Fee Reminder Message for Parents: Polite Samples",
-    description: "Ready-to-send WhatsApp messages to ask parents for tuition fees politely, in English, Hindi and Hinglish. Before the due date, on the day and after. Copy and send.",
+    title: "How to Ask Parents for Tuition Fees Politely: Fee Reminder Messages",
+    metaTitle: "How to Ask for Tuition Fees Politely: Fee Reminder Messages",
+    description: "Polite fees due messages to send parents on WhatsApp: before the due date, on the day and after, in English, Hindi and Hinglish. Copy, fill in and send. Free.",
     answer: "A good tuition fee reminder is short, polite and specific: the student's name, the month, the amount, the due date and a way to pay. Send one a few days before, one on the day and one gentle follow-up after.",
     content: `
 <p>Want it filled in for you? Our free <a href="/tools/fee-reminder-message-generator?for=coaching">fee reminder message generator</a> writes the parent message with the student's name, amount and date, in English, Hindi, Hinglish or Marathi.</p>

@@ -11,7 +11,7 @@
         <p class="mt-3 text-sm text-slate-600">
           Most used tool:
           <NuxtLink to="/tools/gym-membership-revenue-calculator" class="font-medium text-primary-700 hover:text-primary-800">
-            Gym Membership Revenue Calculator
+            Gym Profit Calculator
           </NuxtLink>
         </p>
       </div>
@@ -119,10 +119,10 @@ const liveTools = [
     cta: "Generate Receipt ->",
   },
   {
-    title: "Gym Membership Revenue Calculator",
-    description: "Estimate monthly and annual revenue, default loss, and potential recovery.",
+    title: "Gym Profit Calculator",
+    description: "See monthly revenue, costs and profit, and what members who don't renew cost you.",
     href: "/tools/gym-membership-revenue-calculator",
-    cta: "Calculate Revenue ->",
+    cta: "Calculate profit ->",
   },
   {
     title: "Library Membership Fee Structure Planner",
