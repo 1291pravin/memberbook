@@ -7,6 +7,7 @@ Format: `date | decision | why | measure | check on | outcome`
 ## Decision rules
 
 - **Claude decides alone:** what to build and in what order, copy and SEO pages, free tools, pricing experiments for new signups, cold email inside the 20-a-day cap from support@memberbook.in, small UI changes (checked on phone screenshots, shown to Pravin in the Monday report).
+- **Merging PRs:** Claude merges any PR without asking, including UI changes (Pravin, 4 Dec 2026). UI changes still get Claude's own phone-screenshot check, and the screenshots go in the Monday report.
 - **Ask Pravin first:** spending money (total budget cap ₹500), logins, OTPs and terms, hard-to-undo Meta/WhatsApp steps, big new user flows, price rises for existing customers, anything sent to a real customer outside the approved channels.
 - **Never:** paid ads, asking Pravin to call or message anyone, email from a personal Gmail, plain-text email to owners, claims on public pages the product can't back up.
 
@@ -29,3 +30,4 @@ Format: `date | decision | why | measure | check on | outcome`
 2026-12-04 | Gym calculator now shows profit after costs and is retitled "Gym Profit Calculator"; tuition guide retitled to "How to ask for tuition fees politely" (PR #120) | top queries ask for profit and polite wording; pages rank ~8 with almost no clicks | clicks and CTR per page in Search Console | 2026-12-18 |
 2026-12-04 | Trial-end email now shows what the trial did: reminders sent and members who paid after one (PR #121). First real send: Absolute Fit on 10 Dec | owners pay for results they have seen | Absolute Fit pays by 13-15 Dec | 2026-12-15 |
 2026-12-04 | Day-one setup emails: already covered (welcome email at signup with WhatsApp/upload links, due-dates email after upload, one follow-up after 5 days from the daily run). No new build now. Gap noted: emailed register photos are not loaded, because inbound email keeps only attachment names | only ~3 real signups a month, so traffic matters more than another email | share of signups loading members on day one | 2026-12-15 |
+2026-12-04 | Claude merges any PR without asking Pravin, UI included (Pravin: "feel free to merge prs") | speed | n/a | n/a |
