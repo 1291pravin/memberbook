@@ -113,3 +113,63 @@ export async function sendRenewalNotice(orgId: number, n: Omit<RenewalNotice, "b
     return false;
   }
 }
+
+/**
+ * A paid plan or trial ran out unpaid: automatic reminders have stopped. Tell the
+ * owner once the day after, and once a week later, with how many members owe
+ * money right now (who would have been reminded). Billing notice, not a pitch.
+ */
+export interface LapseNotice {
+  businessName: string;
+  ownerName: string | null;
+  planName: string;
+  amount: number; // paise
+  endedOn: string; // last paid / trial day
+  wasTrial: boolean;
+  owing: number; // members with a fee due or overdue now
+  amountOwed: number; // paise
+}
+
+export function lapseNoticeSubject(n: LapseNotice) {
+  return n.owing > 0
+    ? `${n.owing} member${n.owing === 1 ? "" : "s"} at ${n.businessName} owe fees, and automatic reminders are off`
+    : `Automatic fee reminders for ${n.businessName} are off`;
+}
+
+export function lapseNoticeText(n: LapseNotice) {
+  const hi = firstName(n.ownerName);
+  const plan = shortPlan(n.planName);
+  const ended = n.wasTrial ? `Your free ${plan} trial ended on ${prettyDate(n.endedOn)}` : `${plan} ran out on ${prettyDate(n.endedOn)}`;
+  return [
+    hi ? `Hi ${hi},` : "Hello,",
+    `${ended}, so MemberBook has stopped sending WhatsApp fee reminders for ${n.businessName}.`,
+    ...(n.owing > 0 ? [`Right now ${n.owing} member${n.owing === 1 ? " owes" : "s owe"} ${rupees(n.amountOwed)} in fees. With ${plan} on, each of them gets a reminder with a pay link to your own UPI.`] : []),
+    `To switch reminders back on, pay ${rupees(n.amount)} by UPI on your plan page. They restart the day we confirm it.`,
+    `[Pay ${rupees(n.amount)} by UPI](${BILLING_LINK})`,
+    "Nothing is charged if you don't. You can still send reminders yourself from Fees due on the Free plan. Any questions? Just reply to this email.",
+  ].join("\n\n");
+}
+
+export async function sendLapseNotice(orgId: number, n: Omit<LapseNotice, "businessName" | "ownerName" | "owing" | "amountOwed">) {
+  try {
+    const owner = await ownerOf(orgId);
+    if (!owner || !deliverable(owner.email) || /test/i.test(owner.businessName)) return false;
+    let owing = 0;
+    let amountOwed = 0;
+    try {
+      const items = (await getCollections(orgId, 0)).filter(i => i.daysLate >= 0);
+      owing = new Set(items.map(i => i.memberId)).size;
+      amountOwed = items.reduce((sum, i) => sum + (i.amount || 0), 0);
+    }
+    catch (err) {
+      console.error(`[renewal-notices] owing for org ${orgId}`, err);
+    }
+    const notice: LapseNotice = { ...n, owing, amountOwed, businessName: owner.businessName, ownerName: owner.name };
+    const res = await sendNewEmail({ to: owner.email, name: owner.name, subject: lapseNoticeSubject(notice), text: lapseNoticeText(notice), by: "system" });
+    return Boolean(res?.ok);
+  }
+  catch (err) {
+    console.error(`[renewal-notices] lapse org ${orgId}`, err);
+    return false;
+  }
+}

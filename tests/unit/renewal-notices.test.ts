@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { brandedEmail } from "../../server/utils/email-layout";
-import { renewalNoticeSubject, renewalNoticeText } from "../../server/utils/renewal-notices";
+import { lapseNoticeSubject, lapseNoticeText, renewalNoticeSubject, renewalNoticeText } from "../../server/utils/renewal-notices";
 
 const n = { businessName: "Iron Den Gym", ownerName: "rahul verma", planName: "Autopilot plan", amount: 19900, endsOn: "2026-12-13", inTrial: true, yearly: false };
 
@@ -31,5 +31,23 @@ describe("renewal notice email", () => {
       .toContain("MemberBook sent 1 WhatsApp reminder for you.");
     expect(renewalNoticeText({ ...n, results: { sent: 0, paidCount: 0, paidAmount: 0 } })).not.toContain("So far");
     expect(renewalNoticeText({ ...n, inTrial: false, results: { sent: 5, paidCount: 1, paidAmount: 100 } })).not.toContain("So far");
+  });
+});
+
+describe("lapse notice email", () => {
+  const l = { businessName: "Iron Den Gym", ownerName: "rahul", planName: "Autopilot plan", amount: 19900, endedOn: "2026-12-13", wasTrial: true, owing: 12, amountOwed: 1440000 };
+  it("says reminders stopped, who owes now and how to switch back on", () => {
+    expect(lapseNoticeSubject(l)).toBe("12 members at Iron Den Gym owe fees, and automatic reminders are off");
+    const t = lapseNoticeText(l);
+    expect(t).toContain("Your free Autopilot trial ended on 13 December");
+    expect(t).toContain("12 members owe ₹14,400");
+    expect(t).toContain("[Pay ₹199 by UPI](https://memberbook.in/dashboard/billing)");
+    expect(t).toContain("Nothing is charged");
+  });
+  it("leaves out the owing line when nobody owes", () => {
+    const t = lapseNoticeText({ ...l, owing: 0, amountOwed: 0, wasTrial: false });
+    expect(lapseNoticeSubject({ ...l, owing: 0 })).toBe("Automatic fee reminders for Iron Den Gym are off");
+    expect(t).toContain("Autopilot ran out on 13 December");
+    expect(t).not.toContain("Right now");
   });
 });
