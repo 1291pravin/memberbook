@@ -791,6 +791,51 @@ export async function ensureOwnerSetupTemplate(): Promise<{ ok: boolean; results
   return { ok: r.ok, results: { [OWNER_SETUP_HELP_TEMPLATE]: status } };
 }
 
+// ------------------------------------------------------------ owner plan notice
+
+/**
+ * owner_plan_notice: billing notice for an owner's own MemberBook plan (trial
+ * ending, plan ran out and reminders are off). Only to owners who gave their
+ * WhatsApp at sign-up and agreed to be contacted there (setup_help_consent_at).
+ * {{1}} first name or "there", {{2}} business name, {{3}} one sentence on the plan.
+ */
+export const OWNER_PLAN_NOTICE_TEMPLATE = "owner_plan_notice";
+
+export const OWNER_PLAN_NOTICE_BODY = [
+  "Hi {{1}}, an update on your MemberBook plan for *{{2}}*.",
+  "",
+  "{{3}}",
+  "",
+  "Your plan page: https://memberbook.in/dashboard/billing",
+  "Reply here if you have any question.",
+].join("\n");
+
+/** Submit owner_plan_notice to Meta if it is missing. */
+export async function ensureOwnerPlanTemplate(): Promise<{ ok: boolean; results: Record<string, string>; error?: string }> {
+  const c = getWhatsAppCloudConfig();
+  const list = await listSharedTemplates();
+  if (!list.ok) return { ok: false, results: {}, error: list.error };
+  const existing = list.templates?.find(t => t.name === OWNER_PLAN_NOTICE_TEMPLATE);
+  if (existing) return { ok: true, results: { [OWNER_PLAN_NOTICE_TEMPLATE]: existing.status } };
+  const wabaId = await findBusinessAccountId().catch(() => null);
+  const r = await graph<{ id?: string; status?: string; category?: string }>(`${wabaId}/message_templates`, {
+    method: "POST",
+    body: {
+      name: OWNER_PLAN_NOTICE_TEMPLATE,
+      language: c.templateLanguage || "en",
+      category: "UTILITY",
+      components: [{
+        type: "BODY",
+        text: OWNER_PLAN_NOTICE_BODY,
+        example: { body_text: [["Rahul", "Iron Temple Gym", "Your free Autopilot trial ends on 13 December. To keep automatic fee reminders on after that, pay ₹199 a month by UPI on your plan page."]] },
+      }],
+    },
+  });
+  statusCache = null;
+  const status = r.ok ? `${r.data.status ?? "PENDING"}${r.data.category ? ` (${r.data.category})` : ""}` : `error: ${graphError(r)}`;
+  return { ok: r.ok, results: { [OWNER_PLAN_NOTICE_TEMPLATE]: status } };
+}
+
 /** Delete a template from MemberBook's account by name (all languages). */
 export async function deleteSharedTemplate(name: string): Promise<{ ok: boolean; error?: string }> {
   const wabaId = await findBusinessAccountId().catch(() => null);

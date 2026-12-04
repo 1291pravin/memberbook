@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { brandedEmail } from "../../server/utils/email-layout";
-import { lapseNoticeSubject, lapseNoticeText, renewalNoticeSubject, renewalNoticeText } from "../../server/utils/renewal-notices";
+import { lapseNoticeSubject, lapseNoticeText, lapseWhatsAppLine, renewalNoticeSubject, renewalNoticeText, renewalWhatsAppLine } from "../../server/utils/renewal-notices";
 
 const n = { businessName: "Iron Den Gym", ownerName: "rahul verma", planName: "Autopilot plan", amount: 19900, endsOn: "2026-12-13", inTrial: true, yearly: false };
 
@@ -49,5 +49,15 @@ describe("lapse notice email", () => {
     expect(lapseNoticeSubject({ ...l, owing: 0 })).toBe("Automatic fee reminders for Iron Den Gym are off");
     expect(t).toContain("Autopilot ran out on 13 December");
     expect(t).not.toContain("Right now");
+  });
+});
+
+describe("plan notice WhatsApp line", () => {
+  it("is one line with the date, price and what happens", () => {
+    const r = renewalWhatsAppLine(n);
+    expect(r).toBe("Your free Autopilot trial ends on 13 December. To keep automatic fee reminders on after that, pay ₹199 a month by UPI on your plan page.");
+    const l = lapseWhatsAppLine({ planName: "Autopilot plan", amount: 19900, endedOn: "2026-12-13", wasTrial: true, owing: 1, amountOwed: 80000 });
+    expect(l).toBe("Your free Autopilot trial ended on 13 December, so automatic fee reminders are off. 1 member owes ₹800 right now. Pay ₹199 by UPI on your plan page to switch them back on.");
+    for (const x of [r, l]) expect(x).not.toMatch(/\n|\t| {4}/);
   });
 });

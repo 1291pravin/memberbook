@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { db } from "@nuxthub/db";
+import { db, schema } from "@nuxthub/db";
 
 /**
  * Email the owner when a renewal bill for a prepaid plan (Autopilot, Pro) is
@@ -106,6 +106,7 @@ export async function sendRenewalNotice(orgId: number, n: Omit<RenewalNotice, "b
     }
     const notice: RenewalNotice = { ...n, results, businessName: owner.businessName, ownerName: owner.name };
     const res = await sendNewEmail({ to: owner.email, name: owner.name, subject: renewalNoticeSubject(notice), text: renewalNoticeText(notice), by: "system" });
+    await whatsappPlanNotice(orgId, renewalWhatsAppLine(notice));
     return Boolean(res?.ok);
   }
   catch (err) {
@@ -166,10 +167,68 @@ export async function sendLapseNotice(orgId: number, n: Omit<LapseNotice, "busin
     }
     const notice: LapseNotice = { ...n, owing, amountOwed, businessName: owner.businessName, ownerName: owner.name };
     const res = await sendNewEmail({ to: owner.email, name: owner.name, subject: lapseNoticeSubject(notice), text: lapseNoticeText(notice), by: "system" });
+    await whatsappPlanNotice(orgId, lapseWhatsAppLine(notice));
     return Boolean(res?.ok);
   }
   catch (err) {
     console.error(`[renewal-notices] lapse org ${orgId}`, err);
+    return false;
+  }
+}
+
+/** One sentence for owner_plan_notice {{3}} (no line breaks: Meta rejects them in parameters). */
+export function renewalWhatsAppLine(n: Pick<RenewalNotice, "planName" | "amount" | "endsOn" | "inTrial" | "yearly">) {
+  const plan = shortPlan(n.planName);
+  const price = `${rupees(n.amount)} a ${n.yearly ? "year" : "month"}`;
+  return n.inTrial
+    ? `Your free ${plan} trial ends on ${prettyDate(n.endsOn)}. To keep automatic fee reminders on after that, pay ${price} by UPI on your plan page.`
+    : `${plan} is paid until ${prettyDate(n.endsOn)}. To keep automatic fee reminders on, pay ${price} by UPI on your plan page.`;
+}
+
+export function lapseWhatsAppLine(n: Pick<LapseNotice, "planName" | "amount" | "endedOn" | "wasTrial" | "owing" | "amountOwed">) {
+  const plan = shortPlan(n.planName);
+  const ended = n.wasTrial ? `Your free ${plan} trial ended on ${prettyDate(n.endedOn)}` : `${plan} ran out on ${prettyDate(n.endedOn)}`;
+  const owing = n.owing > 0 ? ` ${n.owing} member${n.owing === 1 ? " owes" : "s owe"} ${rupees(n.amountOwed)} right now.` : "";
+  return `${ended}, so automatic fee reminders are off.${owing} Pay ${rupees(n.amount)} by UPI on your plan page to switch them back on.`;
+}
+
+/**
+ * The same notice on WhatsApp, only for an owner who gave their WhatsApp at
+ * sign-up and agreed to be contacted there, once owner_plan_notice is approved.
+ */
+async function whatsappPlanNotice(orgId: number, line: string) {
+  try {
+    if (!canSendWhatsAppCloud()) return false;
+    const [org] = await db.all(sql`
+      SELECT o.name AS name, o.owner_whatsapp AS phone, o.setup_help_consent_at AS consent, u.name AS ownerName
+      FROM organizations o
+      LEFT JOIN org_memberships om ON om.org_id = o.id AND om.role = 'owner'
+      LEFT JOIN users u ON u.id = om.user_id
+      WHERE o.id = ${orgId} ORDER BY om.id LIMIT 1
+    `) as { name: string; phone: string | null; consent: string | null; ownerName: string | null }[];
+    if (!org?.consent || !org.phone || /test/i.test(org.name)) return false;
+    if ((await sharedTemplateStatus(OWNER_PLAN_NOTICE_TEMPLATE)) !== "APPROVED") return false;
+    const phone = org.phone.replace(/\D/g, "");
+    const first = firstName(org.ownerName);
+    const same = (org.ownerName || "").trim().toLowerCase() === org.name.trim().toLowerCase();
+    const name = first && !same ? first : "there";
+    const result = await sendSimpleTemplate(OWNER_PLAN_NOTICE_TEMPLATE, phone, [name, org.name, line]);
+    await db.insert(schema.whatsappMessages).values({
+      waMessageId: result.messageId ?? null,
+      direction: "out",
+      phone,
+      type: "template",
+      body: OWNER_PLAN_NOTICE_BODY.replace("{{1}}", name).replace("{{2}}", org.name).replace("{{3}}", line),
+      status: result.ok ? "sent" : "failed",
+      error: result.ok ? null : result.error ?? null,
+      sentBy: "system",
+    });
+    await db.insert(schema.whatsappConversations).values({ phone, orgId, updatedAt: new Date().toISOString() })
+      .onConflictDoUpdate({ target: schema.whatsappConversations.phone, set: { orgId, updatedAt: new Date().toISOString() } });
+    return result.ok;
+  }
+  catch (err) {
+    console.error(`[renewal-notices] whatsapp org ${orgId}`, err);
     return false;
   }
 }
