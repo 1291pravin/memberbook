@@ -23,4 +23,13 @@ describe("renewal notice email", () => {
     expect(t.startsWith("Hello,")).toBe(true);
     expect(t).toContain("₹1,990 a year");
   });
+
+  it("shows what the trial did, and nothing when it sent none", () => {
+    expect(renewalNoticeText({ ...n, results: { sent: 7, paidCount: 3, paidAmount: 210000 } }))
+      .toContain("MemberBook sent 7 WhatsApp reminders for you, and 3 members paid ₹2,100 after one.");
+    expect(renewalNoticeText({ ...n, results: { sent: 1, paidCount: 0, paidAmount: 0 } }))
+      .toContain("MemberBook sent 1 WhatsApp reminder for you.");
+    expect(renewalNoticeText({ ...n, results: { sent: 0, paidCount: 0, paidAmount: 0 } })).not.toContain("So far");
+    expect(renewalNoticeText({ ...n, inTrial: false, results: { sent: 5, paidCount: 1, paidAmount: 100 } })).not.toContain("So far");
+  });
 });
