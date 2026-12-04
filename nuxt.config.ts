@@ -157,6 +157,10 @@ export default defineNuxtConfig({
   runtimeConfig: {
     adminApiToken: "",
     adminPasswords: "",
+    // Google Search Console read access for the SEO loop: the JSON key of a
+    // service account added as a Restricted user on sc-domain:memberbook.in.
+    // Secret NUXT_GSC_SERVICE_ACCOUNT; read via GET /api/admin/search-console.
+    gscServiceAccount: "",
     // Meta WhatsApp Cloud API for automatic fee reminders. Off until
     // NUXT_WHATSAPP_CLOUD_ENABLED=true and the token and phone number id are set
     // (NUXT_WHATSAPP_CLOUD_ACCESS_TOKEN, NUXT_WHATSAPP_CLOUD_PHONE_NUMBER_ID, ...).
