@@ -1,10 +1,10 @@
 <template>
   <div>
-    <label v-if="label" :for="id" class="block text-sm font-medium text-slate-700 mb-1">
+    <label v-if="label" :for="inputId" class="block text-sm font-medium text-slate-700 mb-1">
       {{ label }}
     </label>
     <select
-      :id="id"
+      :id="inputId"
       :value="modelValue"
       :required="required"
       :disabled="disabled"
@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   modelValue?: string | number
   label?: string
   options: Array<{ value: string | number; label: string }>
@@ -35,4 +35,8 @@ defineProps<{
 defineEmits<{
   "update:modelValue": [value: string]
 }>();
+
+// Tie the label to its input even when the page passes no id (screen readers, tap on label).
+const autoId = useId();
+const inputId = computed(() => props.id || autoId);
 </script>

@@ -794,3 +794,21 @@ export const frontDeskLeads = sqliteTable("front_desk_leads", {
 }, (table) => ({
   botPhoneUnique: uniqueIndex("front_desk_leads_bot_phone_unique").on(table.botId, table.phone),
 }));
+
+// Errors seen by real people: server 5xx responses and browser errors in the app.
+// Read by the daily health watch (server/utils/health-watch.ts). Kept 30 days.
+// No IP, no request body; the path has ids replaced with ":id".
+export const appErrors = sqliteTable("app_errors", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  source: text("source").notNull(), // server, client
+  status: integer("status"), // HTTP status for server errors
+  method: text("method"),
+  path: text("path").notNull(),
+  message: text("message").notNull(),
+  detail: text("detail"), // first stack lines
+  orgId: integer("org_id"), // no foreign key: robot clean-up and org deletes must not trip on it
+  device: text("device"), // mobile, desktop
+  createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
+}, (table) => ({
+  createdIdx: index("app_errors_created_idx").on(table.createdAt),
+}));

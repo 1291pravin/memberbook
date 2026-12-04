@@ -112,6 +112,10 @@ Every public page (home, /gym /library /tuition, /features, /member-management-s
 - Before saying a feature exists, find it in the code. Before linking a CTA with `?param=`, make sure the target page reads it.
 - Run `node scripts/check-claims.mjs` (seconds, no install) before pushing any copy change, and `node scripts/check-site.mjs` to crawl the live site for broken links, downloads, assets and JSON-LD. Both also run in `.github/workflows/site-checks.yml`. When a claim becomes true, update the script; when a false claim is found, add it to `FALSE_CLAIMS` there.
 
+## Autopilot (self-improving loop)
+
+Every morning the daily owner run executes `node scripts/autopilot/run.mjs`: the health watch (`GET /api/admin/health-watch`, `server/utils/health-watch.ts`: funnel of real signups and ranked stuck points, uploads, reminder failures, errors) plus the journey robot (`scripts/autopilot/journey.mjs`: signs up on the live site on a phone as `robot-…@robot.memberbook.invalid`, business "Robot Test …", walks onboarding → names-only list → Home → import with dates → Fees due → other pages, then deletes itself via `POST /api/admin/robot/cleanup`). Server 5xx and browser errors from real people land in `app_errors`. On a red/amber day Claude fixes one problem with a PR, merges, re-runs after deploy and reverts if it got worse. Rules: `docs/autopilot.md`. When you change onboarding, Home or Fees due copy/selectors, run the robot (`--keep` to inspect, clean up after) and update it.
+
 ## Environment Variables
 
 Required in `.env`:
