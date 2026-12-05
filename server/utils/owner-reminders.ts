@@ -13,6 +13,8 @@ import { payLinkStillOwedSql } from "./collections";
 const APP = "https://memberbook.in";
 /** How far back the page lists reminders. */
 const LIST_DAYS = 60;
+/** Pay link opens and UPI taps are recorded from this IST day. */
+export const PAY_TRACKING_SINCE = "2026-12-05";
 
 export async function getOwnerReminderReport(orgId: number) {
   const [sending, history, org, stoppedRows] = await Promise.all([
@@ -60,11 +62,25 @@ export async function getOwnerReminderReport(orgId: number) {
       read: count("read"),
       failed: count("failed"),
       replied: list.filter(r => r.replies.length).length,
+
       paidCount: new Set([...paid.keys()].map(k => k.split("|")[0])).size,
       paidAmount: [...paid.values()].reduce((sum, x) => sum + x, 0),
     };
   }
   const month = summarize(reminders.filter(r => r.createdAt >= periodFrom));
+  // From reminder to payment, once per member: read it, opened the pay link,
+  // opened their UPI app, paid. Only reminders since pay link tracking began.
+  const funnelSince = [period.since, PAY_TRACKING_SINCE].sort().at(-1)!;
+  const funnelList = reminders.filter(r => r.createdAt >= istIso(funnelSince) && r.status !== "failed");
+  const membersWhere = (fn: (r: typeof reminders[number]) => unknown) => new Set(funnelList.filter(fn).map(r => r.memberId)).size;
+  const payLinkFunnel = {
+    since: funnelSince,
+    reminded: membersWhere(() => true),
+    read: membersWhere(r => r.status === "read"),
+    opened: membersWhere(r => r.payPage?.opens),
+    upi: membersWhere(r => r.payPage && (r.payPage.upiOpens || r.payPage.payTaps)),
+    paid: membersWhere(r => r.paidAfter),
+  };
   // Last calendar month, so the 1st doesn't wipe what the owner saw yesterday.
   const thisMonth = monthStartIST();
   const lastMonthStart = addDaysToDate(thisMonth, -1).slice(0, 8) + "01";
@@ -84,6 +100,7 @@ export async function getOwnerReminderReport(orgId: number) {
     month,
     previous: previous && previous.total ? { label: new Date(`${lastMonthStart}T12:00:00+05:30`).toLocaleDateString("en-IN", { month: "long", timeZone: "Asia/Kolkata" }), ...previous } : null,
     listDays: LIST_DAYS,
+    payLinkFunnel,
     saysPaidCount: claims.size,
     // The owner's reminder settings (the card at the top of the page).
     schedule: {
@@ -112,6 +129,7 @@ export async function getOwnerReminderReport(orgId: number) {
       replies: r.replies,
       seq: r.seq,
       paidAfter: r.paidAfter,
+      payPage: r.payPage,
       stopped: stoppedIds.has(r.memberId),
       // Only the newest reminder per member carries the claim (it's one claim, not one per reminder).
       saysPaidAt: !r.paidAfter && claims.has(r.memberId) && firstOfMember.get(r.memberId) === r.id ? claims.get(r.memberId)! : null,

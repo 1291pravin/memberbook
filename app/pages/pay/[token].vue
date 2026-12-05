@@ -56,7 +56,7 @@
               <details v-if="pay.upiLink" class="rounded-xl border border-slate-200 p-3">
                 <summary class="cursor-pointer text-sm font-medium text-slate-700">Or pay directly to their UPI ID</summary>
                 <div class="mt-3 space-y-2">
-                  <a :href="pay.upiLink" class="flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">Open my UPI app</a>
+                  <a :href="pay.upiLink" class="flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50" @click="track('upi_tap', 'any')">Open my UPI app</a>
                   <p class="text-xs text-slate-600">UPI ID: <span class="font-mono text-slate-800">{{ pay.upiId }}</span>. Tap "I have paid" below after paying.</p>
                 </div>
               </details>
@@ -70,6 +70,7 @@
                   :key="app.name"
                   :href="app.href"
                   class="flex w-full items-center justify-center rounded-xl bg-primary-600 px-4 py-3.5 text-base font-semibold text-white hover:bg-primary-700"
+                  @click="track('upi_tap', app.name)"
                 >
                   Pay with {{ app.name }}
                 </a>
@@ -78,6 +79,7 @@
                 <a
                   :href="pay.upiLink"
                   class="flex w-full items-center justify-center rounded-xl bg-primary-600 px-4 py-3.5 text-base font-semibold text-white hover:bg-primary-700"
+                  @click="track('upi_tap', 'any')"
                 >
                   Pay with any UPI app
                 </a>
@@ -176,10 +178,40 @@ const iosApps = computed(() => {
     { name: "Paytm", href: `paytmmp://pay?${q}` },
   ];
 });
+// Record what the member does here (opened, tapped to pay), so the owner can see
+// whether reminder links get used. MemberBook's own browsers are left out.
+function track(type: "open" | "upi_auto" | "upi_tap" | "upi_copy" | "online_tap", detail?: string) {
+  if (isInternalBrowser()) return;
+  try {
+    // keepalive: the request survives the jump to the UPI app.
+    fetch(`/api/pay/${token}/event`, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type, detail }),
+    }).catch(() => {});
+  }
+  catch {
+    // Never let tracking get in the way of paying.
+  }
+}
+
 onMounted(() => {
   const ua = navigator.userAgent || "";
   isIos.value = /iPhone|iPad|iPod/i.test(ua);
   const p = pay.value;
+  if (p && !p.paid) {
+    // One open per visit: coming back from the UPI app isn't a new open.
+    let first = true;
+    try {
+      first = !sessionStorage.getItem(`pay-seen-${token}`);
+      sessionStorage.setItem(`pay-seen-${token}`, "1");
+    }
+    catch {
+      // Storage blocked: count it.
+    }
+    if (first) track("open");
+  }
   if (!p?.upiLink || p.paid || p.onlinePay || claimed.value || !/Android/i.test(ua)) return;
   const key = `upi-opened-${token}`;
   try {
@@ -190,6 +222,7 @@ onMounted(() => {
     // Storage blocked: still open once.
   }
   autoOpened.value = true;
+  track("upi_auto");
   window.location.href = p.upiLink;
 });
 
@@ -203,6 +236,7 @@ const onlineError = ref("");
 async function payOnline() {
   startingOnline.value = true;
   onlineError.value = "";
+  track("online_tap");
   try {
     const r = await $fetch<{ url: string }>(`/api/pay/${token}/online`, { method: "POST" });
     window.location.href = r.url;
@@ -234,6 +268,7 @@ async function claim() {
 const copied = ref(false);
 async function copyUpi() {
   if (!pay.value?.upiId) return;
+  track("upi_copy");
   try {
     await navigator.clipboard.writeText(pay.value.upiId);
     copied.value = true;

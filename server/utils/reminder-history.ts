@@ -24,10 +24,12 @@ export interface ReminderHistoryItem {
   /** 1 for the first reminder for this fee, 2 for the second, and so on. */
   seq: number;
   paidAfter: { at: string; date: string; amount: number } | null;
+  /** What the member did on the pay link after this reminder (and before the next one for the same fee). */
+  payPage: PayPageActivity | null;
 }
 
 type Row = {
-  id: number; created_at: string; member_id: number; member_name: string; member_photo: string | null; member_phone: string | null;
+  id: number; created_at: string; member_id: number; subscription_id: number; member_name: string; member_photo: string | null; member_phone: string | null;
   kind: string; channel: string; via: string | null; status: string; error: string | null;
   sent_by_name: string | null; sent_by: number | null; amount: number; body: string | null;
   plan_name: string | null; start_date: string | null; end_date: string | null; seq: number | null;
@@ -73,7 +75,7 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
   if (!org) return [];
 
   const rows = await db.all<Row>(sql`
-    SELECT r.id, r.created_at, r.member_id, m.name AS member_name, m.photo_key AS member_photo, m.phone AS member_phone,
+    SELECT r.id, r.created_at, r.member_id, r.subscription_id, m.name AS member_name, m.photo_key AS member_photo, m.phone AS member_phone,
       r.kind, r.channel, r.via, r.status, r.error, r.sent_by, u.name AS sent_by_name, r.amount, r.body,
       sp.name AS plan_name, ms.start_date, ms.end_date,
       -- Which reminder this is for this fee: earlier ones that went out, plus this one.
@@ -106,6 +108,20 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
     SELECT member_id, amount, date, created_at FROM payments
     WHERE org_id = ${orgId} AND created_at >= ${oldest} AND member_id IN (${sql.join(chunk.map(id => sql`${id}`), sql`, `)})
     ORDER BY created_at`));
+
+  // Pay link steps for these fees. Tracking started 5 Dec 2026; earlier reminders show none.
+  const subIds = [...new Set(rows.map(r => Number(r.subscription_id)).filter(Boolean))];
+  const linkEvents = await payLinkEventsFor(orgId, subIds, oldest);
+  // Each reminder owns the steps up to the next reminder for the same fee.
+  const nextAt = new Map<number, string>();
+  const lastOfFee = new Map<string, string>();
+  for (const r of rows) { // newest first; a failed reminder never reached them
+    if (r.status === "failed") continue;
+    const key = `${r.subscription_id}|${r.kind}`;
+    const later = lastOfFee.get(key);
+    if (later) nextAt.set(Number(r.id), later);
+    lastOfFee.set(key, r.created_at);
+  }
 
   const week = 7 * 86400000;
   return rows.map((r) => {
@@ -143,6 +159,12 @@ export async function getReminderHistory(orgId: number, limit = 200): Promise<Re
         : [],
       seq: Number(r.seq ?? 1),
       paidAfter: paid ? { at: paid.created_at, date: String(paid.date), amount: Number(paid.amount) } : null,
+      payPage: r.status === "failed" ? null : summarizePayPage(linkEvents.filter((e) => {
+        if (Number(e.subscription_id) !== Number(r.subscription_id) || e.kind !== r.kind) return false;
+        const x = new Date(e.created_at).getTime();
+        const end = nextAt.get(Number(r.id));
+        return x >= t && x - t <= week && (!end || e.created_at < end);
+      })),
     };
   });
 }

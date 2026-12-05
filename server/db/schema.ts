@@ -186,6 +186,22 @@ export const paymentLinks = sqliteTable("payment_links", {
   orgIdx: index("payment_links_org_idx").on(table.orgId),
 }));
 
+// What a member did on their pay link: open (page opened), upi_auto (Android opened
+// the UPI app by itself), upi_tap (tapped a pay button; detail = app), upi_copy
+// (copied the UPI ID), online_tap (Razorpay "Pay now"), claim ("I have paid").
+export const payLinkEvents = sqliteTable("pay_link_events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  orgId: integer("org_id").notNull().references(() => organizations.id),
+  linkId: integer("link_id").notNull().references(() => paymentLinks.id),
+  type: text("type").notNull(),
+  detail: text("detail"),
+  device: text("device"), // android, ios, other
+  createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
+}, (table) => ({
+  linkIdx: index("pay_link_events_link_idx").on(table.linkId, table.createdAt),
+  orgIdx: index("pay_link_events_org_idx").on(table.orgId, table.createdAt),
+}));
+
 export const reminderLogs = sqliteTable("reminder_logs", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   orgId: integer("org_id").notNull().references(() => organizations.id),

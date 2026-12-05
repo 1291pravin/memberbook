@@ -37,7 +37,10 @@
                 <p class="text-xs text-slate-600">
                   {{ time(r.createdAt) }} · {{ r.kind === "due" ? "Balance" : "Renewal" }} {{ formatRupees(r.amount) }} · {{ who(r) }}
                 </p>
-                <p v-if="r.replies.length || r.paidAfter" class="mt-1 flex flex-wrap gap-1.5">
+                <p v-if="r.replies.length || r.paidAfter || r.payPage" class="mt-1 flex flex-wrap gap-1.5">
+                  <span v-if="r.payPage?.opens" class="rounded-md bg-violet-50 px-1.5 py-0.5 text-xs font-medium text-violet-800">Opened link{{ r.payPage.opens > 1 ? ` ×${r.payPage.opens}` : "" }}</span>
+                  <span v-if="r.payPage?.payTaps" class="rounded-md bg-violet-100 px-1.5 py-0.5 text-xs font-medium text-violet-900">Tapped pay</span>
+                  <span v-else-if="r.payPage?.upiOpens" class="rounded-md bg-violet-50 px-1.5 py-0.5 text-xs font-medium text-violet-800">UPI app auto-opened</span>
                   <span v-if="r.replies.length" class="rounded-md bg-sky-50 px-1.5 py-0.5 text-xs font-medium text-sky-800">Replied</span>
                   <span v-if="r.paidAfter" class="rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-800">Paid {{ formatRupees(r.paidAfter.amount) }}</span>
                 </p>
@@ -61,6 +64,11 @@
                 <p class="whitespace-pre-wrap break-words">{{ m.body }}</p>
                 <p class="mt-1 text-xs text-slate-600">Reply · {{ formatDateTime(m.at) }}</p>
               </div>
+              <p v-if="r.payPage" class="text-xs text-violet-800">
+                Pay link: opened {{ r.payPage.opens }}×<template v-if="r.payPage.firstOpenAt"> (first {{ formatDateTime(r.payPage.firstOpenAt) }})</template>,
+                UPI app opened {{ r.payPage.upiOpens }}×, pay taps {{ r.payPage.payTaps }}<template v-if="r.payPage.apps.length"> ({{ r.payPage.apps.join(", ") }})</template>
+                <template v-if="r.payPage.device"> · {{ r.payPage.device === "ios" ? "iPhone" : r.payPage.device === "android" ? "Android" : "other device" }}</template>
+              </p>
               <p v-if="r.paidAfter" class="text-xs text-emerald-800">Payment of {{ formatRupees(r.paidAfter.amount) }} recorded {{ formatDateTime(r.paidAfter.at) }}.</p>
             </div>
           </li>
@@ -87,6 +95,7 @@ interface Reminder {
   bodyRebuilt: boolean;
   replies: Array<{ at: string; body: string }>;
   paidAfter: { at: string; amount: number } | null;
+  payPage: { opens: number; firstOpenAt: string | null; upiOpens: number; payTaps: number; apps: string[]; device: string | null } | null;
 }
 
 const props = defineProps<{ orgId: number }>();
@@ -103,13 +112,14 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   opened: { label: "Tap-to-send", cls: "bg-amber-50 text-amber-800" },
 };
 
-type FilterKey = "all" | "failed" | "replied" | "paid";
+type FilterKey = "all" | "failed" | "replied" | "opened" | "paid";
 const filter = ref<FilterKey>("all");
 const open = ref<number | null>(null);
 const matches = (r: Reminder, f: FilterKey) =>
-  f === "all" || (f === "failed" && r.status === "failed") || (f === "replied" && r.replies.length > 0) || (f === "paid" && !!r.paidAfter);
-const filters = computed(() => (["all", "failed", "replied", "paid"] as FilterKey[])
-  .map(key => ({ key, label: { all: "All", failed: "Failed", replied: "Replied", paid: "Paid after" }[key], count: items.value.filter(r => matches(r, key)).length }))
+  f === "all" || (f === "failed" && r.status === "failed") || (f === "replied" && r.replies.length > 0)
+  || (f === "opened" && !!r.payPage?.opens) || (f === "paid" && !!r.paidAfter);
+const filters = computed(() => (["all", "failed", "replied", "opened", "paid"] as FilterKey[])
+  .map(key => ({ key, label: { all: "All", failed: "Failed", replied: "Replied", opened: "Opened link", paid: "Paid after" }[key], count: items.value.filter(r => matches(r, key)).length }))
   .filter(f => f.key === "all" || f.count > 0 || filter.value === f.key));
 const shown = computed(() => items.value.filter(r => matches(r, filter.value)));
 
@@ -136,6 +146,9 @@ const summary = computed(() => {
   const count = (s: string) => auto.filter(r => r.status === s).length;
   const parts = [`${auto.length} sent by WhatsApp`];
   if (auto.length) parts.push(`${count("read")} read`, `${count("delivered")} delivered`, `${count("failed")} failed`);
+  const opened = items.value.filter(r => r.payPage?.opens).length;
+  const tapped = items.value.filter(r => r.payPage?.payTaps).length;
+  if (opened) parts.push(`${opened} opened the pay link`, `${tapped} tapped pay`);
   const taps = items.value.length - auto.length;
   if (taps) parts.push(`${taps} tap-to-send`);
   return parts.join(", ");
