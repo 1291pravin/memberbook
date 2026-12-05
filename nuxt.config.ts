@@ -75,6 +75,7 @@ export default defineNuxtConfig({
       "/checkin/**",
       "/join/**",
       "/r/**",
+      "/ig",
       "/review-poster/**",
       "/m/**",
     ],
