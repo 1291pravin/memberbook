@@ -11,6 +11,16 @@ import { OWNER_EMAIL_TEST_ORGS } from "./owner-emails";
 /** Businesses that never count: Pravin's own (2, 4) and our test businesses. */
 export const WATCH_EXCLUDED_ORGS = [2, 4, ...OWNER_EMAIL_TEST_ORGS];
 
+/**
+ * Owner addresses that belong to the team, not customers: Pravin's Gmail and its
+ * +aliases (his own test businesses 43-45 were counted as stuck owners) and
+ * anything at memberbook.in or robot.memberbook.invalid.
+ */
+export function isTeamEmail(email: string | null | undefined) {
+  const e = String(email || "").trim().toLowerCase();
+  return /^1291pravin(\+[^@]*)?@gmail\.com$/.test(e) || /@(robot\.)?memberbook\.(in|invalid)$/.test(e);
+}
+
 export type Severity = "high" | "medium" | "low";
 
 export interface WatchIssue {
@@ -87,7 +97,7 @@ export async function getHealthWatch(opts: { days?: number } = {}) {
   const excluded = new Set(WATCH_EXCLUDED_ORGS);
 
   const all = await getBusinessRows();
-  const real = all.filter(b => !b.isTest && !excluded.has(b.id) && !/^robot test/i.test(b.name));
+  const real = all.filter(b => !b.isTest && !excluded.has(b.id) && !isTeamEmail(b.ownerEmail) && !/^robot test/i.test(b.name));
   const recent = real.filter(b => b.createdAt >= since);
 
   // Members with a phone and with any membership period (a due date), real members only.
@@ -129,6 +139,8 @@ export async function getHealthWatch(opts: { days?: number } = {}) {
     SELECT COUNT(*) AS c, group_concat(u.id) AS ids FROM users u
     WHERE u.created_at >= ${since}
       AND u.email NOT LIKE '%.invalid'
+      AND lower(u.email) NOT LIKE '1291pravin%@gmail.com'
+      AND lower(u.email) NOT LIKE '%@memberbook.in'
       AND NOT EXISTS (SELECT 1 FROM org_memberships m WHERE m.user_id = u.id)
   `) as Array<Record<string, unknown>>;
   const signups = recent.length + n(noBusiness?.c);
