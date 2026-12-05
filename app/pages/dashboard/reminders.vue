@@ -134,6 +134,22 @@
         <p class="text-sm text-slate-600">{{ data.month.paidCount }} {{ data.month.paidCount === 1 ? t.memberLower : t.membersLower }} paid {{ inTrial ? "in your free trial" : "this month" }} after getting a reminder</p>
         <p class="mt-1 text-xs text-slate-600">Counts payments dated on or after the reminder day and entered within 7 days, including ones you marked paid yourself.</p>
       </AppCard>
+      <!-- From reminder to payment: where members stop -->
+      <AppCard v-if="data.payLinkFunnel.reminded">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-700">Pay link, since {{ shortDate(data.payLinkFunnel.since) }}</p>
+        <p class="mt-1 text-sm text-slate-600">Of {{ data.payLinkFunnel.reminded }} {{ data.payLinkFunnel.reminded === 1 ? t.memberLower : t.membersLower }} sent a reminder:</p>
+        <ul class="mt-2 divide-y divide-slate-100 text-sm">
+          <li v-for="step in funnelSteps" :key="step.label" class="flex items-center gap-3 py-2">
+            <span class="w-40 shrink-0 text-slate-700">{{ step.label }}</span>
+            <span class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+              <span class="block h-full rounded-full" :class="step.bar" :style="{ width: `${(step.value / Math.max(1, data.payLinkFunnel.reminded)) * 100}%` }" />
+            </span>
+            <span class="w-8 shrink-0 text-right font-bold text-slate-800">{{ step.value }}</span>
+          </li>
+        </ul>
+        <p class="mt-2 text-xs text-slate-600">"Paid" counts every payment you recorded after a reminder, cash too. On Android phones the UPI app opens by itself with the link.</p>
+      </AppCard>
+
       <p v-if="data.previous" class="-mt-1 text-sm text-slate-600">
         <span class="font-semibold text-slate-700">{{ data.previous.label }}:</span>
         {{ data.previous.total }} sent, {{ data.previous.delivered }} reached, {{ data.previous.failed }} failed ·
@@ -198,6 +214,10 @@
                   Reminders stopped
                 </span>
 
+                <p v-if="r.payPage" class="mt-1.5 text-xs text-slate-600">
+                  <span class="font-semibold text-slate-700">Opened pay link</span>{{ payPageText(r.payPage) }}<span v-if="r.payPage.payTaps" class="font-semibold text-slate-700"> · tapped Pay</span>
+                </p>
+
                 <div v-for="(m, i) in r.replies" :key="i" class="mt-2 rounded-r-xl border-l-[3px] border-primary-400 bg-primary-50 px-3 py-2 text-sm text-slate-800">
                   <p class="whitespace-pre-wrap break-words">{{ m.body }}</p>
                   <p class="mt-0.5 text-xs text-slate-600">Replied {{ dayText(m.at) }}, {{ time(m.at) }}</p>
@@ -252,6 +272,7 @@ interface Reminder {
   body: string;
   replies: Array<{ at: string; body: string }>;
   paidAfter: { at: string; date: string; amount: number } | null;
+  payPage: { opens: number; firstOpenAt: string | null; upiOpens: number; payTaps: number; lastPayTapAt: string | null; apps: string[]; device: string | null } | null;
   stopped: boolean;
   saysPaidAt: string | null;
 }
@@ -266,6 +287,7 @@ interface Report {
   previous: { label: string; total: number; delivered: number; failed: number; paidAmount: number } | null;
   month: { total: number; sent: number; waiting: number; delivered: number; read: number; failed: number; replied: number; paidCount: number; paidAmount: number };
   listDays: number;
+  payLinkFunnel: { since: string; reminded: number; read: number; opened: number; upi: number; paid: number };
   saysPaidCount: number;
   schedule: { autoOn: boolean; startDay: number; maxCount: number; gapDays: number; pausedUntil: string | null };
   stoppedMembers: Array<{ id: number; name: string; photoKey: string | null }>;
@@ -349,6 +371,22 @@ function ordinal(n: number) {
   const v = n % 100;
   return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
 }
+function payPageText(p: NonNullable<Reminder["payPage"]>) {
+  let t = p.firstOpenAt ? ` ${dayText(p.firstOpenAt)}, ${time(p.firstOpenAt)}` : "";
+  if (p.opens > 1) t += ` (${p.opens} times)`;
+  if (!p.payTaps && p.upiOpens) t += " · UPI app opened";
+  return t;
+}
+const funnelSteps = computed(() => {
+  const f = data.value?.payLinkFunnel;
+  if (!f) return [];
+  return [
+    { label: "Read the reminder", value: f.read, bar: "bg-sky-500" },
+    { label: "Opened the pay link", value: f.opened, bar: "bg-primary-500" },
+    { label: "Opened their UPI app", value: f.upi, bar: "bg-primary-600" },
+    { label: "Paid", value: f.paid, bar: "bg-emerald-600" },
+  ];
+});
 const inTrial = computed(() => data.value?.period.kind === "trial" && !!data.value?.trialUntil);
 const left = computed(() => data.value?.usage ? data.value.usage.limit - data.value.usage.used : 0);
 
