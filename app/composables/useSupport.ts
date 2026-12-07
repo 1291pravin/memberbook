@@ -31,10 +31,12 @@ export function useSupport() {
     return whatsappLink(message) || "/register";
   }
 
-  function helpMessage(orgName?: string | null) {
-    return orgName
-      ? `Hi MemberBook team, I need help with ${orgName}.\n\n`
-      : "Hi MemberBook team, I need help.\n\n";
+  /** The account tag lets the support inbox link the chat to the business, whichever number they write from. */
+  function helpMessage(orgName?: string | null, slug?: string | null) {
+    if (!orgName) return "Hi MemberBook team, I need help.\n\n";
+    return slug
+      ? `Hi MemberBook team, I need help with ${orgName} (account ${slug}).\n\n`
+      : `Hi MemberBook team, I need help with ${orgName}.\n\n`;
   }
 
   function emailLink(subject?: string) {

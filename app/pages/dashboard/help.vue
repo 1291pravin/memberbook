@@ -19,7 +19,7 @@
             <h2 class="text-sm font-semibold text-slate-800">WhatsApp</h2>
             <p class="mt-0.5 text-sm text-slate-600">{{ whatsappDisplay }}</p>
             <a
-              :href="whatsappLink(helpMessage(currentOrg?.name))"
+              :href="whatsappLink(helpMessage(currentOrg?.name, currentOrg?.slug))"
               target="_blank"
               rel="noopener"
               class="mt-3 inline-flex items-center rounded-lg bg-[#25D366] px-3 py-2 text-sm font-semibold text-white hover:bg-[#1ebe5b]"
@@ -124,7 +124,7 @@ async function submit() {
       method: "POST",
       body: { phone: form.phone, message: form.message },
     });
-    sentWhatsAppMessage.value = helpMessage(currentOrg.value?.name) + form.message.trim();
+    sentWhatsAppMessage.value = helpMessage(currentOrg.value?.name, currentOrg.value?.slug) + form.message.trim();
     sent.value = true;
   }
   catch (e: unknown) {
