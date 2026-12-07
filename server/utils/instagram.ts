@@ -12,9 +12,14 @@ import { db, schema } from "@nuxthub/db";
  * container, then GET .../instagram/publish?container=<id> until it is posted.
  */
 const KEY = "instagram_token";
-const API = "https://graph.instagram.com/v24.0";
+const IG_API = "https://graph.instagram.com/v24.0";
+// New Meta apps only offer "API setup with Unified login": its dashboard gives a
+// Facebook-style (EAA…) system-user token that never expires and works on the
+// Facebook Graph host with the Instagram user id.
+const FB_API = "https://graph.facebook.com/v24.0";
 
-type Stored = { token: string; userId: string; username: string; refreshedAt: string };
+type Stored = { token: string; userId: string; username: string; refreshedAt: string; host?: "ig" | "fb" };
+const apiOf = (v: Stored) => v.host === "fb" ? FB_API : IG_API;
 
 async function read(): Promise<Stored | null> {
   const [row] = await db.select({ value: schema.appSettings.value }).from(schema.appSettings)
@@ -37,9 +42,17 @@ async function ig<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 /** Save a token (from the Meta app dashboard) after checking which account it belongs to. */
-export async function saveInstagramToken(token: string) {
-  const me = await ig<{ user_id?: string; id?: string; username?: string }>(`${API}/me?fields=user_id,username&access_token=${encodeURIComponent(token)}`);
-  const v = { token, userId: String(me.user_id || me.id), username: me.username || "", refreshedAt: new Date().toISOString() };
+export async function saveInstagramToken(token: string, igUserId?: string) {
+  let v: Stored;
+  if (token.startsWith("EAA")) {
+    if (!igUserId) throw createError({ statusCode: 400, statusMessage: "userId (Instagram account id) required for a Facebook-login token" });
+    const me = await ig<{ id: string; username?: string }>(`${FB_API}/${encodeURIComponent(igUserId)}?fields=id,username&access_token=${encodeURIComponent(token)}`);
+    v = { token, userId: String(me.id), username: me.username || "", refreshedAt: new Date().toISOString(), host: "fb" };
+  }
+  else {
+    const me = await ig<{ user_id?: string; id?: string; username?: string }>(`${IG_API}/me?fields=user_id,username&access_token=${encodeURIComponent(token)}`);
+    v = { token, userId: String(me.user_id || me.id), username: me.username || "", refreshedAt: new Date().toISOString(), host: "ig" };
+  }
   await write(v);
   return { userId: v.userId, username: v.username };
 }
@@ -48,7 +61,7 @@ export async function saveInstagramToken(token: string) {
 async function token(): Promise<Stored> {
   const v = await read();
   if (!v) throw createError({ statusCode: 409, statusMessage: "Instagram is not connected yet (POST /api/admin/social/instagram/token)" });
-  if (Date.now() - Date.parse(v.refreshedAt) > 20 * 864e5) {
+  if (v.host !== "fb" && Date.now() - Date.parse(v.refreshedAt) > 20 * 864e5) {
     try {
       const r = await ig<{ access_token: string }>(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(v.token)}`);
       v.token = r.access_token; v.refreshedAt = new Date().toISOString();
@@ -69,17 +82,17 @@ export async function createReel(videoUrl: string, caption: string, thumbOffsetM
   const v = await token();
   const body = new URLSearchParams({ media_type: "REELS", video_url: videoUrl, caption: caption.slice(0, 2200), share_to_feed: "true", access_token: v.token });
   if (thumbOffsetMs) body.set("thumb_offset", String(Math.round(thumbOffsetMs)));
-  const r = await ig<{ id: string }>(`${API}/${v.userId}/media`, { method: "POST", body });
+  const r = await ig<{ id: string }>(`${apiOf(v)}/${v.userId}/media`, { method: "POST", body });
   return { container: r.id };
 }
 
 /** Step 2 (poll): publish once Instagram has processed the video; returns the permalink when posted. */
 export async function publishReel(container: string) {
   const v = await token();
-  const st = await ig<{ status_code?: string; status?: string }>(`${API}/${encodeURIComponent(container)}?fields=status_code,status&access_token=${encodeURIComponent(v.token)}`);
+  const st = await ig<{ status_code?: string; status?: string }>(`${apiOf(v)}/${encodeURIComponent(container)}?fields=status_code,status&access_token=${encodeURIComponent(v.token)}`);
   if (st.status_code === "IN_PROGRESS") return { state: "processing" as const };
   if (st.status_code !== "FINISHED") return { state: "failed" as const, detail: st.status || st.status_code };
-  const pub = await ig<{ id: string }>(`${API}/${v.userId}/media_publish`, { method: "POST", body: new URLSearchParams({ creation_id: container, access_token: v.token }) });
-  const m = await ig<{ permalink?: string }>(`${API}/${pub.id}?fields=permalink&access_token=${encodeURIComponent(v.token)}`);
+  const pub = await ig<{ id: string }>(`${apiOf(v)}/${v.userId}/media_publish`, { method: "POST", body: new URLSearchParams({ creation_id: container, access_token: v.token }) });
+  const m = await ig<{ permalink?: string }>(`${apiOf(v)}/${pub.id}?fields=permalink&access_token=${encodeURIComponent(v.token)}`);
   return { state: "posted" as const, mediaId: pub.id, permalink: m.permalink };
 }
