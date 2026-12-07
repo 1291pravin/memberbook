@@ -1,0 +1,168 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>MemberBook daily reel</title>
+<link rel="stylesheet" href="local.css">
+<style>
+:root{--ink:#13232B;--ink2:#4B5B63;--dark:#0E191E;--coral:#FF7A59;--teal:#0F766E;--teal1:#E3F3F0;--cream:#FAF7F2;--paper:#F5EEDA;--green:#16A34A;--yellow:#FFD84D;--red:#DC2626}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--dark);font-family:"Plus Jakarta Sans",Mukta,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.emoji{font-family:"Noto Color Emoji";line-height:1}
+#bgDark{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,#1B2D35 0%,#0E191E 60%,#091114 100%)}
+#bgCream{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 25%,#FFFFFF 0%,var(--cream) 55%,#EFE9DE 100%);opacity:0}
+#grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");pointer-events:none;z-index:60}
+.scene{position:absolute;inset:0;opacity:0}
+.lt{color:var(--ink)}
+.center{position:absolute;left:40px;right:40px;text-align:center}
+.pop{opacity:0}
+/* brand bar, always on */
+#brand{position:absolute;top:120px;left:0;right:0;display:flex;justify-content:center;z-index:45}
+#brand .b{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.94);border-radius:999px;padding:10px 26px 10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#brand svg{width:52px;height:52px}
+#brand span{font-size:34px;font-weight:800;letter-spacing:-0.04em;color:var(--teal)}
+/* hook */
+.hookE{font-size:220px}
+.hook{font-weight:800;font-size:150px;line-height:1.04;letter-spacing:-0.03em}
+.hook em,.big em{font-style:normal;color:var(--yellow)}
+.lt .big em{color:var(--teal)}
+.big{font-weight:800;font-size:108px;line-height:1.08;letter-spacing:-0.03em}
+.sub{font-weight:700;font-size:54px;line-height:1.25;color:rgba(255,255,255,.82)}
+.lt .sub{color:var(--ink2)}
+/* phone */
+.phone{position:absolute;left:240px;top:250px;width:600px;height:960px;border-radius:80px;background:#0B0F12;padding:20px;box-shadow:0 60px 120px rgba(0,0,0,.45),0 0 0 3px #2B353B inset}
+.screen{position:absolute;inset:20px;border-radius:62px;overflow:hidden;background:#EFE8DF}
+.notch{position:absolute;top:30px;left:50%;transform:translateX(-50%);width:150px;height:40px;border-radius:20px;background:#0B0F12;z-index:20}
+.chathead{height:170px;background:#075E54;display:flex;align-items:flex-end;gap:20px;padding:0 30px 24px;color:#fff}
+.chathead.teal{background:var(--teal)}
+.chathead .av{width:72px;height:72px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;color:#075E54;font-size:30px;flex:none}
+.chathead b{font-size:32px;display:block}
+.chathead span{font-size:22px;opacity:.85}
+.chat{position:absolute;left:0;right:0;top:170px;bottom:0;padding:28px 24px;display:flex;flex-direction:column;gap:18px;justify-content:flex-end}
+.bub{max-width:86%;padding:18px 24px 14px;border-radius:26px;font-size:36px;line-height:1.3;color:#111;background:#fff;box-shadow:0 2px 2px rgba(0,0,0,.08);font-weight:600}
+.bub.out{align-self:flex-end;background:#D9FDD3;border-top-right-radius:6px}
+.bub.in{align-self:flex-start;border-top-left-radius:6px}
+.bub .meta{display:block;text-align:right;font-size:20px;color:#6B7780;margin-top:4px}
+.bub .meta em{color:#53A6E6;font-style:normal;font-weight:800}
+.tmpl{font-size:25px;line-height:1.42;max-width:94%;font-weight:500}
+.tmpl b{font-weight:800}
+.tmpl i{color:#55606A}
+.paybtn{margin:14px -24px -14px;border-top:1px solid #E3E3E3;color:#0A84C6;text-align:center;font-weight:700;font-size:27px;padding:18px}
+/* register book */
+.book{position:absolute;left:90px;top:300px;width:900px;height:720px;border-radius:12px;background:var(--paper);box-shadow:0 50px 100px rgba(0,0,0,.55),inset 0 0 80px rgba(150,120,60,.18);overflow:hidden;color:#1F3A8A}
+.book:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 98px,rgba(70,110,200,.35) 98px 100px);background-position:0 140px}
+.book:after{content:"";position:absolute;top:0;bottom:0;left:100px;width:3px;background:rgba(220,60,60,.55)}
+.book .head{position:absolute;top:34px;left:130px;font-size:60px;font-weight:700;color:#7A2E1A;font-family:Caveat,"Plus Jakarta Sans"}
+.row{position:absolute;left:30px;right:30px;height:100px;display:flex;align-items:flex-end;font-size:64px;font-weight:700;padding-bottom:10px;font-family:Caveat,"Plus Jakarta Sans"}
+.row .n{width:70px;text-align:right;padding-right:34px}
+.row .nm{width:340px}
+.row .amt{width:220px}
+.row .st{flex:1;color:#B91C1C}
+.row .st.ok{color:#15803D}
+/* app list */
+.mlist{position:absolute;left:0;right:0;top:170px;bottom:0;background:var(--cream);padding:24px 22px;display:flex;flex-direction:column;gap:14px}
+.mlist .ttl{font-size:30px;font-weight:800;color:var(--ink);padding:4px 6px}
+.mcard{display:flex;align-items:center;gap:16px;background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 4px 14px rgba(19,35,43,.07)}
+.mcard .ini{width:60px;height:60px;border-radius:50%;background:var(--teal1);color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;flex:none}
+.mcard b{display:block;white-space:nowrap;font-size:26px;color:var(--ink)}
+.mcard span{white-space:nowrap;font-size:20px;color:var(--ink2)}
+.mcard .bd{margin-left:auto;font-size:19px;font-weight:800;padding:8px 14px;border-radius:999px;white-space:nowrap;background:#FDE8E8;color:#B91C1C}
+.mcard .bd.ok{background:#DCFCE7;color:#15803D}
+.mcard .bd.wa{background:var(--teal1);color:var(--teal)}
+/* upi paid */
+.upiok{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;padding-top:200px;color:var(--ink)}
+.tick{width:200px;height:200px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
+/* cards */
+.card2{position:absolute;left:90px;width:900px;border-radius:44px;background:#fff;box-shadow:0 30px 70px rgba(19,35,43,.12);padding:40px 50px;display:flex;align-items:center;gap:36px;color:var(--ink)}
+.card2 .ib{width:120px;height:120px;border-radius:34px;background:var(--teal1);display:flex;align-items:center;justify-content:center;flex:none;font-size:68px}
+.card2 b{display:block;font-size:56px;font-weight:800;letter-spacing:-0.02em;line-height:1.1}
+.card2 span{display:block;font-size:40px;font-weight:700;color:var(--teal);margin-top:6px}
+/* tags */
+.tag{position:absolute;font-size:46px;font-weight:800;background:var(--teal);color:#fff;padding:14px 32px;border-radius:999px;box-shadow:0 18px 40px rgba(15,118,110,.35);white-space:nowrap}
+.tag.co{background:var(--coral);box-shadow:0 18px 40px rgba(255,122,89,.35)}
+/* logo / cta */
+.wipe{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;background:var(--teal);transform:scale(0)}
+.logo{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:26px}
+.logo svg{width:150px;height:150px}
+.wordmark{font-size:116px;font-weight:800;letter-spacing:-0.05em;color:#fff}
+.urlpill{display:inline-block;background:#fff;color:var(--teal);font-size:66px;font-weight:800;padding:24px 56px;border-radius:999px;letter-spacing:-0.02em}
+.illu{position:absolute;left:0;right:0;top:1222px;text-align:center;font-size:24px;font-weight:600;color:rgba(255,255,255,.55)}
+.lt .illu{color:rgba(19,35,43,.5)}
+/* captions */
+#cap{position:absolute;left:60px;right:60px;top:1290px;z-index:40;display:flex;justify-content:center}
+#capbox{background:rgba(9,17,20,.86);border-radius:28px;padding:18px 36px 22px;text-align:center;max-width:960px;opacity:0;font-weight:800;font-size:58px;line-height:1.25;color:#fff;letter-spacing:-0.01em}
+#capbox em{font-style:normal;color:var(--yellow)}
+</style></head>
+<body>
+<div id="stage">
+  <div id="bgDark"></div><div id="bgCream"></div>
+  <div id="scenes"></div>
+  <div id="brand"><div class="b"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#0F766E"/><circle cx="24" cy="25" r="5.5" fill="#FFFFFF"/><circle cx="40" cy="25" r="5.5" fill="#FF7A59"/><path d="M15 46a9 9 0 0 1 18 0M31 46a9 9 0 0 1 18 0" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/></svg><span>memberbook</span></div></div>
+  <div id="cap"><div id="capbox"></div></div>
+  <div id="grain"></div>
+</div>
+<script src="gsap.min.js"></script>
+<script>
+// window.SPEC (episode json), window.TM ({total, scenes:[{start,end,lines:[{start,end,en}]}]}), window.VAR ('ig'|'yt')
+const SPEC=window.SPEC, TM=window.TM, VAR=window.VAR||'ig';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const rich=s=>esc(s).replace(/&lt;br>/g,'<br>').replace(/\*(.+?)\*/g,'<em>$1</em>');   // *word* = highlight, <br> = line break
+const LOGO_W='<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#FFFFFF"/><circle cx="24" cy="25" r="5.5" fill="#0F766E"/><circle cx="40" cy="25" r="5.5" fill="#FF7A59"/><path d="M15 46a9 9 0 0 1 18 0M31 46a9 9 0 0 1 18 0" stroke="#0F766E" stroke-width="4.5" stroke-linecap="round"/></svg>';
+const BIZ=SPEC.biz||'Your Business';
+const EMO={gym:'🏋️',library:'📚',coaching:'🎓',tuition:'🎓'}[SPEC.vertical]||'🧾';
+const ILLU='<div class="illu">Illustration · sample names</div>';
+const LIGHT={reminder:1,paid:1,app:1,cards:1};
+
+const R={
+ hook:s=>`<div class="center pop emoji hookE" style="top:330px">${s.emoji||EMO}</div><div class="center pop hook" style="top:620px">${rich(s.text)}</div>${s.sub?`<div class="center pop sub" style="top:1040px">${rich(s.sub)}</div>`:''}`,
+ big:s=>`${s.emoji?`<div class="center pop emoji" style="top:320px;font-size:190px">${s.emoji}</div>`:''}<div class="center pop big" style="top:${s.emoji?600:460}px">${rich(s.text)}</div>${s.sub?`<div class="center pop sub" style="top:${s.emoji?1010:900}px">${rich(s.sub)}</div>`:''}`,
+ chat:s=>`<div class="phone pop"><div class="screen"><div class="notch"></div><div class="chathead"><div class="av">${esc((s.name||'S')[0])}</div><div><b>${esc(s.name||'Student')}</b><span>${esc(s.status||'online')}</span></div></div><div class="chat">${(s.bubbles||[]).map(b=>`<div class="bub ${b.from==='them'?'in':'out'} pop" data-at="${b.at??''}">${esc(b.text)}<span class="meta">${esc(b.time||'10:02')}${b.from==='them'?'':' <em>✓✓</em>'}</span></div>`).join('')}</div></div></div>${s.stamp?`<div class="tag co pop" style="left:60px;top:780px;transform:rotate(-6deg)" data-at="${s.stampAt??''}">${esc(s.stamp)}</div>`:''}`,
+ register:s=>`<div class="book pop"><div class="head">${esc(s.title||'Fees')}</div>${(s.rows||[]).map((r,i)=>`<div class="row pop" style="top:${150+i*100}px"><span class="n">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="amt">${esc(r.amt||'')}</span><span class="st ${r.paid?'ok':''}">${r.paid?'✓':esc(r.status||'due')}</span></div>`).join('')}</div>${(s.chips||[]).map((c,i)=>`<div class="tag ${i%2?'':'co'} pop" style="left:${80+i*320}px;top:1080px">${esc(c)}</div>`).join('')}`,
+ reminder:s=>`<div class="phone pop"><div class="screen"><div class="notch"></div><div class="chathead"><div class="av">M</div><div><b>MemberBook</b><span>Business account</span></div></div><div class="chat"><div class="bub in tmpl pop">Hi ${esc(s.member||'Riya')} 👋<br><br>This is a friendly fee reminder from <b>${esc(BIZ)}</b>.<br><br>${EMO} <b>${esc(s.what||'Monthly fee')}</b><br>💰 Amount: <b>${esc(s.amount||'₹800')}</b><br>📅 Due: <b>${esc(s.due||'Today')}</b><br><br>Tap <b>Pay now</b> below to pay instantly by UPI.<br><br><i>If you have already paid, please ignore this message.</i><span class="meta">9:00 AM</span><div class="paybtn">🔗 Pay now</div></div></div></div></div>${(s.tags||['Automatic','UPI link']).map((t,i)=>`<div class="tag ${i%2?'co':''} pop" style="${i%2?'right:40px;top:860px':'left:40px;top:420px'}">${esc(t)}</div>`).join('')}${ILLU}`,
+ paid:s=>`<div class="phone pop"><div class="screen"><div class="upiok"><div class="tick pop"><svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div style="font-size:84px;font-weight:800;margin-top:50px;letter-spacing:-0.03em">${esc(s.amount||'₹800')}</div><div style="font-size:32px;font-weight:700;color:var(--ink2);margin-top:6px">Paid to ${esc(BIZ)}</div><div style="font-size:26px;font-weight:600;color:var(--ink2);margin-top:30px">via UPI</div></div></div></div>${s.tag?`<div class="tag pop" style="left:50%;top:1100px;transform:translateX(-50%)">${esc(s.tag)}</div>`:''}${ILLU}`,
+ app:s=>`<div class="phone pop"><div class="screen"><div class="notch"></div><div class="chathead teal"><div class="av" style="color:var(--teal)">${esc(BIZ[0])}</div><div><b>${esc(BIZ)}</b><span>${esc(s.subtitle||'Fees due')}</span></div></div><div class="mlist">${s.title?`<div class="ttl">${esc(s.title)}</div>`:''}${(s.items||[]).map(it=>{const ini=it.name.split(' ').map(w=>w[0]).join('').slice(0,2);return `<div class="mcard pop"><div class="ini">${esc(ini)}</div><div><b>${esc(it.name)}</b><span>${esc(it.sub||'')}</span></div><div class="bd ${it.tone||''}">${esc(it.badge||'')}</div></div>`}).join('')}</div></div></div>${s.tag?`<div class="tag co pop" style="left:40px;top:1080px">${esc(s.tag)}</div>`:''}${ILLU}`,
+ cards:s=>`${(s.items||[]).map((it,i)=>`<div class="card2 pop" style="top:${300+i*270}px"><div class="ib emoji">${it.emoji||'✅'}</div><div><b>${esc(it.title)}</b><span>${esc(it.sub||'')}</span></div></div>`).join('')}`,
+ brand:s=>`<div class="wipe"></div><div class="center pop big" style="top:420px">${rich(s.text||'')}</div><div class="logo pop" style="top:860px">${LOGO_W}<div class="wordmark">memberbook</div></div>`,
+ cta:s=>`<div class="wipe"></div><div class="logo pop" style="top:360px">${LOGO_W}<div class="wordmark">memberbook</div></div><div class="center pop big" style="top:640px;font-size:96px">${rich(s.text||'Start *free* today')}</div><div class="center pop" style="top:1010px"><span class="urlpill">${esc((s.url||'memberbook.in/{v}/{p}').replace('{v}',VAR).replace('{p}',SPEC.page||''))}</span></div>`,
+};
+
+const box=document.getElementById('scenes');
+SPEC.scenes.forEach((s,i)=>{const d=document.createElement('div');d.className='scene'+(LIGHT[s.type]?' lt':'');d.id='s'+i;d.innerHTML=(R[s.type]||R.big)(s);box.appendChild(d);});
+const tl=gsap.timeline({paused:true,defaults:{ease:'power3.out',duration:.55}});
+let light=false;
+SPEC.scenes.forEach((s,i)=>{
+  const T=TM.scenes[i], el=document.getElementById('s'+i), st=Math.max(0,T.start-0.15);
+  const wantLight=!!LIGHT[s.type];
+  if(wantLight!==light){tl.to('#bgCream',{opacity:wantLight?1:0,duration:.35},st);light=wantLight;}
+  tl.to(el,{opacity:1,duration:.25},st);
+  const wipe=el.querySelector('.wipe'); if(wipe) tl.fromTo(wipe,{scale:0},{scale:26,duration:.7,ease:'power2.in'},st);
+  const pops=[...el.querySelectorAll('.pop')];
+  const span=Math.max(0.6,(T.end-T.start)*0.55);
+  const isAuto=p=>p.dataset.at===undefined||p.dataset.at==='';
+  const auto=pops.filter(isAuto);
+  pops.forEach((p)=>{
+    let t;
+    if(!isAuto(p)){const k=Math.min(+p.dataset.at,T.lines.length-1);t=T.lines[k].start;}
+    else {const k=auto.indexOf(p);t=st+(wipe?0.5:0.1)+(auto.length>1?k*Math.min(0.45,span/(auto.length)):0);}
+    const big=p.classList.contains('phone')||p.classList.contains('book');
+    tl.fromTo(p,{opacity:0,y:big?120:50,scale:big?.94:.9},{opacity:1,y:0,scale:1,duration:big?.7:.5,ease:big?'power3.out':'back.out(1.6)'},t);
+  });
+  const next=TM.scenes[i+1];
+  if(next) tl.to(el,{opacity:0,duration:.2},Math.max(0,next.start-0.15)-0.02);
+});
+tl.to({},{duration:.01},TM.total);
+// captions: one cue per spoken line, long lines split in two halves by time
+const cues=[];
+// words keep their *highlight* when a long line is split in two
+const toks=en=>{const out=[];let hi=false;en.split(' ').forEach(w=>{let a=w.startsWith('*'),b=/\*[.,!?"':;]*$/.test(w)&&w.length>1;const clean=w.replace(/\*/g,''),m=clean.match(/^(.*?)([.,!?"':;]*)$/);if(a)hi=true;out.push({w:m[1],p:m[2],hi});if(b||(a&&w.slice(1).includes('*')))hi=false;});return out;};
+const join=ws=>ws.map(t=>(t.hi?'*'+t.w+'*':t.w)+t.p).join(' ');
+TM.scenes.forEach(S=>S.lines.forEach(l=>{
+  const words=toks(l.en);
+  if(words.length>9){const h=Math.ceil(words.length/2),m=l.start+(l.end-l.start)*(h/words.length);
+    cues.push({t0:l.start,t1:m,txt:join(words.slice(0,h))});cues.push({t0:m,t1:l.end+0.25,txt:join(words.slice(h))});}
+  else cues.push({t0:l.start,t1:l.end+0.25,txt:join(words)});
+}));
+const cb=document.getElementById('capbox');let cur=-2;
+function renderCap(t){const i=cues.findIndex(c=>t>=c.t0&&t<c.t1);if(i!==cur){cur=i;cb.innerHTML=i>=0?rich(cues[i].txt):'';}cb.style.opacity=i>=0?1:0;}
+window.seek=t=>{tl.seek(t,false);renderCap(t);};
+document.fonts.ready.then(()=>{seek(0);window.READY=true;});
+</script>
+</body></html>

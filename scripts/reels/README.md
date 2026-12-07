@@ -1,0 +1,60 @@
+# Daily reels (Instagram Reels + YouTube Shorts)
+
+One short faceless video a day for gym, library and coaching owners: Hindi
+voice, English captions, one real problem, MemberBook as the fix, CTA to a
+tracked link. Run by the daily scheduled task; the log of what was made and
+posted is `/mnt/project-files/marketing/daily-videos-log.md` (project files),
+episodes live in `/mnt/project-files/reels/daily/<id>/`.
+
+## Make one
+
+```bash
+pip install edge-tts numpy          # ffmpeg, node and Playwright are preinstalled
+node scripts/reels/check-episode.mjs <dir>/episode.json      # honesty check, must pass
+python3 scripts/reels/make.py <dir>/episode.json /tmp/ep --stills   # review frames first
+python3 scripts/reels/make.py <dir>/episode.json /tmp/ep            # ~3 min: reel-ig.mp4, reel-yt.mp4, cover.jpg
+```
+
+Copy `reel-ig.mp4`, `reel-yt.mp4`, `cover.jpg` into the episode folder.
+`make.py` reuses `work/timing.json` if present; pass `--revoice` after changing Hindi lines.
+
+## episode.json
+
+```jsonc
+{
+  "id": "2026-12-07-library-fee-chasing",   // date + slug, also the uploaded file name
+  "vertical": "library",                    // gym | library | coaching (sets the emoji)
+  "page": "library",                        // CTA → memberbook.in/ig/<page>, memberbook.in/yt/<page>
+  "biz": "Gyan Study Library",              // fictional business shown in mock-ups
+  "scenes": [ { "type": "...", ...props, "lines": [ { "hi": "Hindi spoken (Devanagari)", "en": "English caption, *highlight*" } ] } ],
+  "post": { "instagram_caption": "...", "youtube_title": "... #shorts", "youtube_description": "..." }
+}
+```
+
+Scene types (`template.html`): `hook` {emoji, text, sub} · `big` {emoji, text, sub} ·
+`chat` {name, bubbles:[{from:"me"|"them", text, time, at:lineIndex}], stamp, stampAt} ·
+`register` {title, rows:[{name, amt, status|paid}]} · `brand` {text} ·
+`reminder` {member, what, amount, due, tags} (real fee_reminder_v2 wording) ·
+`paid` {amount, tag} · `app` {subtitle, title, items:[{name, sub, badge, tone: ok|wa|""}]} ·
+`cards` {items:[{emoji, title, sub}]} · `cta` {text, url:"memberbook.in/{v}/{p}"} (always last).
+`<br>` breaks a line, `*word*` highlights it. Mock-ups carry an "Illustration · sample names" label.
+
+Shape that works: hook (1 line) → 2-3 problem scenes → brand → 2-3 solution scenes
+→ price cards → CTA; 35-45 s; captions ≤ ~14 words a line.
+
+## Honesty
+
+Only features that ship today (find them in the code first). Reminders are
+English only, no Android/iOS app, no offline mode. Prices and trial come from
+`shared/utils/plans.ts` (app free, Autopilot ₹199/mo after a 14-day trial, Pro ₹499/mo).
+Names and numbers in scenes are illustrations, never customer claims.
+
+## Post
+
+- Instagram: `MEMBERBOOK_ADMIN_TOKEN=... node scripts/reels/post-instagram.mjs <dir>`
+  (uploads to R2, publishes through the Instagram API, prints the permalink;
+  exit 3 = not connected yet, so queue it). Token: `POST /api/admin/social/instagram/token`.
+- YouTube: upload `reel-yt.mp4` in YouTube Studio on the @MemberBook channel through
+  Pravin's Chrome (raw GitHub URL + DataTransfer trick, see the social-marketing notes).
+  API uploads stay private until Google audits the app.
+- If the browser is offline, mark the episode `queued` in the log and post it next run.

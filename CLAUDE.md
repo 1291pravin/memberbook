@@ -176,3 +176,7 @@ Email Routing sends support@memberbook.in to the Worker (`server/plugins/inbound
 ## Online payments (owner's own Razorpay)
 
 Free add-on `online_payments` (`/dashboard/add-ons/online-payments`). The owner pastes their own Razorpay Key ID/Secret (checked with Razorpay, stored AES-GCM encrypted via `encryptSecret`, never returned to the browser; `publicOrg()` strips them from org responses). Pay links then show "Pay now": `POST /api/pay/<token>/online` makes a Razorpay Payment Link (reference_id `<token>.<suffix>`), Razorpay redirects to `/api/pay/<token>/online-return` (signature checked, amount re-read from Razorpay), and the optional per-business webhook `/api/webhooks/razorpay/<orgId>` (`payment_link.paid`, secret we generate) covers closed pages. Both call `settleCollection()` (`server/utils/settle-collection.ts`, shared with Collections "mark paid"); `payments.external_ref` makes each Razorpay payment record once.
+
+## Daily reels (Instagram + YouTube)
+
+A daily scheduled task makes one faceless Hindi-voice, English-caption video for owners with `scripts/reels/` (README there; `check-episode.mjs` is the honesty check) and posts it: Instagram through the Instagram API (`server/utils/instagram.ts`, token in `app_settings`, video served from R2 at `/social-media/<name>`, `scripts/reels/post-instagram.mjs`), YouTube Shorts through Pravin's Chrome. Tracked links `memberbook.in/ig/<page>` and `/yt/<page>` (`server/utils/social-link.ts`). Never LinkedIn.
