@@ -21,14 +21,26 @@ const FB_API = "https://graph.facebook.com/v24.0";
 type Stored = { token: string; userId: string; username: string; refreshedAt: string; host?: "ig" | "fb" };
 const apiOf = (v: Stored) => v.host === "fb" ? FB_API : IG_API;
 
+// The token is stored AES-GCM encrypted (encryptSecret, as for Razorpay keys).
+// A row saved before encryption ("EAA…"/"IG…" in clear) is re-encrypted on first read.
 async function read(): Promise<Stored | null> {
   const [row] = await db.select({ value: schema.appSettings.value }).from(schema.appSettings)
     .where(eq(schema.appSettings.key, KEY)).limit(1);
-  return row ? JSON.parse(row.value) as Stored : null;
+  if (!row) return null;
+  const v = JSON.parse(row.value) as Stored;
+  if (v.token.startsWith("v1.")) {
+    const plain = await decryptSecret(v.token);
+    if (!plain) throw createError({ statusCode: 500, statusMessage: "Instagram token could not be decrypted (encryption key changed?)" });
+    v.token = plain;
+  }
+  else {
+    await write(v);
+  }
+  return v;
 }
 
 async function write(v: Stored) {
-  const value = JSON.stringify(v);
+  const value = JSON.stringify({ ...v, token: await encryptSecret(v.token) });
   const updatedAt = new Date().toISOString();
   await db.insert(schema.appSettings).values({ key: KEY, value, updatedAt })
     .onConflictDoUpdate({ target: schema.appSettings.key, set: { value, updatedAt } });
