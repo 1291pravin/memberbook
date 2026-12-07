@@ -108,3 +108,24 @@ export async function publishReel(container: string) {
   const m = await ig<{ permalink?: string }>(`${apiOf(v)}/${pub.id}?fields=permalink&access_token=${encodeURIComponent(v.token)}`);
   return { state: "posted" as const, mediaId: pub.id, permalink: m.permalink };
 }
+
+/** Recent posts with likes/comments and, when the token allows it, views and reach. */
+export async function instagramMediaStats(limit = 25) {
+  const v = await token();
+  const t = encodeURIComponent(v.token);
+  const list = await ig<{ data: Array<{ id: string; caption?: string; permalink?: string; timestamp?: string; like_count?: number; comments_count?: number; media_product_type?: string }> }>(
+    `${apiOf(v)}/${v.userId}/media?fields=id,caption,permalink,timestamp,like_count,comments_count,media_product_type&limit=${limit}&access_token=${t}`);
+  return await Promise.all(list.data.map(async (m) => {
+    let views: number | null = null; let reach: number | null = null; let insightsError: string | undefined;
+    try {
+      const ins = await ig<{ data: Array<{ name: string; values?: Array<{ value: number }>; total_value?: { value: number } }> }>(
+        `${apiOf(v)}/${m.id}/insights?metric=views,reach&access_token=${t}`);
+      for (const d of ins.data) {
+        const val = d.total_value?.value ?? d.values?.[0]?.value ?? null;
+        if (d.name === "views") views = val; else if (d.name === "reach") reach = val;
+      }
+    }
+    catch (e) { insightsError = (e as { statusMessage?: string }).statusMessage; }
+    return { id: m.id, permalink: m.permalink, timestamp: m.timestamp, type: m.media_product_type, caption: (m.caption || "").slice(0, 80), likes: m.like_count ?? null, comments: m.comments_count ?? null, views, reach, insightsError };
+  }));
+}
