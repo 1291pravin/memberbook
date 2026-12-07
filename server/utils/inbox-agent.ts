@@ -325,6 +325,8 @@ export interface ContactContext {
     orgId: number;
     name: string;
     type: string;
+    /** The owner's name as they typed it at sign-up: use this spelling. */
+    ownerName: string | null;
     members: number;
     ownerHasLoggedIn: boolean;
     autoReminders: boolean;
@@ -332,6 +334,30 @@ export interface ContactContext {
   }[];
   /** Businesses that sent this number a fee reminder or receipt from the MemberBook number. */
   memberOf: { orgName: string; orgType: string; ownerWhatsapp: string | null; memberName: string; lastReminderAt: string }[];
+}
+
+/** The "(account <slug>)" tag the in-app help button adds to its WhatsApp message. */
+export function helpButtonAccount(text: string | null | undefined) {
+  const m = /\(account ([a-z0-9][a-z0-9-]{2,80})\)/i.exec(String(text || ""));
+  return m ? m[1]!.toLowerCase() : null;
+}
+
+/**
+ * An owner tapped Help in the app: link this chat to their business, so the AI
+ * sees their setup even when they write from a number other than the one they
+ * signed up with. Only an unlinked chat is linked; the slug's random suffix
+ * keeps it from being guessed.
+ */
+export async function linkChatFromHelpButton(phone: string, text: string | null | undefined) {
+  const slug = helpButtonAccount(text);
+  if (!slug) return null;
+  const conv = await getConversation(phone);
+  if (conv.orgId) return conv.orgId;
+  const [org] = await db.select({ id: schema.organizations.id }).from(schema.organizations)
+    .where(eq(schema.organizations.slug, slug)).limit(1);
+  if (!org) return null;
+  await updateConversation(phone, { orgId: org.id });
+  return org.id;
 }
 
 export async function contactContext(phone: string, conv: Conversation): Promise<ContactContext> {
@@ -348,7 +374,8 @@ export async function contactContext(phone: string, conv: Conversation): Promise
   for (const org of owned) {
     const [{ count }] = await db.select({ count: sql<number>`count(*)` }).from(schema.members)
       .where(eq(schema.members.orgId, org.id)) as [{ count: number }];
-    const owners = await db.select({ userId: schema.orgMemberships.userId }).from(schema.orgMemberships)
+    const owners = await db.select({ userId: schema.orgMemberships.userId, name: schema.users.name }).from(schema.orgMemberships)
+      .innerJoin(schema.users, eq(schema.users.id, schema.orgMemberships.userId))
       .where(and(eq(schema.orgMemberships.orgId, org.id), eq(schema.orgMemberships.role, "owner")));
     const uploads = await db.select({ id: schema.dataUploads.id, status: schema.dataUploads.status, createdAt: schema.dataUploads.createdAt, result: schema.dataUploads.result, message: schema.dataUploads.message })
       .from(schema.dataUploads).where(eq(schema.dataUploads.orgId, org.id))
@@ -357,6 +384,7 @@ export async function contactContext(phone: string, conv: Conversation): Promise
       orgId: org.id,
       name: org.name,
       type: org.type,
+      ownerName: owners.find(o => o.userId !== setupUser.id)?.name ?? null,
       members: Number(count),
       ownerHasLoggedIn: owners.some(o => o.userId !== setupUser.id),
       autoReminders: !!org.autoReminders,

@@ -17,5 +17,5 @@
 const { currentOrg } = useOrg();
 const { whatsappLink, helpMessage } = useSupport();
 
-const link = computed(() => whatsappLink(helpMessage(currentOrg.value?.name)));
+const link = computed(() => whatsappLink(helpMessage(currentOrg.value?.name, currentOrg.value?.slug)));
 </script>

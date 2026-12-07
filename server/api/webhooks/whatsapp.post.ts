@@ -99,6 +99,7 @@ export default defineEventHandler(async (event) => {
         // complaints skip the AI and go to the admin; anything the AI may not
         // answer (switched off, handed over, admin talking to them) emails the
         // admin as before.
+        await linkChatFromHelpButton(phone, body);
         const conv = await getConversation(phone);
         const blocked = (await isAutoReplyOn()) ? blockedReason(conv, await chatTimes(phone)) : "auto-reply is off";
         if (!blocked) {
