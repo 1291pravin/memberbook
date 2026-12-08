@@ -43,7 +43,7 @@
                   Download {{ f.label }}
                 </a>
               </div>
-              <p class="mt-3 text-sm text-slate-600">Free, no sign-up. One A4 page.</p>
+              <p class="mt-3 text-sm text-slate-600">Free, no sign-up.{{ guide.downloads.files.some(f => f.kind === "pdf") ? " One A4 page." : "" }}</p>
               <NuxtLink v-if="guide.downloads.tool" :to="guide.downloads.tool.href" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-primary-50 px-3 py-2.5 text-sm font-semibold text-primary-800 hover:bg-primary-100">
                 {{ guide.downloads.tool.label }}
                 <span aria-hidden="true">→</span>
@@ -115,6 +115,7 @@ const route = useRoute();
 const config = useRuntimeConfig();
 const appUrl = config.public.appUrl || "https://memberbook.in";
 const slug = route.params.slug as string;
+const { trackCtaClick } = useAnalytics();
 
 const found = getGuide(slug);
 if (!found) {
@@ -131,8 +132,9 @@ const setupLink = computed(() => setupHref(`Hi MemberBook team, I read "${guide.
 
 const pageUrl = `${appUrl}/guides/${slug}`;
 
-function onDownload(kind: "pdf" | "word") {
+function onDownload(kind: "pdf" | "word" | "excel") {
   if (slug === "gym-membership-form-format") trackFormToolEvent(kind === "pdf" ? "blank_pdf" : "blank_word");
+  else trackCtaClick(`download_${slug}_${kind}`);
 }
 
 useSeoMeta({
