@@ -58,3 +58,10 @@ Names and numbers in scenes are illustrations, never customer claims.
   Pravin's Chrome (raw GitHub URL + DataTransfer trick, see the social-marketing notes).
   API uploads stay private until Google audits the app.
 - If the browser is offline, mark the episode `queued` in the log and post it next run.
+
+## Tappable path (Pravin, 8 Dec 2026)
+Nobody types a URL from a video, so every episode must point to a tap:
+- The CTA scene shows "Tap the link in our bio" (Instagram) / "Tap @MemberBook for the link" (YouTube) under the URL pill.
+- The CTA's last spoken line must say the link is in the profile, e.g. "लिंक प्रोफ़ाइल में है, आज ही फ्री में शुरू करो।"
+- Instagram caption: "👉 Tap the link in our bio (@memberbook.in)". Instagram bio link = memberbook.in/ig/home.
+- YouTube: put https://memberbook.in/yt/<page> first in the description, and when Chrome is online also add it as a pinned comment and set the Short's "Related video" to the demo video.
