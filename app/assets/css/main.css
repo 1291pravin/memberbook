@@ -523,61 +523,150 @@ h1, h2, h3, h4, h5, h6 {
 .compare-card--after li::before { content: "\2713"; background: var(--accent); color: var(--paper); }
 @media (max-width: 760px) { .compare-grid { grid-template-columns: 1fr; } }
 
-/* Admin panel: "Clear" look. Light, neutral greys, one blue accent.
-   Scoped to .admin-shell so merchant screens keep their own theme. */
+/* Admin panel: "Night" look (Dec 2026). Dark graphite surfaces, Lagoon teal accent.
+   Scoped to .admin-shell so merchant screens keep their own light theme.
+   Tailwind 4 utilities read colour variables, so the light pages turn dark by
+   remapping the scales here: slate (and the tint colours) are flipped, so
+   "-50" is a dark tint and "-800" is a light ink. */
+html.admin-dark, html.admin-dark body { background: #0B0F14; }
 .admin-shell {
-  --admin-bg: #F6F7F9;
-  --admin-surface: #FFFFFF;
-  --admin-subtle: #F9FAFB;
-  --admin-line: #E4E7EC;
-  --admin-line-soft: #F2F4F7;
-  --admin-ink: #101828;
-  --admin-text: #344054;
-  --admin-muted: #475467;
-  --admin-accent: #1F4FD1;
-  --admin-accent-strong: #173DA6;
-  --admin-accent-soft: #EEF3FF;
+  --admin-bg: #0B0F14;
+  --admin-surface: #121821;
+  --admin-raised: #18202B;
+  --admin-subtle: #151C26;
+  --admin-line: #243040;
+  --admin-line-soft: #1C2532;
+  --admin-ink: #F1F5F9;
+  --admin-text: #CBD5E1;
+  --admin-muted: #94A3B8;
+  --admin-accent: #2DD4BF;
+  --admin-accent-strong: #5EEAD4;
+  --admin-accent-solid: #0F8378;
+  --admin-accent-soft: rgba(45, 212, 191, 0.12);
 
-  /* Remap the brand scale to blue inside the admin panel. */
-  --color-primary-50: #EEF3FF;
-  --color-primary-100: #DCE6FE;
-  --color-primary-200: #B9CCFD;
-  --color-primary-300: #8AA9F8;
-  --color-primary-400: #5A82EE;
-  --color-primary-500: #3563E0;
-  --color-primary-600: #1F4FD1;
-  --color-primary-700: #173DA6;
+  --color-white: #FFFFFF;
+  --color-slate-50: #151C26;
+  --color-slate-100: #1C2532;
+  --color-slate-200: #243040;
+  --color-slate-300: #33425A;
+  --color-slate-400: #64748B;
+  --color-slate-500: #8A99AD;
+  --color-slate-600: #A3B1C2;
+  --color-slate-700: #C3CDD9;
+  --color-slate-800: #DCE3EB;
+  --color-slate-900: #F1F5F9;
+
+  --color-primary-50: #0F2A2A;
+  --color-primary-100: #133634;
+  --color-primary-200: #1A4D49;
+  --color-primary-300: #2A7069;
+  --color-primary-400: #2DD4BF;
+  --color-primary-500: #14B8A6;
+  --color-primary-600: #0F8378;
+  --color-primary-700: #5EEAD4;
+  --color-primary-800: #99F6E4;
+  --color-primary-900: #CCFBF1;
+
+  --color-red-50: #2A1417;
+  --color-red-100: #3A181C;
+  --color-red-200: #5C252B;
+  --color-red-500: #F0565B;
+  --color-red-600: #E5484D;
+  --color-red-700: #FF9599;
+  --color-red-800: #FFB8BA;
+  --color-green-50: #0F2419;
+  --color-green-100: #123020;
+  --color-green-200: #1C4A31;
+  --color-green-600: #2FB26A;
+  --color-green-700: #6EE7A0;
+  --color-green-800: #A7F3C4;
+  --color-emerald-50: #0D2620;
+  --color-emerald-100: #11342B;
+  --color-emerald-200: #17513F;
+  --color-emerald-600: #22B07D;
+  --color-emerald-700: #5EE9B5;
+  --color-emerald-800: #8EF0C6;
+  --color-amber-50: #29200F;
+  --color-amber-100: #382B12;
+  --color-amber-200: #594419;
+  --color-amber-500: #F5A524;
+  --color-amber-600: #F5A524;
+  --color-amber-700: #FBBF5A;
+  --color-amber-800: #FCD38A;
+  --color-amber-900: #FDE2B0;
+  --color-sky-50: #0E2230;
+  --color-sky-100: #112D40;
+  --color-sky-500: #38BDF8;
+  --color-sky-700: #7DD3FC;
+  --color-sky-800: #A5E1FC;
+  --color-violet-50: #1E1733;
+  --color-violet-100: #2A1F47;
+  --color-violet-700: #B4A3FB;
+  --color-violet-800: #C4B5FD;
+  --color-violet-900: #DDD6FE;
+  --color-blue-50: #0F1D33;
+  --color-blue-700: #93B4FF;
 
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "tnum" 1, "cv11" 1;
-  color: var(--admin-ink);
+  color: var(--admin-text);
   background: var(--admin-bg);
+  color-scheme: dark;
 }
-.admin-shell h1, .admin-shell h2, .admin-shell h3 { font-family: inherit; }
-.admin-shell h1 { letter-spacing: -0.01em; }
+.admin-shell * { --tw-ring-offset-color: var(--admin-bg); }
+.admin-shell h1, .admin-shell h2, .admin-shell h3 { font-family: inherit; color: var(--admin-ink); }
+.admin-shell h1 { letter-spacing: -0.015em; }
+.admin-shell ::selection { background: rgba(45, 212, 191, 0.35); color: #fff; }
 
-.admin-sidebar { background: var(--admin-surface); border-color: var(--admin-line); }
-.admin-logo { background: var(--admin-accent); color: #fff; }
+.admin-sidebar { background: #0E131A; border-color: var(--admin-line-soft); }
+.admin-logo { background: var(--admin-accent-solid); color: #fff; }
 .admin-muted { color: var(--admin-muted); }
-.admin-nav-link { color: var(--admin-text); transition: background-color .15s, color .15s; }
-.admin-nav-link:hover { background: var(--admin-line-soft); color: var(--admin-ink); }
+.admin-nav-link { color: var(--admin-muted); transition: background-color .15s, color .15s; }
+.admin-nav-link:hover { background: var(--admin-raised); color: var(--admin-ink); }
 .admin-nav-link--active,
-.admin-nav-link--active:hover { background: var(--admin-accent-soft); color: var(--admin-accent); font-weight: 600; }
+.admin-nav-link--active:hover { background: var(--admin-accent-soft); color: var(--admin-accent-strong); font-weight: 600; }
+.admin-nav-group { color: #64748B; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 
-/* Calm surfaces: hairline borders, no drop shadows. */
+/* Mobile bottom tab bar. */
+.admin-tabbar { background: rgba(11, 15, 20, 0.92); border-top: 1px solid var(--admin-line-soft); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding-bottom: env(safe-area-inset-bottom); }
+.admin-tab { color: #7C8BA0; }
+.admin-tab--active { color: var(--admin-accent-strong); }
+.admin-sheet { background: var(--admin-raised); border: 1px solid var(--admin-line); }
+
+/* Surfaces: white cards become raised graphite with hairline borders, no shadows. */
+.admin-shell .bg-white { background-color: var(--admin-surface); }
+.admin-shell .hover\:bg-white:hover { background-color: var(--admin-raised); }
 .admin-shell .bg-slate-50 { background-color: var(--admin-subtle); }
-.admin-shell .rounded-xl { border-radius: 10px; }
+.admin-shell .rounded-xl { border-radius: 14px; }
 .admin-shell .border-slate-200\/80,
 .admin-shell .border-slate-200 { border-color: var(--admin-line); }
 .admin-shell .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
 .admin-shell .border-slate-100 { border-color: var(--admin-line-soft); }
 .admin-shell .shadow-sm,
+.admin-shell .shadow,
+.admin-shell .shadow-md,
+.admin-shell .shadow-lg,
 .admin-shell .hover\:shadow-md:hover,
 .admin-shell .hover\:shadow-sm:hover,
-.admin-shell .hover\:shadow-primary-500\/25:hover { box-shadow: none; }
+.admin-shell .hover\:shadow-primary-500\/25:hover,
+.admin-shell .hover\:shadow-danger-500\/25:hover { box-shadow: none; }
 
-.admin-shell .rounded-lg { border-radius: 8px; }
+.admin-shell .rounded-lg { border-radius: 9px; }
 .admin-shell .rounded-md { border-radius: 6px; }
+
+/* Accent text that sits on the dark background. */
+.admin-shell .text-primary-600 { color: var(--admin-accent); }
+.admin-shell .hover\:bg-primary-700:hover { background-color: #0C6E65; }
+.admin-shell .bg-primary-600 { background-color: var(--admin-accent-solid); }
+.admin-shell .text-white { color: #fff; }
+
+/* Form fields: dark wells. */
+.admin-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.admin-shell select,
+.admin-shell textarea { background-color: var(--admin-bg); color: var(--admin-ink); border-color: var(--color-slate-300); }
+.admin-shell input::placeholder, .admin-shell textarea::placeholder { color: #6B7A90; }
+.admin-shell input[type="checkbox"], .admin-shell input[type="radio"] { accent-color: var(--admin-accent-solid); }
+.admin-shell option { background: var(--admin-raised); color: var(--admin-ink); }
 
 /* Let charts and wide tables shrink and scroll inside their card. */
 .admin-shell .grid > * { min-width: 0; }
@@ -588,11 +677,27 @@ h1, h2, h3, h4, h5, h6 {
 /* Tables: quiet sentence-case headers on a subtle band. */
 .admin-shell thead { text-transform: none; color: var(--admin-muted); }
 .admin-shell thead th { font-weight: 500; background: var(--admin-subtle); }
+.admin-shell tbody tr:hover { background: rgba(148, 163, 184, 0.04); }
 
-/* Secondary buttons: white with a border instead of a grey fill. */
-.admin-shell button.bg-slate-100 { background: #fff; box-shadow: inset 0 0 0 1px #D0D5DD; }
-.admin-shell button.bg-slate-100:hover { background: var(--admin-subtle); }
+/* Secondary buttons: outlined on the dark surface. */
+.admin-shell button.bg-slate-100 { background: transparent; box-shadow: inset 0 0 0 1px var(--color-slate-300); color: var(--admin-ink); }
+.admin-shell button.bg-slate-100:hover { background: var(--admin-raised); }
 .admin-shell .focus\:ring-primary-500:focus { --tw-ring-color: var(--admin-accent); }
+
+/* Pre/code blocks and scrollbars. */
+.admin-shell pre { color: var(--admin-text); }
+.admin-shell ::-webkit-scrollbar { width: 10px; height: 10px; }
+.admin-shell ::-webkit-scrollbar-thumb { background: #263241; border-radius: 10px; border: 2px solid var(--admin-bg); }
+.admin-shell ::-webkit-scrollbar-track { background: transparent; }
+
+.admin-shell { --color-danger-50: #2A1417; --color-danger-100: #3A181C; --color-danger-700: #FF9599; }
+.admin-shell .text-\[\#128C4B\] { color: #4ADE80; }
+
+/* Home helpers. */
+.admin-kpi { background: var(--admin-surface); border: 1px solid var(--admin-line); border-radius: 14px; }
+.admin-glow { background: radial-gradient(120% 140% at 0% 0%, rgba(45, 212, 191, 0.16) 0%, rgba(45, 212, 191, 0) 55%), var(--admin-surface); }
+.admin-up { color: #6EE7A0; }
+.admin-down { color: #FF9599; }
 
 /* Circle brand helpers */
 .serif-accent { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }

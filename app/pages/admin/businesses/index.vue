@@ -58,7 +58,50 @@
     </div>
 
     <div v-else-if="data" class="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div class="overflow-x-auto">
+      <!-- Phone: one card per business -->
+      <ul class="divide-y divide-slate-100 md:hidden">
+        <li v-for="b in rows" :key="b.id">
+          <NuxtLink :to="`/admin/businesses/${b.id}`" class="block px-4 py-3.5 hover:bg-slate-50">
+            <div class="flex items-start gap-3">
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-semibold text-slate-900">{{ b.name }}</p>
+                <p class="truncate text-xs text-slate-600">
+                  <span class="capitalize">{{ b.type }}</span> · {{ b.ownerName || (b.heldBySetup ? "Held by us" : "No owner") }} · joined {{ formatDate(b.createdAt) }}
+                </p>
+              </div>
+              <span class="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-800">
+                <span class="h-2 w-2 rounded-full" :class="HEALTH_META[b.health].dot" aria-hidden="true" />
+                {{ HEALTH_META[b.health].label }}
+              </span>
+            </div>
+            <div class="mt-2 grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <p class="text-slate-600">Members</p>
+                <p class="font-semibold tabular-nums text-slate-900">{{ formatNumber(b.realMembers) }}</p>
+              </div>
+              <div>
+                <p class="text-slate-600">Last active</p>
+                <p class="font-semibold text-slate-900">{{ ago(b.lastActiveAt) }}</p>
+              </div>
+              <div>
+                <p class="text-slate-600">Recorded 30d</p>
+                <p class="font-semibold tabular-nums text-slate-900">{{ formatRupees(b.collected30) }}</p>
+              </div>
+            </div>
+            <p v-if="b.setupHelpAskedAt && !b.setupHelpHandledAt" class="mt-1.5 text-xs font-medium text-red-700">Wants setup help</p>
+            <p v-else-if="b.lastUploadStatus === 'failed'" class="mt-1.5 text-xs font-medium text-red-700">Upload failed</p>
+            <p v-else-if="b.claimsWaiting" class="mt-1.5 text-xs font-medium text-amber-700">{{ b.claimsWaiting }} payment claims to confirm</p>
+            <p v-else-if="!b.upiSet && b.realMembers" class="mt-1.5 text-xs font-medium text-amber-700">No UPI ID</p>
+            <p v-if="b.followUpOn" class="mt-1 text-xs" :class="b.followUpOn <= todayIso ? 'font-medium text-red-700' : 'text-slate-600'">
+              Follow up {{ b.followUpOn <= todayIso ? (b.followUpOn === todayIso ? "today" : `since ${formatDate(b.followUpOn)}`) : formatDate(b.followUpOn) }}
+            </p>
+          </NuxtLink>
+        </li>
+        <li v-if="!rows.length" class="px-4 py-10 text-center text-sm text-slate-600">
+          No businesses match. Try another filter or clear the search.
+        </li>
+      </ul>
+      <div class="hidden overflow-x-auto md:block">
         <table class="min-w-full text-left text-sm">
           <thead>
             <tr>

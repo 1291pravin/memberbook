@@ -286,7 +286,7 @@ const chartData = computed(() => {
   return {
     labels: rows.map(r => formatDateLabel(r.date, "daily")),
     datasets: values.some(v => v > 0)
-      ? [{ label: currentSeries.value.label, data: values, backgroundColor: "#1F4FD1", borderRadius: 3, maxBarThickness: 18 }]
+      ? [{ label: currentSeries.value.label, data: values, backgroundColor: "#14B8A6", borderRadius: 3, maxBarThickness: 18 }]
       : [],
   };
 });
@@ -294,8 +294,8 @@ const chartOptions = computed(() => ({
   ...baseOptions,
   plugins: { ...baseOptions.plugins, legend: { display: false } },
   scales: {
-    x: { grid: { display: false }, ticks: { color: "#475467", font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
-    y: { grid: { color: "rgba(0,0,0,0.05)" }, ticks: { color: "#475467", font: { size: 11 }, precision: 0 }, beginAtZero: true },
+    x: { grid: { display: false }, ticks: { color: "#94A3B8", font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
+    y: { grid: { color: "rgba(148,163,184,0.12)" }, ticks: { color: "#94A3B8", font: { size: 11 }, precision: 0 }, beginAtZero: true },
   },
 }));
 
