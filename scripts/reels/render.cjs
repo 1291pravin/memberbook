@@ -8,7 +8,9 @@ const path = require('path');
   const [, , work, variant, out, mode, ...rest] = process.argv;
   const SPEC = JSON.parse(fs.readFileSync(path.join(work, 'spec.json'), 'utf8'));
   const TM = JSON.parse(fs.readFileSync(path.join(work, 'timing.json'), 'utf8'));
-  const b = await chromium.launch();
+  // The project's Playwright may not match the preinstalled browser build: fall back to the shared one.
+  const shared = '/opt/pw-browsers/chromium';
+  const b = await chromium.launch(fs.existsSync(shared) && !fs.existsSync(chromium.executablePath()) ? { executablePath: shared } : {});
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
