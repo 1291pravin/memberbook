@@ -10,6 +10,8 @@ export interface FrontDeskEmailInput {
   lead: { id: number; businessName: string; contactName?: string | null; token: string };
   bot: { code: string; businessName: string; businessType: string; city?: string | null; waLink: string };
   samples: { q: string; a: string }[];
+  /** The one follow-up, about a week after the first email: shorter, one sample answer. */
+  followUp?: boolean;
 }
 
 const FONT = "font-family:'Plus Jakarta Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
@@ -19,25 +21,35 @@ const MUTED = "#475569";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function frontDeskEmail({ appUrl, lead, bot, samples }: FrontDeskEmailInput) {
+export function frontDeskEmail({ appUrl, lead, bot, samples, followUp = false }: FrontDeskEmailInput) {
   const isLibrary = bot.businessType === "library";
   const people = isLibrary ? "students" : "students and parents";
   const first = (lead.contactName || "").trim().split(/\s+/)[0];
   const greeting = first ? `Hi ${first},` : `Hello ${bot.businessName} team,`;
-  const demoUrl = `${appUrl}/try/${bot.code}?utm_source=email&utm_medium=cold-email&utm_campaign=front-desk-${bot.businessType}&utm_content=demo&mb_lead=${lead.id}`;
+  const demoUrl = `${appUrl}/try/${bot.code}?utm_source=email&utm_medium=cold-email&utm_campaign=front-desk-${bot.businessType}&utm_content=${followUp ? "follow-up" : "demo"}&mb_lead=${lead.id}`;
   const unsubscribeUrl = `${appUrl}/unsubscribe/${lead.token}`;
-  const chat = samples.slice(0, 3);
+  const chat = samples.slice(0, followUp ? 1 : 3);
 
-  const subject = `We built a WhatsApp assistant for ${bot.businessName}`;
-  const preheader = `It answers ${people} on WhatsApp from your website, in Hindi, English or Hinglish. Try it in one tap.`;
-  const intro = `We read ${bot.businessName}'s website and set up a WhatsApp assistant that answers enquiries from ${people}, day and night, in Hindi, English or Hinglish. These are real answers it gave in our tests:`;
+  const subject = followUp
+    ? `Your WhatsApp assistant for ${bot.businessName} is still ready`
+    : `We built a WhatsApp assistant for ${bot.businessName}`;
+  const preheader = followUp
+    ? `One tap to try it. It answers ${people} from your website, day and night.`
+    : `It answers ${people} on WhatsApp from your website, in Hindi, English or Hinglish. Try it in one tap.`;
+  const intro = followUp
+    ? `Last week we wrote about the WhatsApp assistant we set up for ${bot.businessName}. It's still ready for you to try. It answers ${people} from your website, day and night, in Hindi, English or Hinglish. One real answer from our tests:`
+    : `We read ${bot.businessName}'s website and set up a WhatsApp assistant that answers enquiries from ${people}, day and night, in Hindi, English or Hinglish. These are real answers it gave in our tests:`;
   const tryIt = `Try it yourself: tap the button and ask what a ${isLibrary ? "student" : "parent"} would ask.`;
-  const how = [
+  const how = followUp ? [
+    "It only says what your website says, and hands anything else to your team.",
+  ] : [
     "It only says what your website says. It never makes up a fee or a promise.",
     "If it doesn't know, it says your team will reply, and saves the enquiry for you.",
     "Send us your latest fees and timings and it answers those too.",
   ];
-  const closing = "It's free to try. If you'd like it for your centre, just reply to this email.";
+  const closing = followUp
+    ? "This is our last email about it. If you'd like it for your centre, just reply."
+    : "It's free to try. If you'd like it for your centre, just reply to this email.";
   const footer = `You're getting this because ${bot.businessName}'s email is listed publicly. Don't want emails from MemberBook? Unsubscribe: ${unsubscribeUrl}`;
 
   const text = [
