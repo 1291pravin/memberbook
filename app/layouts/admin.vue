@@ -151,7 +151,8 @@ const ICONS = {
   home: "M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5h4v5",
   inbox: "M4 4h16v12H8l-4 4z",
   businesses: "M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4",
-  visitors: "M3 17l5-5 4 4 8-8M15 8h5v5",
+  visitors: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  traffic: "M3 17l5-5 4 4 8-8M15 8h5v5",
   outreach: "M3 6h18v12H3zM3 6l9 7 9-7",
   usage: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   setup: "M14 3v5h5M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM9 14l2 2 4-4",
@@ -177,6 +178,7 @@ const groups = [
   {
     label: "Growth",
     items: [
+      { to: "/admin/traffic", label: "Traffic", icon: ICONS.traffic },
       { to: "/admin/analytics", label: "Visitors", icon: ICONS.visitors },
       { to: "/admin/outreach", label: "Cold email", icon: ICONS.outreach },
       { to: "/admin/usage", label: "Usage", icon: ICONS.usage },
@@ -188,10 +190,11 @@ const tabs: Array<{ to: string; label: string; short?: string; icon: string }> =
   { to: "/admin/today", label: "Home", icon: ICONS.home },
   { to: "/admin/inbox", label: "Inbox", icon: ICONS.inbox },
   { to: "/admin/businesses", label: "Businesses", short: "Clients", icon: ICONS.businesses },
-  { to: "/admin/analytics", label: "Visitors", icon: ICONS.visitors },
+  { to: "/admin/traffic", label: "Traffic", icon: ICONS.traffic },
 ];
 
 const moreItems = [
+  { to: "/admin/analytics", label: "Visitors", hint: "Sources, funnel", icon: ICONS.visitors },
   { to: "/admin/setup", label: "Set up", hint: "Uploads to load", icon: ICONS.setup },
   { to: "/admin/services", label: "Plans & add-ons", hint: "Bills, websites", icon: ICONS.addons },
   { to: "/admin/outreach", label: "Cold email", hint: "Leads, sends", icon: ICONS.outreach },
