@@ -18,7 +18,8 @@ async function safe<T>(fn: () => Promise<T>, ms = 6000): Promise<T | null> {
       new Promise<null>(resolve => setTimeout(() => resolve(null), ms)),
     ]);
   }
-  catch {
+  catch (err) {
+    console.error("[admin pulse]", err);
     return null;
   }
 }
@@ -37,7 +38,7 @@ export default defineEventHandler(async (event) => {
   const monthStart = monthStartIST();
   const excluded = WATCH_EXCLUDED_ORGS;
 
-  const [visitDays, sources7, signupRows, planRows, billRows, reminderRows, outreach, watch, gsc] = await Promise.all([
+  const [visitDays, sources7, signupRows, planRows, billRows, reminderRows, outreach, watch, gsc, number] = await Promise.all([
     safe(() => db.all(sql`
       SELECT day, COUNT(DISTINCT visitor_id) AS visitors,
         SUM(CASE WHEN is_landing = 1 THEN 1 ELSE 0 END) AS visits
@@ -100,6 +101,7 @@ export default defineEventHandler(async (event) => {
           return { clicks, impressions, prevClicks, through: end };
         })
       : Promise.resolve(null),
+    safe(() => getNumberQuality(), 5000),
   ]);
 
   // Site visitors: 14 days, so this week can be compared with last.
@@ -137,14 +139,18 @@ export default defineEventHandler(async (event) => {
     .map((r) => {
       const paidUntil = str(r.paid_until);
       const trialEndsOn = str(r.trial_ends_on);
-      const paying = Boolean(paidUntil && paidUntil >= today);
-      const inTrial = !paying && Boolean(trialEndsOn && trialEndsOn >= today);
+      // paid_until also covers the free trial (it is set to the trial's end), so a
+      // business only counts as paying once paid_until runs past the trial.
+      const paidPastTrial = Boolean(paidUntil && paidUntil >= today && (!trialEndsOn || paidUntil > trialEndsOn));
+      const inTrial = Boolean(trialEndsOn && trialEndsOn >= today);
+      const paying = paidPastTrial;
       const yearly = r.billing_cycle === "yearly";
       return {
         orgId: num(r.org_id),
         name: String(r.name ?? ""),
         plan: r.add_on === "pro" ? "Pro" : "Autopilot",
         state: paying ? "paying" as const : inTrial ? "trial" as const : "lapsed" as const,
+        paidAhead: paying && inTrial,
         trialEndsOn,
         paidUntil,
         monthly: Math.round(num(r.price) / (yearly ? 12 : 1)),
@@ -155,8 +161,14 @@ export default defineEventHandler(async (event) => {
   const bills = (billRows ?? []).filter(b => !excluded.includes(num(b.org_id)));
   const r0 = reminderRows?.[0] ?? {};
 
+  // Parts that failed or timed out, so the page can say so instead of showing zeros.
+  const failed = Object.entries({ visitors: visitDays, sources: sources7, signups: signupRows, plans: planRows, bills: billRows, reminders: reminderRows, outreach, autopilot: watch })
+    .filter(([, v]) => v === null)
+    .map(([k]) => k);
+
   return {
     today,
+    failed,
     growth: {
       visitors7,
       visitorsPrev7,
@@ -190,6 +202,8 @@ export default defineEventHandler(async (event) => {
         tapped7: num(r0.tapped7),
       },
       outreach,
+      // MemberBook's WhatsApp number in Meta: GREEN/YELLOW/RED quality and daily limit tier.
+      number,
     },
   };
 });

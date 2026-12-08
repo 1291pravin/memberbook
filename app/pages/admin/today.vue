@@ -30,6 +30,10 @@
       Could not load today's list.
     </div>
 
+    <div v-if="pulse?.failed.length" class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+      Some numbers didn't load ({{ pulse.failed.join(", ") }}), so they may show as zero. Tap refresh to try again.
+    </div>
+
     <!-- Headline numbers -->
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <NuxtLink
@@ -295,7 +299,12 @@
             </ul>
             <p v-else-if="pulse.autopilot.status" class="mt-3 text-sm text-slate-600">No stuck owners or errors found.</p>
 
-            <div class="mt-4 grid grid-cols-2 gap-3">
+            <div v-if="pulse.autopilot.number" class="mt-4 flex items-center gap-2.5 rounded-lg bg-slate-50 px-3 py-2.5 text-sm">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="QUALITY[pulse.autopilot.number.quality ?? '']?.dot ?? 'bg-slate-400'" aria-hidden="true" />
+              <span class="flex-1 text-slate-800">WhatsApp number quality: <span class="font-semibold" :class="QUALITY[pulse.autopilot.number.quality ?? '']?.text ?? 'text-slate-700'">{{ QUALITY[pulse.autopilot.number.quality ?? '']?.label ?? (pulse.autopilot.number.quality || "Unknown") }}</span></span>
+              <span v-if="pulse.autopilot.number.tier" class="shrink-0 text-xs text-slate-600">{{ tierLabel(pulse.autopilot.number.tier) }}</span>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-3">
               <div class="rounded-lg bg-slate-50 p-3">
                 <p class="text-xs text-slate-600">WhatsApp reminders, 7 days</p>
                 <p class="mt-1 text-xl font-semibold text-slate-900">{{ formatNumber(pulse.autopilot.reminders.sent7) }}</p>
@@ -459,6 +468,7 @@ const todayLabel = computed(() =>
 
 interface PulseData {
   today: string;
+  failed: string[];
   growth: {
     visitors7: number;
     visitorsPrev7: number;
@@ -487,6 +497,7 @@ interface PulseData {
     issues: Array<{ id: string; severity: "high" | "medium" | "low"; title: string; count: number }>;
     reminders: { sent7: number; delivered7: number; failed7: number; tapped7: number };
     outreach: { enabled: boolean; dailyCap: number; sentToday: number; counts: Record<string, number> } | null;
+    number: { quality: string | null; tier: string | null; status: string | null } | null;
   };
 }
 
@@ -511,6 +522,16 @@ function refreshAll() {
 }
 
 const { formatDate } = useAdmin();
+const QUALITY: Record<string, { label: string; dot: string; text: string }> = {
+  GREEN: { label: "High", dot: "bg-green-600", text: "text-green-700" },
+  YELLOW: { label: "Medium", dot: "bg-amber-500", text: "text-amber-700" },
+  RED: { label: "Low", dot: "bg-red-600", text: "text-red-700" },
+};
+function tierLabel(tier: string) {
+  const m = /^TIER_(\d+)(K?)$/.exec(tier);
+  if (m) return `${m[1]}${m[2]} chats/day`;
+  return tier === "TIER_UNLIMITED" ? "Unlimited" : tier.replace(/_/g, " ").toLowerCase();
+}
 const AUTOPILOT_WORD = { green: "healthy", amber: "has warnings", red: "needs a fix" } as const;
 const AUTOPILOT_LABEL = { green: "Healthy", amber: "Warnings", red: "Needs a fix" } as const;
 const statusDot = computed(() => ({ green: "bg-green-600", amber: "bg-amber-500", red: "bg-red-600" }[pulse.value?.autopilot.status ?? "green"] ?? "bg-slate-400"));

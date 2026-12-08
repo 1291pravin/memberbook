@@ -84,14 +84,15 @@
           <div ref="scroller" class="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4">
             <template v-for="m in thread.messages" :key="m.id">
               <div v-if="m.direction === 'note'" class="flex justify-center">
-                <p class="max-w-[90%] whitespace-pre-wrap rounded-full bg-slate-200 px-3 py-1 text-center text-xs text-slate-700">
-                  {{ m.body }} &middot; {{ formatTime(m.createdAt) }}
-                </p>
+                <p
+                  class="max-w-[92%] whitespace-pre-wrap border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-slate-700"
+                  :class="m.body.length > 80 || m.body.includes('\n') ? 'rounded-lg text-left' : 'rounded-full text-center'"
+                >{{ m.body }}<span class="text-slate-500"> &middot; {{ formatTime(m.createdAt) }}</span></p>
               </div>
               <div v-else class="flex" :class="m.direction === 'out' ? 'justify-end' : 'justify-start'">
                 <div
-                  class="max-w-[85%] break-words rounded-lg px-3 py-2 text-sm shadow-sm"
-                  :class="m.direction === 'out' ? 'bg-primary-50 text-slate-800' : 'bg-white text-slate-800'"
+                  class="max-w-[85%] break-words rounded-lg border px-3 py-2 text-sm"
+                  :class="m.direction === 'out' ? 'border-primary-100 bg-primary-50 text-slate-800' : 'border-slate-200 bg-white text-slate-800'"
                 >
                   <p v-if="m.subject" class="mb-1 text-xs font-semibold text-slate-700">{{ m.subject }}</p>
                   <p class="whitespace-pre-wrap">{{ m.body }}</p>
