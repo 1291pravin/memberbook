@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-semibold text-slate-900">Outreach</h1>
+      <h1 class="text-2xl font-semibold text-slate-900">Cold email</h1>
       <p class="mt-1 text-sm text-slate-600">
         Cold emails to gyms, libraries and coaching centres, sent from support@memberbook.in at 9 AM IST.
       </p>

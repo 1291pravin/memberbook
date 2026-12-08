@@ -1,11 +1,11 @@
 <template>
-  <div class="admin-shell flex min-h-[80vh] items-center px-4 py-10">
+  <div class="admin-shell admin-glow flex min-h-screen items-center px-4 py-10">
     <div class="mx-auto w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
       <div class="mb-6 flex items-center gap-2.5">
-        <span class="admin-logo flex h-8 w-8 items-center justify-center rounded-md text-sm font-bold">M</span>
+        <BrandMark :size="34" />
         <div>
-          <h1 class="text-lg font-semibold text-slate-900">Admin login</h1>
-          <p class="text-xs text-slate-600">MemberBook</p>
+          <h1 class="text-lg font-semibold text-slate-900">MemberBook control room</h1>
+          <p class="text-xs text-slate-600">Admin login</p>
         </div>
       </div>
 
@@ -33,10 +33,14 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ layout: "default" });
+definePageMeta({ layout: false });
 
 useSeoMeta({
   robots: "noindex, nofollow",
+});
+useHead({
+  htmlAttrs: { class: "admin-dark" },
+  meta: [{ name: "theme-color", content: "#0B0F14", key: "theme-color" }],
 });
 
 const route = useRoute();

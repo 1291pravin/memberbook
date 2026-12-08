@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-semibold text-slate-900">Add-ons</h1>
+      <h1 class="text-2xl font-semibold text-slate-900">Plans &amp; add-ons</h1>
       <p class="mt-1 max-w-2xl text-sm text-slate-600">
         Website drafts to check, the work queue for the hourly delivery routine, bills to verify, and per-business
         switches for add-ons that aren't open to everyone yet.

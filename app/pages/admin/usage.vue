@@ -460,14 +460,14 @@ function visitSummary(activeDays: number, lastSeen: string | null) {
   return `Used on ${n} ${n === 1 ? "day" : "days"}, last seen ${formatDate(lastSeen)}`;
 }
 
-const { colors, baseOptions, formatDateLabel } = useCharts();
+const { baseOptions, formatDateLabel } = useCharts();
 
 const activitySeries = [
-  { key: "organizations", label: "Orgs", color: "#1F4FD1", alpha: "rgba(31, 79, 209, 0.08)" },
-  { key: "members", label: "Members", color: colors.green, alpha: colors.greenAlpha },
-  { key: "payments", label: "Payments", color: colors.blue, alpha: colors.blueAlpha },
-  { key: "checkIns", label: "Check-ins", color: colors.purple, alpha: colors.purpleAlpha },
-  { key: "inquiries", label: "Inquiries", color: colors.amber, alpha: colors.amberAlpha },
+  { key: "organizations", label: "Orgs", color: "#2DD4BF", alpha: "rgba(45, 212, 191, 0.10)" },
+  { key: "members", label: "Members", color: "#6EE7A0", alpha: "rgba(110, 231, 160, 0.10)" },
+  { key: "payments", label: "Payments", color: "#38BDF8", alpha: "rgba(56, 189, 248, 0.10)" },
+  { key: "checkIns", label: "Check-ins", color: "#C4B5FD", alpha: "rgba(196, 181, 253, 0.10)" },
+  { key: "inquiries", label: "Inquiries", color: "#FBBF5A", alpha: "rgba(251, 191, 90, 0.10)" },
 ] as const;
 
 const activeSeries = ref<Record<string, boolean>>({
@@ -503,17 +503,18 @@ const activityChartData = computed(() => ({
 const timeAxisOptions = {
   x: {
     grid: { display: false },
-    ticks: { color: "#6B7280", font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
+    ticks: { color: "#94A3B8", font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
   },
   y: {
-    grid: { color: "rgba(0, 0, 0, 0.05)" },
-    ticks: { color: "#6B7280", font: { size: 11 }, precision: 0 },
+    grid: { color: "rgba(148, 163, 184, 0.12)" },
+    ticks: { color: "#94A3B8", font: { size: 11 }, precision: 0 },
     beginAtZero: true,
   },
 };
 
 const activityChartOptions = computed(() => ({
   ...baseOptions,
+  plugins: { ...baseOptions.plugins, legend: { ...baseOptions.plugins?.legend, labels: { ...baseOptions.plugins?.legend?.labels, color: "#CBD5E1" } } },
   interaction: { mode: "index" as const, intersect: false },
   scales: timeAxisOptions,
 }));
@@ -524,7 +525,7 @@ const signupsChartData = computed(() => ({
     {
       label: "New organizations",
       data: dailyRows.value.map((row) => Number(row.organizations ?? 0)),
-      backgroundColor: "#1F4FD1",
+      backgroundColor: "#14B8A6",
       borderRadius: 3,
       maxBarThickness: 28,
     },
