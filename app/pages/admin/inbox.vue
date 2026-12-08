@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <div>
+    <div :class="chatOpen ? 'hidden lg:block' : ''">
       <h1 class="text-2xl font-semibold text-slate-900">Inbox</h1>
       <p class="mt-1 text-sm text-slate-600">
         {{ tab === "email"
@@ -189,9 +189,10 @@
           <div ref="scroller" class="flex-1 space-y-2 overflow-y-auto bg-slate-50 px-4 py-4">
             <template v-for="m in thread.messages" :key="m.id">
             <div v-if="m.direction === 'note'" class="flex justify-center">
-              <p class="max-w-[90%] whitespace-pre-wrap rounded-full bg-slate-200 px-3 py-1 text-center text-xs text-slate-700">
-                {{ m.body }} &middot; {{ formatTime(m.createdAt) }}
-              </p>
+              <p
+                class="max-w-[92%] whitespace-pre-wrap border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-slate-700"
+                :class="m.body.length > 80 || m.body.includes('\n') ? 'rounded-lg text-left' : 'rounded-full text-center'"
+              >{{ m.body }}<span class="text-slate-500"> &middot; {{ formatTime(m.createdAt) }}</span></p>
             </div>
             <div
               v-else
@@ -199,8 +200,8 @@
               :class="m.direction === 'out' ? 'justify-end' : 'justify-start'"
             >
               <div
-                class="max-w-[80%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm shadow-sm"
-                :class="m.direction === 'out' ? 'bg-primary-50 text-slate-800' : 'bg-white text-slate-800'"
+                class="max-w-[80%] break-words rounded-lg border px-3 py-2 text-sm"
+                :class="m.direction === 'out' ? 'border-primary-100 bg-primary-50 text-slate-800' : 'border-slate-200 bg-white text-slate-800'"
               >
                 <template v-if="m.file?.saved">
                   <a v-if="m.file.type.startsWith('image/')" :href="`/api/admin/inbox/media/${m.id}`" target="_blank" rel="noopener" class="mb-1 block">
@@ -209,7 +210,7 @@
                   <a :href="`/api/admin/inbox/media/${m.id}?download=1`" class="mb-1 block text-xs font-medium text-primary-700 underline">Download {{ m.file.name }}</a>
                 </template>
                 <p v-else-if="m.file" class="mb-1 text-xs text-red-700">Couldn't save this file. Ask them to send it again.</p>
-                {{ m.body }}
+                <p class="whitespace-pre-wrap">{{ m.body }}</p>
                 <p class="mt-1 text-right text-[11px] text-slate-600">
                   <span v-if="m.direction === 'out' && m.sentBy === 'ai'" class="mr-1 rounded bg-primary-100 px-1 font-semibold text-primary-800">AI</span>
                   <span v-else-if="m.direction === 'out' && m.sentBy === 'system'" class="mr-1 rounded bg-slate-200 px-1 font-semibold text-slate-700">Auto</span>

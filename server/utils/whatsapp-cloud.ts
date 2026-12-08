@@ -899,3 +899,14 @@ export async function saveIncomingMedia(m: IncomingWhatsAppMessage, phone: strin
     return saved;
   }
 }
+
+/** Quality rating (GREEN/YELLOW/RED) and messaging tier of our number, for the admin Home. One Graph call. */
+export async function getNumberQuality(): Promise<{ quality: string | null; tier: string | null; status: string | null } | null> {
+  const c = getWhatsAppCloudConfig();
+  if (!canSendWhatsAppCloud()) return null;
+  const r = await graph<{ quality_rating?: string; messaging_limit_tier?: string; status?: string }>(
+    `${c.phoneNumberId}?fields=quality_rating,messaging_limit_tier,status`,
+  );
+  if (!r.ok) return null;
+  return { quality: r.data.quality_rating ?? null, tier: r.data.messaging_limit_tier ?? null, status: r.data.status ?? null };
+}
