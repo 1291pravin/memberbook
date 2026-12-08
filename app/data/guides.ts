@@ -41,7 +41,7 @@ export interface GuideDownloads {
   heading: string;
   text: string;
   preview: string; // image path
-  files: { label: string; href: string; kind: "pdf" | "word" }[];
+  files: { label: string; href: string; kind: "pdf" | "word" | "excel" }[];
   /** A free tool that makes a custom version. */
   tool?: { label: string; href: string };
 }
@@ -332,10 +332,20 @@ Dhanyavaad, {Institute}</div>
   {
     slug: "monthly-fee-register-format",
     category: "coaching",
-    title: "Monthly Fee Register Format for Coaching and Tuition Classes",
-    metaTitle: "Monthly Fee Register Format for Coaching Classes",
-    description: "A simple monthly fee register format for coaching and tuition classes: the columns to keep, a filled example, and how to spot unpaid fees at a glance.",
+    title: "Monthly Fee Register Format for Coaching and Tuition Classes (Free PDF and Excel)",
+    metaTitle: "Fee Register Format: Free PDF and Excel for Coaching Classes",
+    description: "Free monthly fee register format for coaching and tuition classes. Download the printable PDF or the Excel sheet, see a filled example, and spot unpaid fees at a glance.",
     answer: "A monthly fee register needs one row per student and these columns: serial number, student name, batch, parent's phone, monthly fee, and one column per month showing the date paid and receipt number. Leave unpaid months empty so they stand out.",
+    downloads: {
+      heading: "Download the free fee register",
+      text: "A blank register with 20 students and 12 months (April to March) on one landscape A4 page. Print the PDF and fill it by hand, or use the Excel sheet, which has room for 100 students.",
+      preview: "/templates/monthly-fee-register-preview.webp",
+      files: [
+        { label: "PDF (print)", href: "/templates/monthly-fee-register.pdf", kind: "pdf" },
+        { label: "Excel sheet", href: "/templates/monthly-fee-register.xlsx", kind: "excel" },
+      ],
+      tool: { label: "Make a fee receipt for each payment", href: "/tools/tuition-fee-receipt-generator" },
+    },
     content: `
 <h2>Columns to keep</h2>
 <ol>
@@ -363,7 +373,7 @@ Dhanyavaad, {Institute}</div>
 <p>Past 50 or so students, scanning for empty cells every morning takes real time, and a lost register means lost records. MemberBook turns this exact register into a daily due list with one-tap WhatsApp reminders. Send us a photo of your register and we load it for you, free.</p>
 `,
     faqs: [
-      { q: "Can I keep the fee register in Excel?", a: "Yes. Use the same columns: one row per student and one column per month. Excel makes it easier to filter unpaid months, but you still have to check it every day." },
+      { q: "Can I keep the fee register in Excel?", a: "Yes. Download the free Excel sheet above: one row per student and one column per month, with room for 100 students. Excel makes it easier to filter unpaid months, but you still have to check it every day." },
       { q: "What should a fee receipt include?", a: "Institute name, receipt number, date, student name and batch, the month paid for, the amount in figures and words, payment mode and a signature. Our free receipt generator makes one in a minute." },
     ],
     publishedISO: PUBLISHED,
