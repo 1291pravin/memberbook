@@ -451,8 +451,8 @@ Dhanyavaad, {Institute}</div>
     slug: "fee-reminder-message-templates",
     category: "templates",
     title: "Fee Reminder Message Templates in English, Hindi, Hinglish, Marathi, Tamil and Bengali",
-    metaTitle: "Fee Reminder Message in Hindi, English, Marathi: Copy & Send",
-    description: "Free WhatsApp fee reminder messages in Hindi, English, Hinglish, Marathi, Tamil and Bengali for gyms, libraries and coaching classes. Fill in the name and amount and send.",
+    metaTitle: "Fees Reminder Message & Fees Due Message (Hindi, English, Marathi)",
+    description: "Copy a polite fees reminder or fees due message for WhatsApp in Hindi, English, Hinglish, Marathi, Tamil or Bengali. For gyms, libraries and coaching classes.",
     answer: "A fee reminder that gets paid has five parts: a greeting with the person's name, the amount, the due date, a one-tap way to pay (a UPI link), and your business name. Below are ready-to-send versions in six languages.",
     content: `
 <p>Replace the words in curly brackets. Each template works for gyms, libraries, coaching classes and any business with monthly fees. Or let our free <a href="/tools/fee-reminder-message-generator">fee reminder message generator</a> fill in the name, amount and date for you and open WhatsApp.</p>

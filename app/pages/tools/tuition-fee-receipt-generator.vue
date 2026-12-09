@@ -169,6 +169,7 @@
                   Download PDF
                 </AppButton>
               </div>
+              <p v-if="downloaded" class="text-sm text-slate-700">Receipt downloaded. <a href="#after-download" class="font-semibold text-primary-700 underline">Doing this every month?</a></p>
 
             </form>
           </div>
@@ -249,6 +250,17 @@
               <AppButton variant="primary" size="lg" type="button" class="w-full" :loading="isGenerating" @click="downloadPDF">
                 Download PDF
               </AppButton>
+              <ToolNextStep
+                v-if="downloaded"
+                id="after-download"
+                class="mt-4 scroll-mt-24"
+                title="Receipt downloaded."
+                :body="`Doing this for every student each month? Add your students to MemberBook free. It makes the receipt when you record a fee, and shows which parents have not paid yet.`"
+                :label="form.instituteName ? `Add ${form.instituteName.slice(0, 30)} free` : 'Add your students free'"
+                cta="receipt_after_download"
+                type="tuition"
+                :name="form.instituteName"
+              />
             </div>
           </div>
 
@@ -265,7 +277,7 @@
             <strong class="text-slate-800">MemberBook makes a PDF receipt for every payment you record</strong>
             and keeps a full fee history for every student.
           </p>
-          <NuxtLink to="/register">
+          <NuxtLink to="/register" @click="saveSignupPrefill({ type: 'tuition', name: form.instituteName, from: '/tools/tuition-fee-receipt-generator' }); trackCtaClick('receipt_try_memberbook_free')">
             <AppButton variant="primary" size="md">
               Try MemberBook Free →
             </AppButton>
@@ -297,6 +309,7 @@ definePageMeta({ layout: "default" });
 
 const config = useRuntimeConfig();
 const appUrl = config.public.appUrl || "https://memberbook.in";
+const { trackCtaClick } = useAnalytics();
 
 // ── SEO ──────────────────────────────────────────────────────────────────────
 
@@ -490,6 +503,8 @@ function resetForm() {
   form.serialNumber = `RCP-${Date.now().toString().slice(-3).padStart(3, "0")}`;
 }
 
+const downloaded = ref(false);
+
 async function downloadPDF() {
   if (isGenerating.value) return;
   isGenerating.value = true;
@@ -633,6 +648,7 @@ async function downloadPDF() {
     doc.text("Authorised Signature", pageWidth - margin - sigLineWidth / 2, y, { align: "center" });
 
     doc.save(`receipt-${form.serialNumber || "RCP"}.pdf`);
+    downloaded.value = true;
   }
   finally {
     isGenerating.value = false;

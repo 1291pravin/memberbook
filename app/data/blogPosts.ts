@@ -185,9 +185,9 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "gym-owner-income-india",
-    metaTitle: "Gym Owner Income in India: ₹25,000 to ₹5 Lakh a Month (2026)",
+    metaTitle: "How Much Does a Gym Owner Earn in India? Profit by Gym Size (2026)",
     metaDescription:
-      "Small gyms in India earn their owners ₹25,000 to ₹60,000 a month, mid-size gyms up to ₹1.5 lakh. See the breakdown by gym size, costs and a worked example.",
+      "What a small, mid-size and big gym in India really keeps each month after rent, trainers and unpaid fees, with a worked example you can redo with your own numbers.",
     title: "How Much Does a Gym Owner Earn in India? ₹25,000 to ₹5 Lakh a Month (2026)",
     excerpt:
       "Most small gym owners in India take home ₹25,000 to ₹60,000 a month, mid-size gyms ₹60,000 to ₹1.5 lakh, and large metro gyms ₹1.5 lakh or more. See the breakdown by gym size, costs and a worked example.",

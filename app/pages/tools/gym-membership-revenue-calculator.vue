@@ -274,16 +274,16 @@
       <div class="max-w-2xl mx-auto">
         <div class="bg-primary-50 border border-primary-200 rounded-xl p-6 text-center">
           <p class="text-lg font-semibold text-slate-800 mb-2">
-            Are you actually hitting
+            Are you actually collecting
             <span class="text-primary-700">{{ formatCurrency(monthlyNet) }}</span>
             every month?
           </p>
           <p class="text-slate-600 mb-6 text-sm">
-            MemberBook shows your real revenue vs this projection — and alerts you when members are about to default.
+            Add your members to MemberBook free. It lists who hasn't paid this month and makes a WhatsApp reminder with your UPI pay link for each one.
           </p>
-          <NuxtLink to="/register" @click="trackCtaClick('calculator_try_memberbook_free')">
+          <NuxtLink to="/register" @click="saveSignupPrefill({ type: 'gym', from: '/tools/gym-membership-revenue-calculator' }); trackCtaClick('calculator_try_memberbook_free')">
             <AppButton variant="primary" size="lg">
-              Try MemberBook Free →
+              See who owes you, free →
             </AppButton>
           </NuxtLink>
         </div>

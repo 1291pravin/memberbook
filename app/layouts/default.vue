@@ -162,6 +162,7 @@
         </div>
       </div>
     </footer>
+    <ClientOnly><StickySignupBar /></ClientOnly>
   </div>
 </template>
 
