@@ -250,7 +250,7 @@
               <span class="block text-xs text-slate-600 mt-0.5">
                 When you record a payment, we send the {{ t.memberLower }} a WhatsApp thank-you with their PDF receipt.
                 Each one counts toward your {{ data?.reminderUsage?.limit ?? 500 }} included messages a month.
-                <template v-if="!(data?.cloudAvailable && data?.sendsFrom === 'memberbook')">Needs automatic reminders switched on and paid.</template>
+                <template v-if="!(data?.cloudAvailable && data?.sendsFrom === 'memberbook')">Part of the Autopilot plan. <NuxtLink to="/dashboard/billing" class="text-primary-700 underline">See plans</NuxtLink></template>
               </span>
             </span>
           </label>
@@ -459,12 +459,14 @@ function openMarkPaid(item: CollectionItem) {
   payingItem.value = item;
 }
 
+const receiptNudge = useReceiptNudge();
 async function confirmMarkPaid() {
   if (!payingItem.value || !confirmPaymentDate(payForm.date)) return;
   payError.value = "";
   markingPaid.value = true;
   try {
-    await $fetch(`/api/orgs/${orgId.value}/collections/mark-paid`, {
+    const paidName = payingItem.value.memberName;
+    const res = await $fetch<{ paymentId?: number | null }>(`/api/orgs/${orgId.value}/collections/mark-paid`, {
       method: "POST",
       body: {
         subscriptionId: payingItem.value.subscriptionId,
@@ -475,6 +477,7 @@ async function confirmMarkPaid() {
       },
     });
     payingItem.value = null;
+    receiptNudge.show(res.paymentId, paidName);
     await refresh();
   }
   catch (err) {

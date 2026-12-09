@@ -86,6 +86,7 @@ export async function createMember(event: H3Event, orgId: number, input: NewMemb
   }).returning();
 
   let subscription: { planName: string; endDate: string } | null = null;
+  let paymentId: number | null = null;
   if (plan && isIsoDate(startDate)) {
     const endDate = calculateEndDate(startDate, plan.durationType, plan.durationValue);
     let paymentStatus = "unpaid";
@@ -114,8 +115,9 @@ export async function createMember(event: H3Event, orgId: number, input: NewMemb
         subscriptionId: sub.id,
       }).returning({ id: schema.payments.id });
       queueThankYouReceipt(event, orgId, p?.id);
+      paymentId = p?.id ?? null;
     }
   }
 
-  return { member, subscription };
+  return { member, subscription, paymentId };
 }

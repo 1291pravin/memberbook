@@ -249,12 +249,14 @@ function clearPaymentMember() {
 
 const { parseCurrencyToInt } = useFormatCurrency();
 
+const receiptNudge = useReceiptNudge();
 async function submitPayment() {
   if (!selectedMember.value || !confirmPaymentDate(paymentForm.date)) return;
   submittingPayment.value = true;
   paymentError.value = "";
   try {
-    await $fetch(`/api/orgs/${orgId.value}/payments`, {
+    const memberName = selectedMember.value.name;
+    const res = await $fetch<{ payment: { id: number } }>(`/api/orgs/${orgId.value}/payments`, {
       method: "POST",
       body: {
         memberId: selectedMember.value.id,
@@ -265,6 +267,7 @@ async function submitPayment() {
       },
     });
     showRecordModal.value = false;
+    receiptNudge.show(res.payment?.id, memberName);
     selectedMember.value = null;
     paymentForm.amount = "";
     paymentForm.date = todayLocal();

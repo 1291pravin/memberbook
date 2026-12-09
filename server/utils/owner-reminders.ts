@@ -109,6 +109,8 @@ export async function getOwnerReminderReport(orgId: number) {
       maxCount: org?.reminderMaxCount ?? MAX_AUTO_REMINDERS,
       gapDays: org?.reminderGapDays ?? AUTO_REMINDER_GAP_DAYS,
       pausedUntil: org && remindersPaused(org) ? org.remindersPausedUntil : null,
+      // Thank-you with the PDF receipt on WhatsApp when a payment is recorded.
+      thankYouReceipts: !!org?.thankYouReceipts,
     },
     stoppedMembers: stoppedRows.map(m => ({ id: m.id, name: m.name, photoKey: m.photo_key })),
     reminders: reminders.map(r => ({

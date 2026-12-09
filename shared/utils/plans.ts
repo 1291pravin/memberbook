@@ -74,6 +74,7 @@ export const PLANS: PlanDef[] = [
     includes: "free",
     features: [
       { text: "Automatic WhatsApp fee reminders, 500 a month" },
+      { text: "WhatsApp thank-you with the PDF receipt when you record a payment" },
       { text: "Birthday wishes and \"we miss you\" messages" },
       { text: "Pay link to your UPI. Members tap \"I've paid\", you confirm in one tap" },
       { text: "Connect your Razorpay and payments mark themselves paid" },
