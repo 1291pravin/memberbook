@@ -87,6 +87,12 @@ onMounted(() => {
   catch {
     // nothing saved
   }
+  // Came from a guide or free tool: start with the business type (and name) they already gave.
+  const pre = readSignupPrefill();
+  if (pre && !fromFormTool.value) {
+    if (!form.type && pre.type) form.type = pre.type;
+    if (!form.name && pre.name) form.name = pre.name;
+  }
   if (route.query.signup === "google") {
     trackFunnelStep("registration_success", { method: "google" });
     navigateTo({ query: {} }, { replace: true });
