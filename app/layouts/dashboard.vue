@@ -175,6 +175,9 @@
     <!-- Support WhatsApp button (hidden on the help page, which has its own) -->
     <SupportWhatsAppButton v-if="route.path !== '/dashboard/help'" />
 
+    <!-- After a payment is recorded: WhatsApp receipt going out, or one tap to switch it on -->
+    <ReceiptWhatsAppNudge />
+
     <AddOutletModal :open="addOutletOpen" @close="addOutletOpen = false" @created="onOutletCreated" />
   </div>
 </template>

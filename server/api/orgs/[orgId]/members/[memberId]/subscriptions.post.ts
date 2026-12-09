@@ -43,6 +43,7 @@ export default defineEventHandler(async (event) => {
   )).limit(1);
   if (!plan) throw createError({ statusCode: 404, statusMessage: "Plan not found" });
 
+  let paymentId: number | null = null;
   let inlinePaymentAmount: number | null = null;
   if (payment?.amount !== undefined) {
     inlinePaymentAmount = parsePaymentAmount(payment.amount);
@@ -101,9 +102,10 @@ export default defineEventHandler(async (event) => {
         subscriptionId: updated.id,
       }).returning({ id: schema.payments.id });
       queueThankYouReceipt(event, access.orgId, p?.id);
+      paymentId = p?.id ?? null;
     }
     await recalculateSubscriptionPaymentStatus(updated.id, access.orgId);
-    return { subscription: updated };
+    return { subscription: updated, paymentId };
   }
 
   // Check against every existing subscription (current, queued renewals and
@@ -138,7 +140,8 @@ export default defineEventHandler(async (event) => {
       subscriptionId: subscription.id,
     }).returning({ id: schema.payments.id });
     queueThankYouReceipt(event, access.orgId, p?.id);
+    paymentId = p?.id ?? null;
   }
 
-  return { subscription };
+  return { subscription, paymentId };
 });

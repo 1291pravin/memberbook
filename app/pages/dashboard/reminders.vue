@@ -91,6 +91,33 @@
           </div>
         </form>
 
+        <!-- Thank-you with the PDF receipt when a payment is recorded -->
+        <div v-if="data.via !== 'own'" class="mt-3 flex items-start justify-between gap-3 border-t border-slate-100 pt-3">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-slate-800">🧾 Thank-you receipt on WhatsApp</p>
+            <p class="mt-0.5 text-xs text-slate-600">
+              When you record a payment, the {{ t.memberLower }} gets a thank-you with their PDF receipt.
+              <template v-if="data.via === 'memberbook'">Each one counts toward your {{ data.usage?.limit ?? 500 }} messages.</template>
+              <template v-else>Part of the Autopilot plan. <NuxtLink to="/dashboard/billing" class="font-semibold text-primary-700 hover:underline">See plans</NuxtLink></template>
+            </p>
+            <p v-if="receiptError" class="mt-1 text-xs text-red-700">{{ receiptError }}</p>
+          </div>
+          <button
+            v-if="isOwner && data.via === 'memberbook'"
+            type="button"
+            role="switch"
+            :aria-checked="data.schedule.thankYouReceipts"
+            aria-label="Send a thank-you receipt on WhatsApp"
+            class="relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-60"
+            :class="data.schedule.thankYouReceipts ? 'bg-primary-600' : 'bg-slate-300'"
+            :disabled="saving === 'receipts'"
+            @click="toggleReceipts()"
+          >
+            <span class="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform" :class="data.schedule.thankYouReceipts ? 'translate-x-6' : 'translate-x-1'" />
+          </button>
+          <span v-else-if="data.via === 'memberbook'" class="shrink-0 text-sm font-semibold" :class="data.schedule.thankYouReceipts ? 'text-primary-700' : 'text-slate-600'">{{ data.schedule.thankYouReceipts ? "On" : "Off" }}</span>
+        </div>
+
         <div v-if="data.stoppedMembers.length" class="mt-3 border-t border-slate-100 pt-3">
           <p class="text-sm text-slate-700">Stopped for {{ data.stoppedMembers.length }} {{ data.stoppedMembers.length === 1 ? t.memberLower : t.membersLower }}:</p>
           <ul class="mt-1">
@@ -289,7 +316,7 @@ interface Report {
   listDays: number;
   payLinkFunnel: { since: string; reminded: number; read: number; opened: number; upi: number; paid: number };
   saysPaidCount: number;
-  schedule: { autoOn: boolean; startDay: number; maxCount: number; gapDays: number; pausedUntil: string | null };
+  schedule: { autoOn: boolean; startDay: number; maxCount: number; gapDays: number; pausedUntil: string | null; thankYouReceipts: boolean };
   stoppedMembers: Array<{ id: number; name: string; photoKey: string | null }>;
   reminders: Reminder[];
 }
@@ -352,6 +379,13 @@ async function saveSchedule() {
 }
 async function setPause(pause: "week" | "off" | null) {
   if (await saveSettings({ pause }, pause ?? "resume")) pauseOpen.value = false;
+}
+const receiptError = ref("");
+async function toggleReceipts() {
+  const next = !data.value!.schedule.thankYouReceipts;
+  receiptError.value = "";
+  if (!(await saveSettings({ thankYouReceipts: next }, "receipts"))) receiptError.value = saveError.value;
+  saveError.value = "";
 }
 const stopping = ref<number | null>(null);
 async function setStopped(memberId: number, stopped: boolean) {

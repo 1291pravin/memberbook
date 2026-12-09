@@ -242,6 +242,7 @@ function validatePhoneField() {
   phoneError.value = validatePhone(form.phone) || "";
 }
 
+const receiptNudge = useReceiptNudge();
 async function handleSubmit() {
   // Validate phone before submit
   const phoneErr = validatePhone(form.phone);
@@ -279,11 +280,12 @@ async function handleSubmit() {
       }
     }
 
-    const data = await $fetch<{ member: { id: number }; totalMembers?: number; subscription?: { planName: string; endDate: string } | null }>(`/api/orgs/${orgId.value}/members`, {
+    const data = await $fetch<{ member: { id: number }; totalMembers?: number; subscription?: { planName: string; endDate: string } | null; paymentId?: number | null }>(`/api/orgs/${orgId.value}/members`, {
       method: "POST",
       body,
     });
 
+    receiptNudge.show(data.paymentId, form.name);
     // Show celebration for the first member
     const isFirst = data.totalMembers === 1 || route.query.first === '1';
     if (isFirst) {

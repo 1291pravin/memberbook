@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Price: the software and the setup are free forever, with no card and no contract. Two optional paid plans: Autopilot (Rs 199 a month: automatic WhatsApp fee reminders, up to 500 a month, plus birthday and "we miss you" messages) and Pro (Rs 499 a month: up to 1,500 reminders, your own website and Google review reply drafts). Each paid plan has a 14-day free trial; yearly billing costs 10 months. Member self check-in, a business page and a review QR poster are free.
+- Price: the software and the setup are free forever, with no card and no contract. Two optional paid plans: Autopilot (Rs 199 a month: automatic WhatsApp fee reminders, up to 500 a month, plus a WhatsApp thank-you with the PDF receipt for each payment you record, and birthday and "we miss you" messages) and Pro (Rs 499 a month: up to 1,500 reminders, your own website and Google review reply drafts). Each paid plan has a 14-day free trial; yearly billing costs 10 months. Member self check-in, a business page and a review QR poster are free.
 - Who it is for: owners of gyms, fitness studios, self-study libraries, reading rooms (abhyasika), coaching classes and tuition centres in India.
 - Payments: members pay the owner directly by UPI. MemberBook never holds the money.
 - Members install nothing. They get a WhatsApp message and pay by UPI.

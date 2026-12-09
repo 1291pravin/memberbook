@@ -1070,6 +1070,7 @@ async function saveEditMember() {
   }
 }
 
+const receiptNudge = useReceiptNudge();
 async function assignPlan() {
   assigning.value = true;
   assignError.value = "";
@@ -1087,11 +1088,12 @@ async function assignPlan() {
         method: assignForm.paymentMethod,
       };
     }
-    await $fetch(`/api/orgs/${orgId.value}/members/${memberId}/subscriptions`, {
+    const res = await $fetch<{ paymentId?: number | null }>(`/api/orgs/${orgId.value}/members/${memberId}/subscriptions`, {
       method: "POST",
       body,
     });
     showAssignModal.value = false;
+    receiptNudge.show(res.paymentId, member.value?.name);
     isChangingPlan.value = false;
     changingSubscriptionId.value = null;
     assignForm.planId = "";
@@ -1113,7 +1115,7 @@ async function recordPayment() {
   recordingPayment.value = true;
   errorMessage.value = "";
   try {
-    await $fetch(`/api/orgs/${orgId.value}/payments`, {
+    const res = await $fetch<{ payment: { id: number } }>(`/api/orgs/${orgId.value}/payments`, {
       method: "POST",
       body: {
         memberId: Number(memberId),
@@ -1125,6 +1127,7 @@ async function recordPayment() {
       },
     });
     showPaymentModal.value = false;
+    receiptNudge.show(res.payment?.id, member.value?.name);
     paymentForm.amount = "";
     paymentForm.notes = "";
     paymentForm.subscriptionId = "";
