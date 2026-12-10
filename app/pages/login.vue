@@ -45,6 +45,7 @@
       <a
         href="/auth/google"
         class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+        @click="rememberRedirect"
       >
         <svg class="w-5 h-5" viewBox="0 0 24 24">
           <path
@@ -107,7 +108,7 @@ async function handleLogin() {
 
     // Handle redirect parameter
     const redirect = route.query.redirect as string;
-    if (redirect && redirect.startsWith("/")) {
+    if (redirect && redirect.startsWith("/") && !redirect.startsWith("//")) {
       navigateTo(redirect);
     } else if (res.orgCount > 1) {
       // Multiple outlets — let the owner pick one
@@ -124,6 +125,12 @@ async function handleLogin() {
 }
 
 const route = useRoute();
+// Google sign-in leaves the site, so keep the page to return to in a short cookie.
+const afterLogin = useCookie<string | null>("mb_after_login", { maxAge: 600, sameSite: "lax", path: "/" });
+function rememberRedirect() {
+  const redirect = route.query.redirect as string;
+  if (redirect && redirect.startsWith("/") && !redirect.startsWith("//")) afterLogin.value = redirect;
+}
 if (route.query.error === "oauth") {
   error.value = "Google sign-in failed. Please try again.";
 }

@@ -240,7 +240,7 @@ export async function getAdminToday() {
       kind: "addon_bill",
       priority: 65,
       title: `${b.org_name} says they paid ${formatRupeesShort(Number(b.amount))}`,
-      detail: `Check UPI reference ${b.upi_ref} in your bank app, then mark it paid.`,
+      detail: b.upi_ref ? `Check UPI reference ${b.upi_ref} in your bank app, then mark it paid.` : `No UPI reference: look for ₹${Math.round(Number(b.amount) / 100)} with the note "MemberBook #${b.id}" in your bank app, then mark it paid.`,
       at: String(b.claimed_at),
       orgId: Number(b.org_id),
       link: "/admin/services#bills",

@@ -2,7 +2,7 @@
   <div class="mx-auto max-w-5xl space-y-6 p-4 lg:p-6">
     <div>
       <h1 class="text-2xl font-bold text-slate-800">Your MemberBook plan</h1>
-      <p class="mt-1 max-w-2xl text-sm text-slate-600">
+      <p v-if="!hasDueBill" class="mt-1 max-w-2xl text-sm text-slate-600">
         MemberBook is free, and we set it up for you for free. Pick a paid plan when you want us to do more of the work.
         Paid plans start with {{ trialDays }} days free, nothing is charged automatically, and you can move back to Free any time.
       </p>
@@ -10,34 +10,19 @@
 
     <!-- Bills -->
     <AppCard v-for="bill in data?.bills ?? []" :key="bill.id" class="!border-amber-300 !bg-amber-50">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div class="min-w-0">
-          <p class="text-base font-semibold text-slate-800">
-            {{ bill.status === 'claimed' ? 'Thanks, we are checking your payment' : billTitle(bill) }}
-          </p>
-          <ul class="mt-1 text-sm text-slate-700">
-            <li v-for="item in bill.items" :key="item.name">{{ item.name }}: {{ formatCurrency(item.amount) }}</li>
-          </ul>
-          <p class="mt-2 text-2xl font-bold text-slate-800">{{ formatCurrency(bill.amount) }}</p>
-          <p v-if="bill.status === 'claimed'" class="mt-1 text-sm text-slate-600">UPI reference {{ bill.upiRef }}. We'll confirm within a day.</p>
-          <p v-else-if="bill.items.some(i => i.prepaid)" class="mt-1 text-sm text-slate-600">Your plan starts the morning after we confirm your payment.</p>
+      <template v-if="bill.status === 'claimed' || !isOwner">
+        <p class="text-base font-semibold text-slate-800">{{ billTitle(bill) }}: {{ formatCurrency(bill.amount) }}</p>
+        <p v-if="!isOwner && bill.status === 'due'" class="mt-1 text-sm text-slate-600">The owner can pay this on this page.</p>
+        <ReminderPayBox v-else class="mt-3" :bill="payBill(bill)" :show-intro="false" @claimed="refresh()" />
+      </template>
+      <template v-else>
+        <p class="text-sm font-semibold uppercase tracking-wide text-amber-800">{{ billTitle(bill) }}</p>
+        <p class="mt-1 text-3xl font-bold text-slate-800">{{ formatCurrency(bill.amount) }}</p>
+        <p class="mt-1 text-sm text-slate-700">{{ billLine(bill) }}</p>
+        <div class="sm:max-w-sm">
+          <ReminderPayBox :bill="payBill(bill)" :show-intro="false" :after-text="billAfter(bill)" @claimed="refresh()" />
         </div>
-
-        <div v-if="bill.status === 'due' && isOwner" class="w-full space-y-3 sm:w-64">
-          <template v-if="bill.upiLink">
-            <div class="flex justify-center rounded-2xl bg-white p-3" v-html="qrSvg(bill.upiLink)" />
-            <a :href="bill.upiLink" class="flex w-full items-center justify-center rounded-xl bg-primary-600 px-4 py-3 text-sm font-semibold text-white hover:bg-primary-700">
-              Pay with any UPI app
-            </a>
-            <p class="text-center text-xs text-slate-600">Or pay {{ data?.billing.upiId }} ({{ data?.billing.payeeName }})</p>
-          </template>
-          <p v-else class="text-sm text-slate-700">We'll send you payment details by email.</p>
-          <form class="space-y-2" @submit.prevent="claimBill(bill.id)">
-            <AppInput v-model="upiRefs[bill.id]" label="Paid? Enter the UPI reference number" placeholder="12-digit number from your UPI app" />
-            <AppButton type="submit" size="sm" class="w-full" :loading="claiming === bill.id">I have paid</AppButton>
-          </form>
-        </div>
-      </div>
+      </template>
     </AppCard>
 
     <p v-if="error" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ error }}</p>
@@ -153,7 +138,7 @@
 </template>
 
 <script setup lang="ts">
-import { renderSVG } from "uqr";
+import type { ReminderBill } from "~/components/ReminderPayBox.vue";
 
 definePageMeta({ layout: "dashboard", middleware: "org-required" });
 useHead({ title: "Your plan - MemberBook" });
@@ -198,6 +183,7 @@ const { data, pending, refresh } = await useFetch<PlanData>(() => `/api/orgs/${o
   key: `plan-${orgId.value}`,
 });
 
+const hasDueBill = computed(() => (data.value?.bills ?? []).some(b => b.status === "due") && isOwner.value);
 const current = computed<PlanKey>(() => data.value?.plan.plan ?? "free");
 const cycle = ref<BillingCycle>(route.query.cycle === "yearly" ? "yearly" : "monthly");
 watch(() => data.value?.plan.cycle, (c) => {
@@ -284,32 +270,42 @@ async function choose(key: PlanKey) {
   }
 }
 
-const upiRefs = reactive<Record<number, string>>({});
-const claiming = ref<number | null>(null);
-async function claimBill(id: number) {
-  claiming.value = id;
-  error.value = "";
-  try {
-    await api(`/api/orgs/${orgId.value}/add-ons/bills/${id}/claim`, { method: "POST", body: JSON.stringify({ upiRef: upiRefs[id] || "" }) });
-    await refresh();
-  }
-  catch (e: unknown) {
-    error.value = (e as { data?: { statusMessage?: string } })?.data?.statusMessage || "Could not save. Please try again.";
-  }
-  finally {
-    claiming.value = null;
-  }
+function payBill(bill: Bill): ReminderBill {
+  return {
+    id: bill.id,
+    amount: bill.amount,
+    status: bill.status,
+    upiRef: bill.upiRef,
+    upiLink: bill.upiLink,
+    payTo: data.value?.billing.upiId ?? null,
+    payeeName: data.value?.billing.payeeName ?? "MemberBook",
+    days: bill.items.find(i => i.prepaid)?.days,
+  };
 }
 
-function qrSvg(text: string) {
-  return renderSVG(text, { border: 1 }).replace("<svg ", "<svg width=\"176\" height=\"176\" role=\"img\" aria-label=\"UPI QR code\" ");
+/** One plain line on what the money is for. */
+function billLine(bill: Bill) {
+  const item = bill.items.find(i => i.prepaid);
+  if (!item) return bill.items.map(i => `${i.name}: ${formatCurrency(i.amount)}`).join(", ");
+  const name = item.name.replace(/ \(1 year\)$/, "").replace(/ plan$/i, "");
+  const span = (item.days ?? 30) > 30 ? "1 year" : "30 days";
+  const p = data.value?.plan;
+  const from = item.startsOn ? prettyDate(item.startsOn) : "";
+  if (p?.inTrial && p.trialEndsOn) return `Your free trial ends on ${prettyDate(p.trialEndsOn)}. Pay to keep ${name} for ${span} from ${from}.`;
+  return `${name} for ${span}${from ? ` from ${from}` : ""}.`;
+}
+
+function billAfter(bill: Bill) {
+  return bill.items.some(i => i.prepaid)
+    ? "We check it and email you, usually within a day. Nothing is charged automatically, ever."
+    : "We check it and email you, usually within a day.";
 }
 
 function billTitle(bill: Bill) {
   if (bill.period.length === 10) {
-    const from = new Date(`${bill.period}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
     const days = bill.items.find(i => i.prepaid)?.days ?? 30;
-    return days > 30 ? `Pay for 1 year from ${from}` : `Pay for 30 days from ${from}`;
+    const name = (bill.items.find(i => i.prepaid)?.name ?? "plan").replace(/ \(1 year\)$/, "");
+    return days > 30 ? `${name}, 1 year` : name;
   }
   if (bill.period.endsWith("-extra")) return `Extra reminders in ${monthLabel(bill.period.slice(0, 7))}`;
   return `Bill for ${monthLabel(bill.period)}`;

@@ -68,7 +68,7 @@ export default defineEventHandler(async (event) => {
           amount: bill.amount,
           status: bill.status,
           upiRef: bill.upiRef,
-          upiLink: billing.upiId ? buildUpiLink({ upiId: billing.upiId, payeeName: billing.payeeName, amount: bill.amount, note: `MemberBook ${plan.name} plan` }) : null,
+          upiLink: billing.upiId ? buildUpiLink({ upiId: billing.upiId, payeeName: billing.payeeName, amount: bill.amount, note: billNote(bill.id, org.name) }) : null,
           payTo: billing.upiId || null,
           payeeName: billing.payeeName,
           days: parseJson<BillItem[]>(bill.items, []).find(i => i.prepaid)?.days ?? 30,

@@ -45,7 +45,7 @@ export default defineEventHandler(async (event) => {
       const bill = serializeBill(b);
       return {
         ...bill,
-        upiLink: upiId ? buildUpiLink({ upiId, payeeName, amount: bill.amount, note: `MemberBook add-ons ${bill.period}` }) : null,
+        upiLink: upiId ? buildUpiLink({ upiId, payeeName, amount: bill.amount, note: billNote(bill.id) }) : null,
       };
     }),
     billing: { upiId: upiId || null, payeeName },

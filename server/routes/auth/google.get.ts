@@ -63,9 +63,13 @@ export default defineOAuthGoogleEventHandler({
       sessionVersion: user.sessionVersion,
     });
 
-    const destination = orgs.length > 1
+    // Back to the page that sent them to log in (set by the login page, 10 minutes).
+    const after = getCookie(event, "mb_after_login");
+    if (after) deleteCookie(event, "mb_after_login", { path: "/" });
+    const back = after && /^\/(?!\/)[^\\\s]*$/.test(after) && currentOrg && orgs.length === 1 ? after : null;
+    const destination = back ?? (orgs.length > 1
       ? "/outlets"
-      : currentOrg ? "/dashboard" : isNewUser ? "/onboarding?signup=google" : "/onboarding";
+      : currentOrg ? "/dashboard" : isNewUser ? "/onboarding?signup=google" : "/onboarding");
     return sendRedirect(event, destination);
   },
   onError(event, error) {
