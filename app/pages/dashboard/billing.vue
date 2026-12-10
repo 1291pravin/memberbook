@@ -101,6 +101,12 @@
             <AppButton v-if="p.key !== 'free' && data?.plan.cycle !== cycle" size="sm" variant="secondary" class="w-full" :loading="busy === p.key" @click="choose(p.key)">
               Switch to {{ cycle }} billing
             </AppButton>
+            <template v-else-if="p.key !== 'free' && data?.plan.inTrial && !(data?.bills ?? []).length">
+              <AppButton class="w-full" :loading="busy === 'pay'" @click="payNow">
+                Pay {{ planRupees(data.plan.price) }} now to keep {{ p.name }}
+              </AppButton>
+              <p class="mt-1 text-center text-xs text-slate-600">Paid days start after your trial ends{{ data.plan.trialEndsOn ? ` on ${prettyDate(data.plan.trialEndsOn)}` : '' }}.</p>
+            </template>
             <p v-else class="text-center text-sm font-medium text-slate-600">You're on this plan</p>
           </template>
           <AppButton v-else-if="p.key === 'free'" size="sm" variant="ghost" class="w-full" :loading="busy === p.key" @click="choose('free')">
@@ -159,6 +165,7 @@ interface PlanData {
     plan: PlanKey;
     name: string;
     cycle: BillingCycle;
+    price: number;
     paid: boolean;
     paidUntil: string | null;
     inTrial: boolean;
@@ -237,7 +244,24 @@ const tools = computed(() => {
   return list;
 });
 
-const busy = ref<PlanKey | null>(null);
+const busy = ref<PlanKey | "pay" | null>(null);
+
+async function payNow() {
+  busy.value = "pay";
+  error.value = "";
+  notice.value = "";
+  try {
+    await api(`/api/orgs/${orgId.value}/plan/pay`, { method: "POST" });
+    await refresh();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  catch (e: unknown) {
+    error.value = (e as { data?: { statusMessage?: string } })?.data?.statusMessage || "Something went wrong. Please try again.";
+  }
+  finally {
+    busy.value = null;
+  }
+}
 const error = ref("");
 const notice = ref("");
 

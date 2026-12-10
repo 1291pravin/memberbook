@@ -239,6 +239,23 @@ export async function generatePrepaidRenewals() {
 }
 
 /**
+ * The owner wants to pay before the renewal bill exists (e.g. during the free
+ * trial): make the next period's bill now, starting the day after the paid or
+ * trial days end. Returns the open bill (new or existing).
+ */
+export async function createEarlyRenewalBill(orgId: number, key: AddOnKey) {
+  const existing = await openPrepaidBill(orgId, key);
+  if (existing) return existing;
+  const [r] = await db.select().from(schema.orgAddOns)
+    .where(and(eq(schema.orgAddOns.orgId, orgId), eq(schema.orgAddOns.addOn, key), eq(schema.orgAddOns.status, "active"))).limit(1);
+  if (!r || r.price <= 0) return null;
+  const today = todayIST();
+  const startsOn = r.paidUntil && r.paidUntil >= today ? addDaysToDate(r.paidUntil, 1) : today;
+  await createPrepaidBill(orgId, key, r.price, startsOn, cycleDays((r.billingCycle as BillingCycle) || "monthly"));
+  return openPrepaidBill(orgId, key);
+}
+
+/**
  * Daily: a prepaid plan that ran out unpaid (its renewal bill still "due", not
  * claimed) gets a lapse email the day after it ended and once more 7 days later.
  */
