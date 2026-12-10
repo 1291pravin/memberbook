@@ -185,7 +185,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "gym-owner-income-india",
-    metaTitle: "How Much Does a Gym Owner Earn in India? Profit by Gym Size (2026)",
+    metaTitle: "Gym Owner Income in India per Month: Real Profit by Gym Size (2026)",
     metaDescription:
       "What a small, mid-size and big gym in India really keeps each month after rent, trainers and unpaid fees, with a worked example you can redo with your own numbers.",
     title: "How Much Does a Gym Owner Earn in India? ₹25,000 to ₹5 Lakh a Month (2026)",
