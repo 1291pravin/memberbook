@@ -9,7 +9,7 @@
           <span class="text-slate-400">/</span>
           <NuxtLink to="/tools" class="hover:text-primary-600 transition-colors">Free Tools</NuxtLink>
           <span class="text-slate-400">/</span>
-          <span class="text-slate-700 font-medium">Tuition Fee Receipt Generator</span>
+          <span class="text-slate-700 font-medium">Coaching Fee Receipt Generator</span>
         </nav>
         <h1 class="text-4xl font-bold text-slate-800">
           Coaching Fee Receipt Format and Free Generator
@@ -286,6 +286,23 @@
       </div>
     </section>
 
+    <!-- Plain format to copy -->
+    <section class="py-12 px-4">
+      <div class="max-w-3xl mx-auto">
+        <h2 class="text-2xl font-semibold text-slate-800 mb-3">Coaching fee receipt format (copy and use)</h2>
+        <p class="text-slate-600 mb-4">
+          Prefer to write receipts in a register book or a Word file? Copy this format. Every coaching receipt needs these lines.
+        </p>
+        <pre class="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-800 whitespace-pre-wrap font-mono leading-relaxed">{{ receiptFormatText }}</pre>
+        <div class="mt-3 flex items-center gap-3">
+          <AppButton variant="secondary" size="sm" @click="copyFormat">
+            {{ formatCopied ? "Copied" : "Copy format" }}
+          </AppButton>
+          <span class="text-sm text-slate-600">Or fill the form above to get a ready PDF.</span>
+        </div>
+      </div>
+    </section>
+
     <!-- FAQ -->
     <section class="py-12 px-4 bg-slate-50">
       <div class="max-w-3xl mx-auto">
@@ -337,7 +354,7 @@ useHead({
       innerHTML: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Free Tuition Fee Receipt Generator",
+        "name": "Free Coaching Fee Receipt Generator",
         "description": "Generate professional PDF tuition fee receipts for coaching centers and tuition classes in India",
         "url": `${appUrl}/tools/tuition-fee-receipt-generator`,
         "applicationCategory": "BusinessApplication",
@@ -370,7 +387,7 @@ useHead({
           {
             "@type": "ListItem",
             "position": 3,
-            "name": "Tuition Fee Receipt Generator",
+            "name": "Coaching Fee Receipt Generator",
             "item": `${appUrl}/tools/tuition-fee-receipt-generator`,
           },
         ],
@@ -382,6 +399,14 @@ useHead({
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I download a coaching fee receipt as a PDF?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Fill in your institute name, the student, class, month and amount in the form at the top of this page, check the preview, then tap Download PDF. The receipt saves to your phone or computer, ready to print or send on WhatsApp. It is free and needs no sign-up.",
+            },
+          },
           {
             "@type": "Question",
             "name": "What is the correct format for a tuition fee receipt in India?",
@@ -657,7 +682,38 @@ async function downloadPDF() {
 
 // ── FAQ Data ──────────────────────────────────────────────────────────────────
 
+const receiptFormatText = `FEE RECEIPT
+[Institute name], [Address], Ph: [Phone]
+
+Receipt No: ______
+Date: __/__/____
+Student name: ________________________
+Parent's name: _______________________
+Class / Batch: _______________________
+Fee for (month or period): ___________
+Amount: Rs. ______
+Amount in words: ______________________ only
+Paid by: Cash / UPI / Bank transfer   Ref: ________
+Balance due (if any): Rs. ______
+
+Received by: __________________ (Signature)`;
+const formatCopied = ref(false);
+async function copyFormat() {
+  try {
+    await navigator.clipboard.writeText(receiptFormatText);
+    formatCopied.value = true;
+    trackCtaClick("receipt_copy_format");
+    setTimeout(() => (formatCopied.value = false), 2000);
+  } catch {
+    formatCopied.value = false;
+  }
+}
+
 const faqs = [
+  {
+    q: "How do I download a coaching fee receipt as a PDF?",
+    a: "Fill in your institute name, the student, class, month and amount in the form at the top of this page, check the preview, then tap Download PDF. The receipt saves to your phone or computer, ready to print or send on WhatsApp. It is free and needs no sign-up.",
+  },
   {
     q: "What is the correct format for a tuition fee receipt in India?",
     a: "A proper tuition fee receipt should include the institute name, student name, class/grade, fee amount, payment date, receipt number, and payment method. Optionally, it should also mention the month for which fees are being paid and the parent or guardian's name. This tool generates receipts that include all these required fields.",
