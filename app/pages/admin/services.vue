@@ -76,11 +76,12 @@
             <p class="font-semibold text-slate-800">{{ b.orgName }} · {{ formatRupees(b.amount) }} <span class="font-normal text-slate-600">for {{ b.period }}</span></p>
             <p class="text-sm text-slate-600">
               {{ b.items.map(i => i.name).join(', ') }}
-              <template v-if="b.status === 'claimed'"> · <span class="font-medium text-amber-800">says paid, UPI ref {{ b.upiRef }}</span></template>
+              <template v-if="b.status === 'claimed'"> · <span class="font-medium text-amber-800">says paid{{ b.upiRef ? `, UPI ref ${b.upiRef}` : ', no UPI ref' }}</span></template>
+              · UPI note "MemberBook #{{ b.id }}"
             </p>
           </div>
           <div class="flex gap-2">
-            <AppButton size="sm" :disabled="b.status !== 'claimed'" @click="billAction(b.id, 'verify')">Mark paid</AppButton>
+            <AppButton size="sm" :variant="b.status === 'claimed' ? 'primary' : 'secondary'" @click="billAction(b.id, 'verify')">Mark paid</AppButton>
             <AppButton size="sm" variant="ghost" @click="billAction(b.id, 'waive')">Waive</AppButton>
             <AppButton v-if="b.status === 'claimed'" size="sm" variant="ghost" @click="billAction(b.id, 'reopen')">Not received</AppButton>
           </div>

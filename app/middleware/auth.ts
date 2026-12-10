@@ -1,6 +1,7 @@
-export default defineNuxtRouteMiddleware(() => {
+export default defineNuxtRouteMiddleware((to) => {
   const { loggedIn } = useUserSession();
   if (!loggedIn.value) {
-    return navigateTo("/login");
+    // Come back to the page they opened (e.g. "Pay by UPI" in a bill email) after logging in.
+    return navigateTo(to.fullPath && to.fullPath !== "/dashboard" ? { path: "/login", query: { redirect: to.fullPath } } : "/login");
   }
 });

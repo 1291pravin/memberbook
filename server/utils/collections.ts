@@ -501,6 +501,15 @@ export function buildUpiLink(opts: { upiId: string; payeeName: string; amount: n
   return `upi://pay?${params.join("&")}`;
 }
 
+/**
+ * UPI note for a MemberBook plan bill. It shows in our bank app next to the
+ * payment, so a payment without a UPI reference still says whose it is.
+ */
+export function billNote(billId: number, businessName?: string | null) {
+  const name = String(businessName || "").replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
+  return `MemberBook #${billId}${name ? ` ${name}` : ""}`.slice(0, 50);
+}
+
 export function payPageUrl(token: string): string {
   const base = (useRuntimeConfig().public.appUrl as string) || "https://memberbook.in";
   return `${base.replace(/\/$/, "")}/pay/${token}`;

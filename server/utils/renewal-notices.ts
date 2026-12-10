@@ -67,7 +67,7 @@ export function renewalNoticeText(n: RenewalNotice) {
     hi ? `Hi ${hi},` : "Hello,",
     opening,
     ...(results ? [results] : []),
-    "Open your MemberBook plan page, scan the QR code or tap Pay with UPI, then enter the UPI reference number. We confirm it within a day.",
+    "It takes a minute: tap the button below, tap Pay with UPI, pay in Google Pay, PhonePe or any UPI app, then tap I have paid. We confirm it within a day and email you.",
     `[Pay ${rupees(n.amount)} by UPI](${BILLING_LINK})`,
     `If you don't pay, nothing is charged: automatic reminders just pause, and you can still send reminders yourself on the Free plan.`,
     "Any questions? Just reply to this email.",

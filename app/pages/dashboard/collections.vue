@@ -298,6 +298,7 @@
         v-if="data?.reminderBill"
         :bill="data.reminderBill"
         :included="data.reminderPlan.included"
+        after-text="We check it and email you, usually within a day. Automatic reminders start the morning after."
         @claimed="onClaimed"
       />
     </AppModal>

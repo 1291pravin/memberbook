@@ -49,7 +49,7 @@ export function paymentNotFoundEmailText(c: BillEmailContext) {
   return [
     hi ? `Hi ${hi},` : "Hello,",
     `We checked our account but couldn't find your payment of ${rupeesText(c.amount)} for the ${c.planName} plan${c.upiRef ? ` with UPI reference ${c.upiRef}` : ""}.`,
-    "Please open your UPI app, check the payment went through, and enter the 12-digit UPI reference (UTR) again on your plan page. If the money left your account, reply to this email with a screenshot and we'll sort it out.",
+    "Please open your UPI app and check the payment went through. If it did, reply to this email with a screenshot and we'll sort it out. If it didn't, you can pay again on your plan page.",
     `[Open your plan](${PLAN_LINK})`,
   ].join("\n\n");
 }
