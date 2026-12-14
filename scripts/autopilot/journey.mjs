@@ -180,6 +180,7 @@ try {
     await page.locator("label").filter({ hasText: /send fee reminders/i }).first().click();
     await page.getByRole("button", { name: /continue/i }).click();
     await page.waitForURL(/\/dashboard\/quick-add/, { timeout: 20000 });
+    await page.getByText(/add 3 \w+ to see your first reminder/i).first().waitFor({ timeout: 15000 }).catch(() => {});
     await pageSanity("Quick-add step");
     check("Quick-add: asks for 3 members with phone and due date", await page.getByText(/add 3 \w+ to see your first reminder/i).count() > 0);
     check("Quick-add: says what they wanted", await page.getByText(/you wanted fee reminders/i).count() > 0);
