@@ -54,14 +54,17 @@ Names and numbers in scenes are illustrations, never customer claims.
 - Instagram: `MEMBERBOOK_ADMIN_TOKEN=... node scripts/reels/post-instagram.mjs <dir>`
   (uploads to R2, publishes through the Instagram API, prints the permalink;
   exit 3 = not connected yet, so queue it). Token: `POST /api/admin/social/instagram/token`.
-- YouTube: upload `reel-yt.mp4` in YouTube Studio on the @MemberBook channel through
-  Pravin's Chrome (raw GitHub URL + DataTransfer trick, see the social-marketing notes).
-  API uploads stay private until Google audits the app.
-- If the browser is offline, mark the episode `queued` in the log and post it next run.
+- YouTube: `MEMBERBOOK_ADMIN_TOKEN=... node scripts/reels/post-youtube.mjs <dir>`
+  (uploads reel-yt.mp4 to R2, Buffer's free plan publishes it to @MemberBook as a
+  public Short, prints the link; exit 3 = Buffer not connected, so queue it).
+  Key: `POST /api/admin/social/buffer/key`. YouTube's own API keeps unaudited uploads
+  private, so we don't use it; Studio in Pravin's Chrome is only a fallback.
+- Never open instagram.com in Pravin's Chrome (a bot check followed browser use, Dec 2026).
+- If posting fails, mark the episode `queued` in the log and post it next run.
 
 ## Tappable path (Pravin, 8 Dec 2026)
 Nobody types a URL from a video, so every episode must point to a tap:
 - The CTA scene shows "Tap the link in our bio" (Instagram) / "Tap @MemberBook for the link" (YouTube) under the URL pill.
 - The CTA's last spoken line must say the link is in the profile, e.g. "लिंक प्रोफ़ाइल में है, आज ही फ्री में शुरू करो।"
 - Instagram caption: "👉 Tap the link in our bio (@memberbook.in)". Instagram bio link = memberbook.in/ig/home.
-- YouTube: put https://memberbook.in/yt/<page> first in the description, and when Chrome is online also add it as a pinned comment and set the Short's "Related video" to the demo video.
+- YouTube: put https://memberbook.in/yt/<page> first in the description, and (optional, needs Chrome + channel phone verification) add it as a pinned comment and set the Short's "Related video" to the demo video.
