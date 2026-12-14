@@ -16,11 +16,21 @@ describe("plan payment emails", () => {
     expect(html).toContain("dashboard/billing");
   });
 
-  it("payment not found asks to re-check the reference", () => {
+  it("payment not found asks for a screenshot or to pay again", () => {
     const t = paymentNotFoundEmailText({ ...c, ownerName: null });
     expect(t.startsWith("Hello,")).toBe(true);
     expect(t).toContain("couldn't find your payment of ₹199");
-    expect(t).toContain("UPI reference (UTR)");
+    expect(t).toContain("with UPI reference 123456789012");
+    expect(t).toContain("reply to this email with a screenshot");
+    expect(t).toContain("pay again on your plan page");
+    // UPI reference is optional since #144, so the email no longer asks to re-enter it.
+    expect(t).not.toContain("UTR");
     expect(brandedEmail({ subject: "x", body: t }).html).toContain(">Open your plan</a>");
+  });
+
+  it("payment not found leaves out the reference when none was given", () => {
+    const t = paymentNotFoundEmailText({ ...c, upiRef: null });
+    expect(t.startsWith("Hi Rahul,")).toBe(true);
+    expect(t).not.toContain("UPI reference");
   });
 });
