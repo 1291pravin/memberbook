@@ -89,14 +89,14 @@
             <li v-for="(p, i) in problems" :key="i"><span class="font-semibold">{{ p.name || "Unnamed row" }}:</span> {{ p.reason }}</li>
           </ul>
         </details>
-        <p class="mt-4 text-sm text-slate-700">Send each {{ t.memberLower }}'s phone number and next fee date in any format, a photo, Excel or a typed list, and we'll fill them in.</p>
+        <p class="mt-4 text-sm text-slate-700">Type each {{ t.memberLower }}'s phone number and next fee date next to their name, or send them in any format (a photo, Excel or a typed list) and we'll fill them in.</p>
         <div class="mt-5 flex flex-wrap gap-3">
-          <NuxtLink to="/dashboard/upload" class="app-pill-btn">Send phones and due dates</NuxtLink>
+          <NuxtLink to="/dashboard/quick-add" class="app-pill-btn">Type them in now</NuxtLink>
+          <NuxtLink to="/dashboard/upload" class="app-pill-btn app-pill-btn--ghost">Send phones and due dates</NuxtLink>
           <a v-if="waLink" :href="waLink" target="_blank" rel="noopener" class="app-pill-btn app-pill-btn--ghost">Send on WhatsApp</a>
         </div>
         <p class="mt-4 text-sm text-slate-600">
-          Or <NuxtLink to="/dashboard/members?filter=action-required" class="font-semibold text-primary-700 hover:underline">add them myself</NuxtLink>
-          · <NuxtLink to="/dashboard" class="font-semibold text-primary-700 hover:underline">go to Home</NuxtLink>
+          <NuxtLink to="/dashboard" class="font-semibold text-primary-700 hover:underline">Go to Home</NuxtLink>
         </p>
       </section>
 

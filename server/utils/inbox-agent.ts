@@ -331,6 +331,8 @@ export interface ContactContext {
     ownerHasLoggedIn: boolean;
     autoReminders: boolean;
     uploads: { id: number; status: string; createdAt: string; membersLoaded: number | null; message: string | null }[];
+    /** Plans, members with phones and due dates, what they wanted first: read before the first reply. */
+    setup: Awaited<ReturnType<typeof accountSnapshot>>;
   }[];
   /** Businesses that sent this number a fee reminder or receipt from the MemberBook number. */
   memberOf: { orgName: string; orgType: string; ownerWhatsapp: string | null; memberName: string; lastReminderAt: string }[];
@@ -389,6 +391,7 @@ export async function contactContext(phone: string, conv: Conversation): Promise
       ownerHasLoggedIn: owners.some(o => o.userId !== setupUser.id),
       autoReminders: !!org.autoReminders,
       uploads: uploads.map(u => ({ id: u.id, status: u.status, createdAt: u.createdAt, membersLoaded: parseUploadResult(u.result)?.membersLoaded ?? null, message: u.message })),
+      setup: await accountSnapshot(org.id),
     });
   }
 

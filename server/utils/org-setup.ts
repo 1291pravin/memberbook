@@ -24,6 +24,7 @@ export async function createOrganization(input: {
   setupHelpConsentAt?: string | null;
   setupHelpHandledAt?: string | null;
   upiId?: string | null;
+  onboardingGoal?: string | null;
 }) {
   const name = input.name.trim();
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
@@ -37,6 +38,7 @@ export async function createOrganization(input: {
     setupHelpConsentAt: input.setupHelpConsentAt ?? null,
     setupHelpHandledAt: input.setupHelpHandledAt ?? null,
     upiId: input.upiId ?? null,
+    onboardingGoal: input.onboardingGoal ?? null,
   }).returning();
   if (!org) throw createError({ statusCode: 500, statusMessage: "Could not create the business" });
 

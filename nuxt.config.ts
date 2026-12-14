@@ -147,7 +147,8 @@ export default defineNuxtConfig({
       // 09:00-12:00 IST to stay under 50 subrequests per run, and the rest of the day's fee
       // reminders when the 09:00 run hit its send budget (server/utils/reminder-run.ts). One cron string: the Workers
       // Free plan allows 5 crons per account.
-      "*/10 * * * *": ["inbox:check", "ai:wake", "outreach:send", "reminders:continue"],
+      // Also onboarding:nudge: one WhatsApp setup-help message to new owners who asked for it and stopped (server/tasks/onboarding/nudge.ts).
+      "*/10 * * * *": ["inbox:check", "ai:wake", "outreach:send", "reminders:continue", "onboarding:nudge"],
     },
   },
   hub: {

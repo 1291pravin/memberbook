@@ -48,6 +48,20 @@
             <p class="mt-1.5 text-sm text-slate-600">We'll message you here when your setup is ready, and if we have a question about your list.</p>
           </div>
 
+          <fieldset>
+            <legend class="mb-2 text-sm font-bold text-slate-800">What should MemberBook do first?</legend>
+            <div class="grid gap-2">
+              <label
+                v-for="g in ONBOARDING_GOALS"
+                :key="g.value"
+                class="flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-[15px] font-semibold transition-colors"
+                :class="form.goal === g.value ? 'border-primary-600 bg-primary-50 text-primary-800' : 'border-slate-200 text-slate-800 hover:border-slate-300'"
+              >
+                <input v-model="form.goal" type="radio" name="goal" :value="g.value" class="h-5 w-5 accent-primary-600">
+                {{ g.label }}
+              </label>
+            </div>
+          </fieldset>
           <AppButton type="submit" size="lg" class="w-full" :loading="loading" :disabled="!form.type">
             Continue
           </AppButton>
@@ -59,6 +73,7 @@
 
 <script setup lang="ts">
 import { FORM_DRAFT_STORAGE_KEY } from "~~/shared/utils/membership-form";
+import { ONBOARDING_GOALS } from "~~/shared/utils/onboarding-goal";
 
 definePageMeta({ layout: "default", middleware: "auth" });
 
@@ -66,7 +81,7 @@ useSeoMeta({ robots: "noindex, nofollow" });
 
 const { fetch: refreshSession } = useUserSession();
 
-const form = reactive({ name: "", type: "", ownerWhatsapp: "" });
+const form = reactive({ name: "", type: "", ownerWhatsapp: "", goal: "" });
 const error = ref("");
 const loading = ref(false);
 const { trackFunnelStep } = useAnalytics();
@@ -128,9 +143,11 @@ async function handleCreate() {
     trackFunnelStep("organization_created", {
       org_id: res.org.id,
       business_type: res.org.type,
+      goal: form.goal || "none",
     });
     await refreshSession();
-    navigateTo(fromFormTool.value ? "/dashboard/joining-form" : "/onboarding/wizard/upload");
+    // Next: add 3 members with phone and due date and see the reminder they would get.
+    navigateTo(fromFormTool.value ? "/dashboard/joining-form" : "/dashboard/quick-add?new=1");
   } catch (e: unknown) {
     const err = e as { data?: { statusMessage?: string } };
     error.value = err.data?.statusMessage || "Failed to create workspace";
