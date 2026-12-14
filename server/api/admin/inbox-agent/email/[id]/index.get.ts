@@ -21,6 +21,10 @@ export default defineEventHandler(async (event) => {
     .innerJoin(schema.organizations, eq(schema.organizations.id, schema.orgMemberships.orgId))
     .where(eq(schema.users.email, thread.address)).limit(1);
 
+  // Asked in the app's "Ask us" box: say which business, and what it has so far.
+  const appOrgId = rows.map(m => appQuestionOrg(m.messageId)).find(Boolean) ?? null;
+  const account = appOrgId ? await accountSnapshot(appOrgId) : org ? await accountSnapshot(org.id) : null;
+
   return {
     id,
     from: thread.address,
@@ -34,12 +38,15 @@ export default defineEventHandler(async (event) => {
     context: {
       coldEmailLead: lead ?? null,
       hasMemberBookAccount: org ? { businessName: org.name, type: org.type } : null,
+      askedInApp: !!appOrgId,
+      account,
     },
     emails: rows.reverse().map(m => ({
       id: m.id,
       from: m.direction === "in" ? "them" : m.direction === "note" ? "log" : (m.sentBy === "ai" ? "you (AI)" : m.sentBy === "system" ? "MemberBook (automatic)" : "Pravin"),
       subject: m.subject,
       text: m.body,
+      fromApp: m.direction === "in" && !!appQuestionOrg(m.messageId) ? true : undefined,
       attachments: m.attachments ? JSON.parse(m.attachments) : undefined,
       status: m.direction === "out" ? m.status : undefined,
       at: m.createdAt,

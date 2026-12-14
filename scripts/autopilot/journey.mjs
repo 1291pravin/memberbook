@@ -177,9 +177,31 @@ try {
     const label = TYPE === "library" ? /library or study room/i : /gym or fitness/i;
     await page.locator("label").filter({ hasText: label }).first().click();
     await page.locator("#business-name").fill(businessName);
+    await page.locator("label").filter({ hasText: /send fee reminders/i }).first().click();
     await page.getByRole("button", { name: /continue/i }).click();
-    await page.waitForURL(/\/onboarding\/wizard\/upload|\/dashboard/, { timeout: 20000 });
-    await pageSanity("Upload step");
+    await page.waitForURL(/\/dashboard\/quick-add/, { timeout: 20000 });
+    await pageSanity("Quick-add step");
+    check("Quick-add: asks for 3 members with phone and due date", await page.getByText(/add 3 \w+ to see your first reminder/i).count() > 0);
+    check("Quick-add: says what they wanted", await page.getByText(/you wanted fee reminders/i).count() > 0);
+  });
+
+  // Sign-up now lands on quick-add: 1 member with phone, a typed fee and a due date shows the reminder they'd get.
+  await step("Quick-add one member and see the reminder", async () => {
+    const due = new Date(Date.now() + (330 + 5 * 1440) * 60000).toISOString().slice(0, 10);
+    await page.getByLabel(/^\w+ 1 name$/i).fill("Robot Member");
+    await page.getByLabel(/^\w+ 1 whatsapp number$/i).fill("9000000003");
+    const plan = page.getByLabel(/^\w+ 1 plan$/i);
+    if (await plan.inputValue() !== "__new") await plan.selectOption("__new");
+    await page.getByLabel(/^\w+ 1 fee in rupees$/i).fill("800");
+    await page.getByLabel(/^\w+ 1 next fee due$/i).fill(due);
+    await page.getByRole("button", { name: /save and see the reminder/i }).click();
+    await page.getByTestId("quick-add-win").waitFor({ timeout: 20000 });
+    check("Quick-add: shows the member's WhatsApp reminder", await page.getByText(/friendly fee reminder from/i).count() > 0);
+    check("Quick-add: reminder has a Pay now link", await page.getByRole("link", { name: /pay now/i }).count() > 0);
+  });
+
+  await step("Open the upload step", async () => {
+    await page.goto(`${BASE}/onboarding/wizard/upload`, { waitUntil: "networkidle" });
     check("Upload step: asks for the member list", await page.getByText(/send us your .* list/i).count() > 0);
   });
 
@@ -189,7 +211,9 @@ try {
   });
 
   await step("Create a plan", async () => {
-    await page.waitForURL(/\/wizard\/plans/);
+    // Quick-add already made a plan, so the wizard may go straight to members.
+    await page.waitForLoadState("networkidle");
+    if (!/\/wizard\/plans/.test(page.url())) return;
     await page.getByPlaceholder(/monthly membership/i).fill("Monthly");
     await page.getByPlaceholder(/e\.g\. 1000/i).fill("800");
     await page.getByRole("button", { name: /create plan/i }).click();

@@ -1,6 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@nuxthub/db";
 import { normalizePhone } from "~~/shared/utils/phone";
+import { calculateEndDate } from "./subscription";
+import { parseBirthDate, todayIST } from "./dates";
 
 /**
  * Load an owner's plans and members in one go, as read from whatever they sent
@@ -92,6 +94,30 @@ function shiftDays(date: string, days: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
+}
+
+/**
+ * The plan period for a member whose next fee is due on `dueDate`:
+ * a future date means the current period is paid and ends the day before;
+ * today or earlier means a new, unpaid period starts on that date.
+ * `pendingPaise` marks part of the period as still owed.
+ */
+export function periodForDueDate(
+  plan: { price: number; durationType: string; durationValue: number },
+  dueDate: string,
+  pendingPaise = 0,
+  today = todayIST(),
+): { start: string; end: string; paid: number } {
+  const pending = Math.min(Math.max(pendingPaise, 0), plan.price);
+  if (dueDate > today) {
+    const end = shiftDays(dueDate, -1);
+    return { start: startDateForEnd(end, plan.durationType, plan.durationValue), end, paid: plan.price - pending };
+  }
+  return {
+    start: dueDate,
+    end: calculateEndDate(dueDate, plan.durationType, plan.durationValue),
+    paid: pending > 0 ? plan.price - pending : 0,
+  };
 }
 
 /** The start date of the period that ends on `endDate` (inverse of calculateEndDate). */
@@ -196,19 +222,7 @@ export async function loadOrgData(orgId: number, input: LoadInput): Promise<Load
     const plan = clean(raw.plan) ? planMap.get(String(raw.plan).toLowerCase().trim()) : undefined;
     let period: { start: string; end: string; paid: number } | null = null;
     if (plan && raw.dueDate) {
-      const pending = Math.min(toPaise(raw.pendingAmount) ?? 0, plan.price);
-      if (raw.dueDate > today) {
-        const end = shiftDays(raw.dueDate, -1);
-        period = { start: startDateForEnd(end, plan.durationType, plan.durationValue), end, paid: plan.price - pending };
-      }
-      else {
-        const start = raw.dueDate;
-        period = {
-          start,
-          end: calculateEndDate(start, plan.durationType, plan.durationValue),
-          paid: pending > 0 ? plan.price - pending : 0,
-        };
-      }
+      period = periodForDueDate(plan, raw.dueDate, toPaise(raw.pendingAmount) ?? 0, today);
     }
     else if (plan && raw.startDate) {
       const paid = Math.min(toPaise(raw.amountPaid) ?? plan.price, plan.price);

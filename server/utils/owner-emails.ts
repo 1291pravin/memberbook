@@ -1,6 +1,7 @@
 import type { H3Event } from "h3";
 import { and, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@nuxthub/db";
+import { goalSentence } from "~~/shared/utils/onboarding-goal";
 
 /**
  * Automatic emails to business owners at moments where they need us: right after sign-up
@@ -37,19 +38,20 @@ function inBackground(event: H3Event, job: Promise<unknown>) {
   else if (typeof event.waitUntil === "function") event.waitUntil(safe);
 }
 
-export function welcomeEmailText(opts: { ownerName: string | null; businessName: string; type: string }) {
+export function welcomeEmailText(opts: { ownerName: string | null; businessName: string; type: string; goal?: string | null }) {
   const hi = firstName(opts.ownerName);
   const people = peopleWord(opts.type);
+  const wanted = goalSentence(opts.goal);
   return [
     hi ? `Hi ${hi},` : "Hello,",
-    `Thanks for signing up ${opts.businessName} on MemberBook. We can load your whole register for you, free, so you don't have to type anything in.`,
+    `Thanks for signing up ${opts.businessName} on MemberBook.${wanted ? ` ${wanted}` : ""} We can load your whole register for you, free, so you don't have to type anything in.`,
     [
       "Just send us:",
       `1. Your fee plans, for example "Monthly ₹800, Quarterly ₹2,200"`,
       `2. Your ${people.replace(/s$/, "")} list: photos of your register, an Excel sheet or a typed list, with names, phone numbers and the date each fee is due`,
     ].join("\n"),
     `[Send it on WhatsApp](${whatsAppLink(opts.businessName)})`,
-    `Or upload it in the app: [Send us your data](${APP}/dashboard/upload)`,
+    `Or upload it in the app: [Send us your data](${APP}/dashboard/upload). Want to see it work first? [Add 3 ${people} yourself](${APP}/dashboard/quick-add) with their phone and due date, and we'll show you the reminder they'd get.`,
     `Once it's loaded, MemberBook shows you every morning who has to pay, and you get ${REMINDER_TRIAL_DAYS} days of automatic WhatsApp fee reminders free: each ${people.replace(/s$/, "")} gets a reminder with a pay link straight to your own UPI.`,
     "Any questions? Just reply to this email.",
   ].join("\n\n");
@@ -67,7 +69,7 @@ export function uploadFailedEmailText(opts: { ownerName: string | null; business
 }
 
 /** Right after an owner creates their business. */
-export function sendWelcomeEmail(event: H3Event, opts: { to: string | null | undefined; ownerName: string | null; businessName: string; type: string }) {
+export function sendWelcomeEmail(event: H3Event, opts: { to: string | null | undefined; ownerName: string | null; businessName: string; type: string; goal?: string | null }) {
   if (!deliverable(opts.to)) return;
   inBackground(event, sendNewEmail({
     to: opts.to,

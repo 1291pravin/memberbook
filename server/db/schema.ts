@@ -65,6 +65,8 @@ export const organizations = sqliteTable("organizations", {
   reviewToken: text("review_token"), // public short link /r/<token> that counts scans and goes to googleReviewUrl
   joinFormToken: text("join_form_token"), // public online joining form /join/<token>, null = not set up
   joinFormSettings: text("join_form_settings"), // JSON OnlineFormSettings (shared/utils/membership-form.ts)
+  // What the owner wants first, picked at sign-up (shared/utils/onboarding-goal.ts): reminders, who_owes, register, looking
+  onboardingGoal: text("onboarding_goal"),
   createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
 });
 

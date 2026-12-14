@@ -15,5 +15,5 @@
 <script setup lang="ts">
 // Three steps, and that's the whole sign-up: account, business, send your list.
 defineProps<{ current: 1 | 2 | 3 }>();
-const steps = ["Your account", "Your business", "Your list"];
+const steps = ["Your account", "Your business", "Your members"];
 </script>

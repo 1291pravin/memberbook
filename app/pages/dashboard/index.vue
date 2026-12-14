@@ -70,7 +70,8 @@
 
       <p class="text-sm text-slate-600">
         Prefer to do it yourself?
-        <NuxtLink to="/dashboard/members?import=1" class="font-semibold text-primary-700 hover:underline">Paste your list</NuxtLink>
+        <NuxtLink to="/dashboard/quick-add" class="font-semibold text-primary-700 hover:underline">Add 3 {{ t.membersLower }} and see their reminder</NuxtLink>,
+        <NuxtLink to="/dashboard/members?import=1" class="font-semibold text-primary-700 hover:underline">paste your list</NuxtLink>
         or
         <NuxtLink to="/dashboard/members/new" class="font-semibold text-primary-700 hover:underline">add {{ t.membersLower }} one by one</NuxtLink>.
       </p>
@@ -91,7 +92,7 @@
       <div class="mt-5 flex flex-wrap gap-3">
         <NuxtLink to="/dashboard/upload" class="app-pill-btn">Send due dates and phones</NuxtLink>
         <a v-if="registerHelpLink" :href="registerHelpLink" target="_blank" rel="noopener" class="app-pill-btn app-pill-btn--ghost">Send on WhatsApp</a>
-        <NuxtLink to="/dashboard/members?filter=action-required" class="app-pill-btn app-pill-btn--ghost">Add them myself</NuxtLink>
+        <NuxtLink to="/dashboard/quick-add" class="app-pill-btn app-pill-btn--ghost">Add them myself</NuxtLink>
       </div>
     </section>
 
