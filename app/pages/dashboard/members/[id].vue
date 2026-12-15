@@ -391,10 +391,10 @@
     <!-- Edit Payment Modal -->
     <AppModal :open="showEditPaymentModal" title="Edit payment" @close="showEditPaymentModal = false">
       <form class="space-y-4" @submit.prevent="savePaymentEdit">
-        <AppInput v-model="editPaymentForm.amount" label="Amount (Rupees)" type="number" required />
+        <AppInput v-model="editPaymentForm.amount" label="Amount (₹)" type="number" required />
         <AppInput v-model="editPaymentForm.date" label="Date" type="date" required />
         <p v-if="futurePaymentWarning(editPaymentForm.date)" class="-mt-2 text-sm text-amber-800">{{ futurePaymentWarning(editPaymentForm.date) }}</p>
-        <AppSelect v-model="editPaymentForm.method" label="Payment Method" :options="paymentMethods" />
+        <AppSelect v-model="editPaymentForm.method" label="Paid by" :options="paymentMethods" />
         <AppSelect v-model="editPaymentForm.subscriptionId" label="Subscription" :options="subscriptionOptions" />
         <AppInput v-model="editPaymentForm.notes" label="Notes" placeholder="Optional" />
         <div v-if="editPaymentError" class="bg-red-50 border border-red-200 rounded-lg px-3 py-2">

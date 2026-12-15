@@ -20,8 +20,10 @@
       </div>
       <p class="mt-3 text-sm text-slate-600">
         <template v-if="preview.hasUpi">Pay now opens their UPI app and pays your UPI ID directly.</template>
-        <template v-else>Add your UPI ID in <NuxtLink to="/dashboard/settings" class="font-semibold text-primary-700 underline">Settings</NuxtLink> so Pay now opens their UPI app and pays you directly.</template>
+        <template v-else-if="!isOwner">Ask the owner to add the UPI ID, so Pay now pays you directly.</template>
+        <template v-else>Add your UPI ID so Pay now opens their UPI app and pays you directly:</template>
       </p>
+      <UpiIdInline v-if="!preview.hasUpi && isOwner" class="mt-2" @saved="preview.hasUpi = true" />
 
       <div class="mt-6 space-y-3">
         <template v-if="canSend && isOwner">

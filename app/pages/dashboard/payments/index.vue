@@ -65,14 +65,14 @@
     />
 
     <!-- Record Payment Modal -->
-    <AppModal :open="showRecordModal" title="Record Payment" @close="showRecordModal = false">
+    <AppModal :open="showRecordModal" title="Record payment" @close="showRecordModal = false">
       <form class="space-y-4" @submit.prevent="submitPayment">
         <!-- Member Search -->
         <div class="relative">
           <AppInput
             v-model="memberSearch"
             label="Member"
-            placeholder="Search by name or phone..."
+            placeholder="Type a name or phone"
             @input="debouncedMemberSearch"
           />
           <div
@@ -93,15 +93,16 @@
         </div>
         <div v-if="selectedMember" class="flex items-center gap-2 bg-primary-50 rounded-lg px-3 py-2">
           <span class="text-sm text-primary-700 font-medium">{{ selectedMember.name }}</span>
+          <span v-if="selectedFee" class="text-xs text-slate-700">{{ selectedFee }}</span>
           <button type="button" class="text-primary-500 hover:text-primary-700 text-xs" @click="clearPaymentMember">&times;</button>
         </div>
 
-        <AppInput v-model="paymentForm.amount" label="Amount (Rupees)" type="number" required />
+        <AppInput v-model="paymentForm.amount" label="Amount (₹)" type="number" required />
         <AppInput v-model="paymentForm.date" label="Date" type="date" required />
         <p v-if="futurePaymentWarning(paymentForm.date)" class="-mt-2 text-sm text-amber-800">{{ futurePaymentWarning(paymentForm.date) }}</p>
         <AppSelect
           v-model="paymentForm.method"
-          label="Payment Method"
+          label="Paid by"
           :options="[
             { value: 'cash', label: 'Cash' },
             { value: 'upi', label: 'UPI' },
@@ -122,13 +123,13 @@
       </form>
     </AppModal>
 
-    <AppModal :open="showEditModal" title="Edit Payment" @close="showEditModal = false">
+    <AppModal :open="showEditModal" title="Edit payment" @close="showEditModal = false">
       <form class="space-y-4" @submit.prevent="savePaymentEdit">
         <p class="text-sm text-slate-600">Payment for <strong class="text-slate-800">{{ editingPayment?.memberName }}</strong></p>
-        <AppInput v-model="editForm.amount" label="Amount (Rupees)" type="number" required />
+        <AppInput v-model="editForm.amount" label="Amount (₹)" type="number" required />
         <AppInput v-model="editForm.date" label="Date" type="date" required />
         <p v-if="futurePaymentWarning(editForm.date)" class="-mt-2 text-sm text-amber-800">{{ futurePaymentWarning(editForm.date) }}</p>
-        <AppSelect v-model="editForm.method" label="Payment Method" :options="paymentMethodOptions" />
+        <AppSelect v-model="editForm.method" label="Paid by" :options="paymentMethodOptions" />
         <AppInput v-model="editForm.notes" label="Notes" placeholder="Optional" />
         <div v-if="editError" class="bg-red-50 border border-red-200 rounded-lg px-3 py-2"><p class="text-sm text-red-700">{{ editError }}</p></div>
         <div class="flex gap-2 justify-end">
@@ -189,7 +190,7 @@ watch(paymentsData, (val) => {
 // Record Payment Modal
 const showRecordModal = ref(false);
 const memberSearch = ref("");
-const memberResults = ref<{ id: number; name: string; phone: string | null }[]>([]);
+const memberResults = ref<SearchMember[]>([]);
 const selectedMember = ref<{ id: number; name: string } | null>(null);
 const submittingPayment = ref(false);
 const paymentError = ref("");
@@ -226,7 +227,7 @@ function debouncedMemberSearch() {
     const q = memberSearch.value.trim();
     if (q.length < 2) { memberResults.value = []; return; }
     try {
-      const data = await $fetch<{ members: { id: number; name: string; phone: string | null }[] }>(
+      const data = await $fetch<{ members: SearchMember[] }>(
         `/api/orgs/${orgId.value}/members`,
         { query: { search: q, status: "active", limit: 10 } },
       );
@@ -237,14 +238,32 @@ function debouncedMemberSearch() {
   }, 300);
 }
 
-function selectPaymentMember(m: { id: number; name: string }) {
+interface SearchMember {
+  id: number;
+  name: string;
+  phone: string | null;
+  subscriptionStartDate?: string | null;
+  subscriptionEndDate?: string | null;
+  subscriptionAmount?: number | null;
+  subscriptionPaid?: number | null;
+  paymentStatus?: string | null;
+}
+/** What the picked member owes, so the amount is filled in for them. */
+const selectedFee = ref("");
+function selectPaymentMember(m: SearchMember) {
   selectedMember.value = m;
   memberSearch.value = "";
   memberResults.value = [];
+  const fee = feeStatus(m.subscriptionEndDate
+    ? { startDate: m.subscriptionStartDate ?? null, endDate: m.subscriptionEndDate, paymentStatus: m.paymentStatus ?? null, amount: m.subscriptionAmount, totalPaid: m.subscriptionPaid }
+    : null);
+  selectedFee.value = fee.action === "set" ? "" : fee.label;
+  if (fee.action === "pay" && fee.owed > 0 && !paymentForm.amount) paymentForm.amount = String(fee.owed / 100);
 }
 
 function clearPaymentMember() {
   selectedMember.value = null;
+  selectedFee.value = "";
 }
 
 const { parseCurrencyToInt } = useFormatCurrency();
