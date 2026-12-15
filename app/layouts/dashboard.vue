@@ -275,6 +275,7 @@ const extraNav = computed(() => {
     { to: "/dashboard/billing", label: "MemberBook plan", icon: icon("M11.48 3.5a.56.56 0 011.04 0l2.13 5.11a.56.56 0 00.47.35l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 00-.18.56l1.28 5.39a.56.56 0 01-.84.61l-4.73-2.89a.56.56 0 00-.59 0l-4.73 2.9a.56.56 0 01-.84-.62l1.28-5.39a.56.56 0 00-.18-.56l-4.2-3.6a.56.56 0 01.32-.99l5.52-.44a.56.56 0 00.47-.35z") },
     { to: "/dashboard/plans", label: "Plans", icon: icon("M4 6h16M4 12h16M4 18h10") },
     { to: "/dashboard/check-ins", label: "Check-ins", icon: icon("M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z") },
+    { to: "/dashboard/assistant", label: "WhatsApp assistant", icon: icon("M8 10h8M8 14h5M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z") },
     { to: "/dashboard/inquiries", label: "Enquiries", icon: icon("M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z") },
     { to: "/dashboard/expenses", label: "Expenses", icon: icon("M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z") },
     { to: "/dashboard/analytics", label: "Reports", icon: icon("M4 19V9M10 19V5M16 19v-7M22 19H2") },

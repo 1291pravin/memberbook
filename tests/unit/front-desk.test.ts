@@ -82,3 +82,35 @@ describe("fact sheets", () => {
     for (const f of li.facts) expect(p).toContain(f.text);
   });
 });
+
+describe("front desk for any business (assistant)", () => {
+  it("accepts gym, studio and other businesses, with no city", () => {
+    const { sheet, problems } = validateFactSheet({ businessName: "Iron Gym", type: "gym", facts: [{ topic: "Fee", text: "₹800 a month" }] });
+    expect(problems).toEqual([]);
+    expect(sheet?.city).toBeUndefined();
+    expect(renderFactSheet(sheet!)).toContain("Business: Iron Gym (gym)");
+    expect(renderFactSheet(sheet!)).not.toContain("City:");
+  });
+
+  it("still needs a city for coaching and library demo bots", () => {
+    expect(validateFactSheet({ businessName: "X", type: "coaching", facts: [{ topic: "a", text: "b" }] }).problems).toContain("city is required");
+    expect(validateFactSheet({ businessName: "X", type: "coaching", facts: [{ topic: "a", text: "b" }] }, { cityOptional: true }).problems).toEqual([]);
+  });
+
+  it("rejects unknown types", () => {
+    expect(validateFactSheet({ businessName: "X", type: "hospital", city: "Pune", facts: [{ topic: "a", text: "b" }] }).problems[0]).toMatch(/type must be one of/);
+  });
+
+  it("reads the visit time the customer asked for", () => {
+    const a = parseFrontDeskAnswer('{"reply":"Sure, the team will confirm.","handoff":false,"lead":{"wants_visit":true,"visit_time":"Saturday 7 am"}}');
+    expect(a?.lead?.visitTime).toBe("Saturday 7 am");
+    expect(a?.lead?.wantsVisit).toBe(true);
+  });
+
+  it("speaks to the right people for each kind of business", () => {
+    const base = { businessName: "Flow Studio", city: "Pune", facts: [{ topic: "Yoga", text: "6 am" }] };
+    expect(buildFrontDeskSystemPrompt({ ...base, type: "studio" })).toContain("join a class or book a visit");
+    expect(buildFrontDeskSystemPrompt({ ...base, type: "gym" })).toContain("join or visit the gym");
+    expect(buildFrontDeskSystemPrompt({ ...base, type: "studio" })).toContain('"visit_time"');
+  });
+});

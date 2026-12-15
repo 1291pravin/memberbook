@@ -37,6 +37,14 @@
             <a v-if="inq.phone" :href="`tel:${inq.phone}`" class="text-sm text-primary-700">{{ inq.phone }}</a>
             <p v-if="inq.interest" class="text-xs text-slate-600 mt-1">{{ inq.interest }}</p>
             <p v-if="inq.followUpDate" class="text-xs text-slate-600">Follow up {{ formatDate(inq.followUpDate) }}</p>
+            <p v-if="fromAssistant(inq)" class="mt-1 text-xs text-slate-700">{{ assistantNote(inq) }}</p>
+            <a
+              v-if="inq.phone && fromAssistant(inq)"
+              :href="`https://wa.me/${waDigits(inq.phone)}`"
+              target="_blank"
+              rel="noopener"
+              class="mt-1 inline-block text-xs font-semibold text-success-700 underline"
+            >Reply on WhatsApp</a>
           </div>
           <label class="relative shrink-0">
             <span class="sr-only">Status for {{ inq.name }}</span>
@@ -67,7 +75,22 @@ interface Inquiry {
   email: string | null;
   interest: string | null;
   followUpDate: string | null;
+  notes: string | null;
   status: string;
+}
+
+const ASSISTANT_NOTE = "From your WhatsApp assistant.";
+function fromAssistant(inq: Inquiry) {
+  return !!inq.notes?.startsWith(ASSISTANT_NOTE);
+}
+/** "WhatsApp assistant · Wants to visit: Sat 6 pm ..." without the marker. */
+function assistantNote(inq: Inquiry) {
+  const rest = inq.notes!.slice(ASSISTANT_NOTE.length).trim();
+  return rest ? `WhatsApp assistant · ${rest}` : "WhatsApp assistant";
+}
+function waDigits(phone: string) {
+  const d = phone.replace(/\D/g, "");
+  return d.length === 10 ? `91${d}` : d;
 }
 
 const statuses = [

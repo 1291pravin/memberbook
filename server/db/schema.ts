@@ -774,7 +774,8 @@ export const frontDeskBots = sqliteTable("front_desk_bots", {
   orgId: integer("org_id").references(() => organizations.id), // null = demo bot built from public info
   outreachLeadId: integer("outreach_lead_id").references(() => outreachLeads.id),
   businessName: text("business_name").notNull(),
-  businessType: text("business_type").notNull(), // coaching, library
+  businessType: text("business_type").notNull(), // coaching, library, gym, studio, business
+  ownerFacts: text("owner_facts"), // JSON [{topic, text}] the owner typed (org assistants); the sheet adds their plans to these
   city: text("city"),
   sheet: text("sheet").notNull(), // JSON FrontDeskFactSheet
   sourceUrls: text("source_urls"), // JSON string[] the facts were read from
@@ -804,6 +805,9 @@ export const frontDeskLeads = sqliteTable("front_desk_leads", {
   forWhom: text("for_whom"),
   interest: text("interest"),
   wantsVisit: integer("wants_visit", { mode: "boolean" }).notNull().default(false),
+  visitTime: text("visit_time"), // day and time they asked to visit, in their words; the business confirms
+  inquiryId: integer("inquiry_id"), // the business's Enquiries row (assistants of a MemberBook business only)
+  ownerEmailedAt: text("owner_emailed_at"), // last "new enquiry / needs you" email to the owner
   lastQuestion: text("last_question"),
   handoffReason: text("handoff_reason"), // last question the bot couldn't answer
   messages: integer("messages").notNull().default(0),

@@ -93,7 +93,7 @@ export const PLANS: PlanDef[] = [
       { text: "1,500 automatic reminders a month" },
       { text: "A ready-made website for your business" },
       { text: "Reply drafts for your Google reviews, for you to check and post" },
-      { text: "AI replies to WhatsApp enquiries", soon: true },
+      { text: "WhatsApp assistant that answers enquiries day and night" },
       { text: "Send from your own WhatsApp number", soon: true },
     ],
   },

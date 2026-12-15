@@ -222,16 +222,16 @@ export const ADD_ONS: AddOnDef[] = [
   },
   {
     key: "front_desk",
-    name: "AI front desk on WhatsApp",
-    tagline: "Answers enquiries, books trial visits and follows up, day and night.",
+    name: "WhatsApp assistant",
+    tagline: "Answers enquiries on WhatsApp day and night, from your plans and the facts you give it.",
     points: [
-      "Replies to new enquiries in seconds",
-      "Books trial visits and reminds them to come",
-      "Hands over to you when it's not sure",
+      "Replies to new enquiries in seconds, in English or Hindi",
+      "Asks people who want to visit when they'd like to come, for you to confirm",
+      "Passes anything it doesn't know to you, and saves every chat in Enquiries",
     ],
     price: 0, // part of the Pro plan
-    ready: false,
-    waitingOn: "Meta Tech Provider status (needs the owner's own number)",
+    ready: true,
+    page: "/dashboard/assistant",
   },
   {
     key: "diet_plans",

@@ -49,7 +49,13 @@ export function frontDeskSheet(bot: FrontDeskBot): FrontDeskFactSheet {
 
 /** The message a customer's WhatsApp pre-fills when they tap the business's link. */
 export function frontDeskPrefill(bot: Pick<FrontDeskBot, "businessName" | "businessType" | "code">): string {
-  const ask = bot.businessType === "library" ? "I'd like to know about seats and fees." : "I'd like to know about courses and fees.";
+  const asks: Record<string, string> = {
+    library: "I'd like to know about seats and fees.",
+    coaching: "I'd like to know about courses and fees.",
+    gym: "I'd like to know about membership and fees.",
+    studio: "I'd like to know about classes and fees.",
+  };
+  const ask = asks[bot.businessType] ?? "I'd like to know more.";
   return `Hi ${bot.businessName}! ${ask} (ref ${bot.code})`;
 }
 
@@ -74,7 +80,7 @@ export async function routeToFrontDesk(phone: string, body: string, messageAt?: 
   const code = (m?.[1] || m?.[2] || "").toUpperCase();
   if (code) {
     const [bot] = await db.select().from(schema.frontDeskBots).where(eq(schema.frontDeskBots.code, code)).limit(1);
-    if (bot && bot.status !== "off") {
+    if (bot && (await orgAssistantCanAnswer(bot))) {
       await db.insert(schema.frontDeskChats)
         .values({ phone, botId: bot.id, startedAt: startIso, lastAt: nowIso })
         .onConflictDoUpdate({ target: schema.frontDeskChats.phone, set: { botId: bot.id, startedAt: startIso, lastAt: nowIso } });
@@ -88,7 +94,11 @@ export async function routeToFrontDesk(phone: string, body: string, messageAt?: 
     return null;
   }
   const [bot] = await db.select().from(schema.frontDeskBots).where(eq(schema.frontDeskBots.id, chat.botId)).limit(1);
-  if (!bot || bot.status === "off") return null;
+  if (!bot || !(await orgAssistantCanAnswer(bot))) {
+    // The business switched its assistant off or left Pro: MemberBook's own inbox answers instead.
+    await db.delete(schema.frontDeskChats).where(eq(schema.frontDeskChats.phone, phone));
+    return null;
+  }
   await db.update(schema.frontDeskChats).set({ lastAt: nowIso }).where(eq(schema.frontDeskChats.phone, phone));
   return bot;
 }
@@ -214,22 +224,33 @@ async function saveLead(bot: FrontDeskBot, phone: string, whatsappName: string |
     name: lead.name?.slice(0, 100) ?? existing?.name ?? null,
     forWhom: lead.forWhom?.slice(0, 100) ?? existing?.forWhom ?? null,
     interest: lead.interest?.slice(0, 200) ?? existing?.interest ?? null,
-    wantsVisit: Boolean(lead.wantsVisit || existing?.wantsVisit),
+    wantsVisit: Boolean(lead.wantsVisit || lead.visitTime || existing?.wantsVisit),
+    visitTime: lead.visitTime?.slice(0, 100) ?? existing?.visitTime ?? null,
     lastQuestion: lastQuestion.slice(0, 500),
     handoffReason: answer.handoff ? (answer.handoffReason || lastQuestion).slice(0, 300) : existing?.handoffReason ?? null,
     updatedAt: now,
   };
+  let leadId = existing?.id;
   if (existing) {
     await db.update(schema.frontDeskLeads).set({ ...values, messages: existing.messages + 1 }).where(eq(schema.frontDeskLeads.id, existing.id));
   }
   else {
-    await db.insert(schema.frontDeskLeads).values({ botId: bot.id, phone, ...values, messages: 1, createdAt: now }).onConflictDoNothing();
+    const [row] = await db.insert(schema.frontDeskLeads).values({ botId: bot.id, phone, ...values, messages: 1, createdAt: now }).onConflictDoNothing().returning({ id: schema.frontDeskLeads.id });
+    leadId = row?.id;
+  }
+  if (bot.orgId && leadId) {
+    // A MemberBook business's own assistant: keep its Enquiries row current and tell the owner.
+    await syncAssistantEnquiry(bot, leadId, {
+      isNew: !existing,
+      handoff: answer.handoff,
+      visitAsked: Boolean(lead.visitTime && lead.visitTime !== existing?.visitTime),
+    }).catch(err => console.error("[front-desk] enquiry sync failed", err));
   }
 }
 
 /** Answer the contact's latest message as this bot and send it on WhatsApp. */
 export async function answerFrontDesk(event: H3Event, bot: FrontDeskBot, phone: string, whatsappName: string | null) {
-  const sheet = frontDeskSheet(bot);
+  const sheet = await currentAssistantSheet(bot);
   const history = await chatHistory(phone);
   const lastQuestion = history[history.length - 1]?.role === "user" ? history[history.length - 1]!.content : "";
   if (!lastQuestion) return { sent: false, reason: "nothing to answer" };
