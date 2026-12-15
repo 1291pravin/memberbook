@@ -630,6 +630,7 @@ interface LibrarySeat {
   seatNumber: string;
   seatLabel?: string | null;
   isOccupied: boolean;
+  assignedMember?: { memberId: number; memberName: string } | null;
 }
 
 const showSeatModal = ref(false);
@@ -666,7 +667,7 @@ const availableSeats = computed(() => availableSeatsData.value?.seats ?? []);
 const availableSeatsOptions = computed(() =>
   availableSeats.value.map(s => ({
     value: s.id,
-    label: `${s.seatNumber}${s.seatLabel ? ` (${s.seatLabel})` : ""}${s.isOccupied ? " - Occupied" : ""}`,
+    label: `${s.seatNumber}${s.seatLabel ? ` (${s.seatLabel})` : ""}${s.assignedMember && s.assignedMember.memberId !== Number(memberId) ? ` - ${s.assignedMember.memberName}'s seat` : s.isOccupied ? " - Occupied" : ""}`,
   })),
 );
 

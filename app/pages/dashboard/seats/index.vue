@@ -51,29 +51,109 @@
       </button>
     </div>
 
-    <!-- Statistics -->
-    <div class="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 sm:gap-3">
-      <div
-        v-for="tile in statTiles"
-        :key="tile.label"
-        class="rounded-2xl border bg-white px-3 py-2.5"
-        :class="tile.alert ? 'border-danger-200 bg-danger-50' : 'border-slate-200'"
-      >
-        <p class="text-xl font-bold leading-tight" :class="tile.alert ? 'text-danger-700' : 'text-slate-800'">{{ tile.value }}</p>
-        <p class="text-xs text-slate-600">{{ tile.label }}</p>
+    <!-- Seat Grid -->
+    <AppCard class="!p-3 sm:!p-5">
+      <div class="mb-3 flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h2 class="text-lg font-bold leading-tight text-slate-800" data-testid="seat-summary">
+            {{ stats.free }} free <span class="font-medium text-slate-600">· {{ stats.taken }} taken</span>
+          </h2>
+          <p class="mt-0.5 text-xs text-slate-600">
+            {{ stats.total }} seats<template v-if="stats.occupied > 0"> · {{ stats.occupied }} here now<template v-if="stats.maleOccupied || stats.femaleOccupied"> ({{ [stats.maleOccupied ? `${stats.maleOccupied} male` : "", stats.femaleOccupied ? `${stats.femaleOccupied} female` : ""].filter(Boolean).join(", ") }})</template></template>
+          </p>
+        </div>
+        <div class="flex rounded-full bg-slate-100 p-0.5 text-xs font-semibold" role="tablist" aria-label="Seat view">
+          <button
+            v-for="v in (['map', 'cards'] as const)"
+            :key="v"
+            role="tab"
+            :aria-selected="seatView === v"
+            class="rounded-full px-3 py-1"
+            :class="seatView === v ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-600'"
+            @click="setSeatView(v)"
+          >
+            {{ v === 'map' ? 'Map' : 'Cards' }}
+          </button>
+        </div>
       </div>
-    </div>
+      <!-- Colour seat map: one tile per seat, coloured by who's in it -->
+      <div v-if="seatView === 'map' && !loading && filteredSeats.length > 0">
+        <div class="mb-3 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-slate-700">
+          <span v-for="l in mapLegend" :key="l.key" class="inline-flex items-center gap-1.5">
+            <span class="h-3 w-3 rounded" :class="l.swatch" />{{ l.label }} ({{ mapCounts[l.key] }})
+          </span>
+          <span v-if="stats.occupied > 0" class="inline-flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full bg-white ring-1 ring-emerald-700" />Here now
+          </span>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5 sm:grid-cols-10 lg:grid-cols-12">
+          <button
+            v-for="seat in filteredSeats"
+            :key="seat.id"
+            class="relative flex aspect-square min-w-0 flex-col items-center justify-center rounded-lg border text-center leading-none transition-transform active:scale-95"
+            :class="MAP_STYLE[seatState(seat)].tile"
+            :title="seatTitle(seat)"
+            :aria-label="seatTitle(seat)"
+            @click="handleSeatClick(seat)"
+          >
+            <span class="text-xs font-bold sm:text-sm">{{ seat.seatNumber }}</span>
+            <span v-if="seatPerson(seat)" class="mt-0.5 w-full truncate px-0.5 text-[9px] font-medium opacity-90">{{ seatPerson(seat) }}</span>
+            <span v-if="seat.isOccupied" class="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-white ring-1 ring-emerald-700" />
+          </button>
+        </div>
+      </div>
+      <template v-else>
+      <div v-if="loading" class="text-center py-8">
+        <p class="text-sm text-slate-600">Loading seats...</p>
+      </div>
+      <div v-else-if="seats.length === 0" class="text-center py-8">
+        <AppEmptyState
+          title="No seats found"
+          description="Add seats on the Edit seats page"
+        />
+      </div>
+      <div v-else-if="filteredSeats.length === 0" class="text-center py-8">
+        <p class="text-sm text-slate-600">{{ searchQuery ? `No seats match "${searchQuery}"` : "No seats match these filters" }}</p>
+      </div>
+      <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-4">
+        <SeatCard
+          v-for="seat in filteredSeats"
+          :key="seat.id"
+          :seat="seat"
+          :assigned-member="seat.assignedMember"
+          :member-alert="seat.memberAlert"
+          @click="handleSeatClick"
+        />
+      </div>
+      </template>
+    </AppCard>
+
+    <!-- Search by Member Name -->
+    <AppSearchBar
+      v-model="searchQuery"
+      placeholder="Search by name or seat number"
+    />
 
     <!-- Filters (only show when no batch selected) -->
-    <AppCard v-if="!selectedBatchId" title="Filters">
+    <div v-if="!selectedBatchId">
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-200"
+        :aria-expanded="showFilters"
+        @click="showFilters = !showFilters"
+      >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18M6 12h12M10 19h4" /></svg>
+        Filters<span v-if="activeFilterCount"> ({{ activeFilterCount }})</span>
+      </button>
+    <AppCard v-if="showFilters" class="mt-3">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <AppSelect
           v-model="statusFilter"
           label="Status"
           :options="[
-            { value: 'all', label: 'All Seats' },
-            { value: 'occupied', label: 'Occupied' },
-            { value: 'vacant', label: 'Vacant' },
+            { value: 'all', label: 'All seats' },
+            { value: 'free', label: 'Free' },
+            { value: 'taken', label: 'Taken' },
           ]"
         />
         <div>
@@ -113,86 +193,14 @@
         </div>
       </div>
     </AppCard>
-
-    <!-- Search by Member Name -->
-    <AppSearchBar
-      v-model="searchQuery"
-      placeholder="Search by member name..."
-    />
-
-    <!-- Seat Grid -->
-    <AppCard class="!p-3 sm:!p-5">
-      <div class="mb-3 flex items-center justify-between gap-2">
-        <h2 class="text-sm font-semibold text-slate-700">Seats</h2>
-        <div class="flex rounded-full bg-slate-100 p-0.5 text-xs font-semibold" role="tablist" aria-label="Seat view">
-          <button
-            v-for="v in (['map', 'cards'] as const)"
-            :key="v"
-            role="tab"
-            :aria-selected="seatView === v"
-            class="rounded-full px-3 py-1"
-            :class="seatView === v ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-600'"
-            @click="setSeatView(v)"
-          >
-            {{ v === 'map' ? 'Map' : 'Cards' }}
-          </button>
-        </div>
-      </div>
-      <!-- Colour seat map: one tile per seat, coloured by who's in it -->
-      <div v-if="seatView === 'map' && !loading && filteredSeats.length > 0">
-        <div class="mb-3 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-slate-700">
-          <span v-for="l in mapLegend" :key="l.key" class="inline-flex items-center gap-1.5">
-            <span class="h-3 w-3 rounded" :class="l.swatch" />{{ l.label }} ({{ mapCounts[l.key] }})
-          </span>
-        </div>
-        <div class="grid grid-cols-6 gap-1.5 sm:grid-cols-10 lg:grid-cols-12">
-          <button
-            v-for="seat in filteredSeats"
-            :key="seat.id"
-            class="relative flex aspect-square min-w-0 flex-col items-center justify-center rounded-lg border text-center leading-none transition-transform active:scale-95"
-            :class="MAP_STYLE[seatState(seat)].tile"
-            :title="seatTitle(seat)"
-            :aria-label="seatTitle(seat)"
-            @click="handleSeatClick(seat)"
-          >
-            <span class="text-xs font-bold sm:text-sm">{{ seat.seatNumber }}</span>
-            <span v-if="seatPerson(seat)" class="mt-0.5 w-full truncate px-0.5 text-[9px] font-medium opacity-90">{{ seatPerson(seat) }}</span>
-            <span v-if="seat.isOccupied" class="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-white ring-1 ring-emerald-700" />
-          </button>
-        </div>
-      </div>
-      <template v-else>
-      <div v-if="loading" class="text-center py-8">
-        <p class="text-sm text-slate-600">Loading seats...</p>
-      </div>
-      <div v-else-if="seats.length === 0" class="text-center py-8">
-        <AppEmptyState
-          title="No seats found"
-          description="Create seats in the Manage Seats page"
-        />
-      </div>
-      <div v-else-if="filteredSeats.length === 0" class="text-center py-8">
-        <p class="text-sm text-slate-600">No seats match "{{ searchQuery }}"</p>
-      </div>
-      <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-4">
-        <SeatCard
-          v-for="seat in filteredSeats"
-          :key="seat.id"
-          :seat="seat"
-          :assigned-member="seat.assignedMember"
-          :member-alert="seat.memberAlert"
-          @click="handleSeatClick"
-        />
-      </div>
-      </template>
-    </AppCard>
+    </div>
 
     <!-- Seat Details Modal -->
     <AppModal :open="showSeatModal" :title="`Seat ${selectedSeat?.seatNumber}`" @close="showSeatModal = false">
       <div v-if="selectedSeat" class="space-y-4">
         <!-- Seat Info -->
-        <div>
-          <h3 class="text-sm font-medium text-slate-700 mb-2">Seat Information</h3>
+        <div v-if="selectedSeat.seatLabel || selectedSeat.timePreference || selectedSeat.genderPreference">
+          <h3 class="text-sm font-medium text-slate-700 mb-2">Seat details</h3>
           <div class="space-y-1 text-sm">
             <p v-if="selectedSeat.seatLabel">
               <span class="text-slate-600">Label:</span>
@@ -211,7 +219,7 @@
 
         <!-- Assigned Member (batch mode) -->
         <div v-if="selectedSeat.assignedMember && !selectedSeat.isOccupied">
-          <h3 class="text-sm font-medium text-slate-700 mb-2">Assigned Member</h3>
+          <h3 class="text-sm font-medium text-slate-700 mb-2">Seat given to</h3>
           <div class="flex items-center justify-between">
             <div class="space-y-1 text-sm">
               <p>
@@ -258,7 +266,7 @@
           </div>
         </div>
         <div v-else-if="!selectedSeat.assignedMember">
-          <p class="text-sm text-slate-600">This seat is currently vacant</p>
+          <p class="text-sm text-slate-600">This seat is free</p>
         </div>
 
         <!-- Assign Member Inline Form -->
@@ -334,7 +342,7 @@
             :disabled="checkingIn"
             @click="handleQuickCheckIn"
           >
-            {{ checkingIn ? "Checking in..." : `Check In ${selectedSeat.assignedMember.memberName}` }}
+            {{ checkingIn ? "Checking in..." : `Check in ${selectedSeat.assignedMember.memberName.split(" ")[0]}` }}
           </AppButton>
           <AppButton
             v-if="!selectedSeat.isOccupied && !selectedSeat.assignedMember && !showAssignForm"
@@ -479,6 +487,8 @@ const mapCounts = computed(() => {
 const mapLegend = computed(() => (Object.keys(MAP_STYLE) as SeatState[]).map(key => ({ key, ...MAP_STYLE[key] })));
 const stats = ref({
   total: 0,
+  taken: 0,
+  free: 0,
   occupied: 0,
   vacant: 0,
   assigned: 0,
@@ -488,21 +498,8 @@ const stats = ref({
   needsAttention: 0,
 });
 
-const statTiles = computed(() => {
-  const st = stats.value;
-  const tiles: { label: string; value: number; alert?: boolean }[] = [
-    { label: "Total", value: st.total },
-    { label: "Checked in", value: st.occupied },
-    { label: "Vacant", value: st.vacant },
-  ];
-  if (selectedBatchId.value) {
-    tiles.push({ label: "Assigned", value: st.assigned || 0 }, { label: "Unassigned", value: st.unassigned || 0 });
-  } else {
-    tiles.push({ label: "Male", value: st.maleOccupied }, { label: "Female", value: st.femaleOccupied });
-  }
-  if (st.needsAttention > 0) tiles.push({ label: "Need attention", value: st.needsAttention, alert: true });
-  return tiles;
-});
+const showFilters = ref(false);
+const activeFilterCount = computed(() => [statusFilter.value, timeFilter.value, genderFilter.value].filter(v => v !== "all").length);
 
 // Filter seats by search query (member name)
 const filteredSeats = computed(() => {
