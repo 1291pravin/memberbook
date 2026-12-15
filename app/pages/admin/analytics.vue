@@ -36,7 +36,7 @@
       </p>
 
       <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <AppStatCard label="Visitors" :value="fmt(data.totals.visitors)" :subtitle="`${fmt(data.totals.pageViews)} page views`" />
+        <AppStatCard label="Visitors in India" :value="fmt(data.totals.india)" :subtitle="`${fmt(data.totals.visitors)} in all countries (most from abroad are scripted), ${fmt(data.totals.pageViews)} page views`" />
         <AppStatCard label="Visits" :value="fmt(data.totals.visits)" subtitle="Times someone arrived on the site" />
         <AppStatCard label="Accounts created" :value="fmt(data.totals.signups)" :subtitle="data.totals.visitors ? `${pct(data.totals.signups, data.totals.visitors)} of visitors` : undefined" />
         <AppStatCard label="Businesses created" :value="fmt(data.totals.businesses)" subtitle="Test and demo names left out" />
@@ -247,7 +247,7 @@ type Analytics = {
   days: number;
   sinceDay: string;
   trackingSince: string | null;
-  totals: { visitors: number; visits: number; pageViews: number; signups: number; businesses: number };
+  totals: { visitors: number; india: number; visits: number; pageViews: number; signups: number; businesses: number };
   series: Array<{ day: string; visitors: number; pageViews: number; signups: number }>;
   funnel: Array<{ key: string; label: string; value: number }>;
   sources: Array<{ source: string; medium: string; visits: number; visitors: number; signups: number }>;

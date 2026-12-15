@@ -41,11 +41,12 @@ export default defineEventHandler(async (event) => {
   const [visitDays, sources7, signupRows, planRows, billRows, reminderRows, outreach, watch, gsc, number] = await Promise.all([
     safe(() => db.all(sql`
       SELECT day, COUNT(DISTINCT visitor_id) AS visitors,
+        COUNT(DISTINCT CASE WHEN country = 'IN' THEN visitor_id END) AS india,
         SUM(CASE WHEN is_landing = 1 THEN 1 ELSE 0 END) AS visits
       FROM site_visits WHERE day >= ${since14} GROUP BY day ORDER BY day`) as Promise<Row[]>),
     safe(() => db.all(sql`
       SELECT COALESCE(source, 'Direct') AS source, COUNT(DISTINCT visitor_id) AS visitors
-      FROM site_visits WHERE day >= ${since7} AND is_landing = 1
+      FROM site_visits WHERE day >= ${since7} AND is_landing = 1 AND country = 'IN'
       GROUP BY 1 ORDER BY visitors DESC LIMIT 6`) as Promise<Row[]>),
     // Owners of businesses created in the last 28 days, with first-touch attribution.
     safe(() => db.all(sql`
@@ -104,15 +105,19 @@ export default defineEventHandler(async (event) => {
     safe(() => getNumberQuality(), 5000),
   ]);
 
-  // Site visitors: 14 days, so this week can be compared with last.
-  const byDay = new Map((visitDays ?? []).map(r => [String(r.day), num(r.visitors)]));
-  const days: Array<{ day: string; visitors: number }> = [];
+  // Site visitors: 14 days, so this week can be compared with last. The headline counts
+  // visitors in India only: our customers are there, and most visits from abroad are
+  // scripted single-page hits that swing the total by 2x from day to day.
+  const byDay = new Map((visitDays ?? []).map(r => [String(r.day), { india: num(r.india), all: num(r.visitors) }]));
+  const days: Array<{ day: string; visitors: number; all: number }> = [];
   for (let i = 13; i >= 0; i--) {
     const d = dateIST(-i);
-    days.push({ day: d, visitors: byDay.get(d) ?? 0 });
+    const v = byDay.get(d);
+    days.push({ day: d, visitors: v?.india ?? 0, all: v?.all ?? 0 });
   }
   const visitors7 = days.slice(7).reduce((s, d) => s + d.visitors, 0);
   const visitorsPrev7 = days.slice(0, 7).reduce((s, d) => s + d.visitors, 0);
+  const visitorsAll7 = days.slice(7).reduce((s, d) => s + d.all, 0);
 
   // Real signups only: no team, robot or test businesses.
   const signups = (signupRows ?? [])
@@ -172,6 +177,7 @@ export default defineEventHandler(async (event) => {
     growth: {
       visitors7,
       visitorsPrev7,
+      visitorsAll7,
       days,
       sources: (sources7 ?? []).map(s => ({ source: String(s.source), visitors: num(s.visitors) })),
       signups7,

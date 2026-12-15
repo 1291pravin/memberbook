@@ -20,6 +20,7 @@ export default defineEventHandler(async (event) => {
   const [totalsRows, daily, sources, campaigns, cities, countries, pages, devices, registerVisitors, signupRows, firstVisit, businesses] = await Promise.all([
     db.all(sql`
       SELECT COUNT(DISTINCT visitor_id) AS visitors, COUNT(*) AS page_views,
+        COUNT(DISTINCT CASE WHEN country = 'IN' THEN visitor_id END) AS india,
         SUM(CASE WHEN is_landing = 1 THEN 1 ELSE 0 END) AS visits
       FROM site_visits WHERE day >= ${sinceDay}`),
     db.all(sql`
@@ -154,6 +155,7 @@ export default defineEventHandler(async (event) => {
     trackingSince: str((firstVisit as Row[])[0]?.first_day),
     totals: {
       visitors: num(totals.visitors),
+      india: num(totals.india),
       visits: num(totals.visits),
       pageViews: num(totals.page_views),
       signups: periodSignups.length,

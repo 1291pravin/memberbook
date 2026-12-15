@@ -150,7 +150,7 @@
         <!-- Growth -->
         <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-[15px] font-semibold text-slate-900">Visitors, last 14 days</h2>
+            <h2 class="text-[15px] font-semibold text-slate-900">Visitors in India, last 14 days</h2>
             <NuxtLink to="/admin/analytics" class="text-sm font-medium text-primary-700">Details</NuxtLink>
           </div>
           <template v-if="pulse">
@@ -170,7 +170,9 @@
               <span>Today</span>
             </div>
 
-            <p class="mt-5 text-[13px] font-medium text-slate-700">Where this week's visitors came from</p>
+            <p class="mt-2 text-[12px] text-slate-600">All countries this week: {{ formatNumber(pulse.growth.visitorsAll7) }} (most visits from abroad are scripted, not people)</p>
+
+            <p class="mt-5 text-[13px] font-medium text-slate-700">Where this week's visitors in India came from</p>
             <div v-if="pulse.growth.sources.length" class="mt-2 space-y-2">
               <div v-for="s in pulse.growth.sources" :key="s.source" class="flex items-center gap-3 text-sm">
                 <span class="w-24 shrink-0 truncate text-slate-800">{{ s.source }}</span>
@@ -472,6 +474,7 @@ interface PulseData {
   growth: {
     visitors7: number;
     visitorsPrev7: number;
+    visitorsAll7: number;
     days: Array<{ day: string; visitors: number }>;
     sources: Array<{ source: string; visitors: number }>;
     signups7: number;
@@ -556,7 +559,7 @@ const kpis = computed(() => {
   const google = g?.google;
   return [
     {
-      label: "Visitors",
+      label: "Visitors in India",
       icon: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
       value: g ? formatNumber(g.visitors7) : null,
       delta: g ? delta(g.visitors7, g.visitorsPrev7) : null,

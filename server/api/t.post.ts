@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   setResponseStatus(event, 204);
   try {
     const ua = getHeader(event, "user-agent") ?? "";
-    if (isBot(ua)) return null;
+    if (isBot(ua) || isDatacenterVisit(event)) return null;
 
     const raw = await readRawBody(event);
     if (!raw || raw.length > 4000) return null;
