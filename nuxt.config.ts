@@ -114,6 +114,8 @@ export default defineNuxtConfig({
       { loc: "/guides/tuition-fee-reminder-message", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/monthly-fee-register-format", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/gym-membership-form-format", changefreq: "monthly", priority: 0.8 },
+      { loc: "/guides/library-admission-form-format", changefreq: "monthly", priority: 0.8 },
+      { loc: "/guides/coaching-admission-form-format", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/fee-reminder-message-templates", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/memberbook-vs-excel-register", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/whatsapp-business-vs-memberbook", changefreq: "monthly", priority: 0.8 },

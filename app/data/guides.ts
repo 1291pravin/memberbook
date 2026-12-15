@@ -120,7 +120,7 @@ export const guides: Guide[] = [
     ],
     publishedISO: PUBLISHED,
     updatedISO: PUBLISHED,
-    related: ["study-room-management-app", "abhyasika-management-software", "self-study-library-fee-collection"],
+    related: ["library-admission-form-format", "study-room-management-app", "abhyasika-management-software", "self-study-library-fee-collection"],
   },
   {
     slug: "study-room-management-app",
@@ -170,7 +170,7 @@ export const guides: Guide[] = [
     title: "Abhyasika Management Software: Seats, Fees and Reminders",
     metaTitle: "Abhyasika Management Software (Free) | MemberBook",
     description: "Free software for abhyasikas and study centres in Maharashtra: seat allotment by shift, monthly fee tracking, WhatsApp fee reminders with UPI, and a Marathi reminder template.",
-    answer: "Abhyasika management software tracks each student's seat, shift and monthly fee, and reminds students on WhatsApp before the fee is due. MemberBook is free for abhyasikas, and below is a Marathi fee reminder you can copy.",
+    answer: "Abhyasika (अभ्यासिका) is the Marathi word for a self-study room: in English, a study centre or reading room where students rent a seat by the month. Abhyasika management software tracks each student's seat, shift and monthly fee, and reminds students on WhatsApp before the fee is due. MemberBook is free for abhyasikas, and below is a Marathi fee reminder you can copy.",
     content: `
 <h2>What an abhyasika needs</h2>
 <p>Abhyasikas in Pune, Mumbai, Nashik, Aurangabad and across Maharashtra run on the same rhythm: students preparing for MPSC, UPSC, banking or college exams book a seat for a month at a time, often in a morning or evening shift. The owner's real job is filling seats and collecting fees on time.</p>
@@ -241,7 +241,7 @@ UPI ने भरण्यासाठी: {लिंक}
     ],
     publishedISO: PUBLISHED,
     updatedISO: PUBLISHED,
-    related: ["fee-reminder-message-templates", "library-seat-management-software", "study-room-management-app"],
+    related: ["library-admission-form-format", "fee-reminder-message-templates", "library-seat-management-software", "study-room-management-app"],
   },
 
   // ───────────────────────────── Coaching ─────────────────────────────
@@ -279,7 +279,7 @@ UPI ने भरण्यासाठी: {लिंक}
     ],
     publishedISO: PUBLISHED,
     updatedISO: PUBLISHED,
-    related: ["tuition-fee-reminder-message", "monthly-fee-register-format", "fee-reminder-message-templates"],
+    related: ["coaching-admission-form-format", "tuition-fee-reminder-message", "monthly-fee-register-format", "fee-reminder-message-templates"],
   },
   {
     slug: "tuition-fee-reminder-message",
@@ -327,7 +327,7 @@ Dhanyavaad, {Institute}</div>
     ],
     publishedISO: PUBLISHED,
     updatedISO: PUBLISHED,
-    related: ["fee-reminder-message-templates", "coaching-class-fee-management-software", "monthly-fee-register-format"],
+    related: ["coaching-admission-form-format", "fee-reminder-message-templates", "coaching-class-fee-management-software", "monthly-fee-register-format"],
   },
   {
     slug: "monthly-fee-register-format",
@@ -444,6 +444,148 @@ Dhanyavaad, {Institute}</div>
     publishedISO: PUBLISHED,
     updatedISO: "2026-12-01",
     related: ["fee-reminder-message-templates", "free-vs-paid-gym-software-india", "memberbook-vs-excel-register"],
+  },
+  {
+    slug: "library-admission-form-format",
+    category: "library",
+    title: "Library Admission Form Format for Self-Study Libraries (Free PDF and Word)",
+    metaTitle: "Library Admission Form Format: Free PDF & Word (Hindi)",
+    description: "Free admission form for self-study libraries and reading rooms: student details, seat, shift, fee, ID proof and library rules. Download PDF or Word, English or Hindi.",
+    answer: "A self-study library admission form should record the student's name, guardian, phone, address and ID proof, the exam they are preparing for, their seat number, shift and timing, the monthly fee and due date, a refundable deposit if you take one, the library rules, and the student's signature.",
+    downloads: {
+      heading: "Download the free library admission form",
+      text: "A ready one-page A4 form with every section below. Print the PDF as it is, or open the Word file to add your library's name, shifts, fees and rules.",
+      preview: "/templates/library-admission-form-preview.webp",
+      files: [
+        { label: "PDF (English)", href: "/templates/library-admission-form.pdf", kind: "pdf" },
+        { label: "Word (English)", href: "/templates/library-admission-form.docx", kind: "word" },
+        { label: "PDF (English + Hindi)", href: "/templates/library-admission-form-hindi.pdf", kind: "pdf" },
+        { label: "Word (English + Hindi)", href: "/templates/library-admission-form-hindi.docx", kind: "word" },
+      ],
+    },
+    content: `
+<h2>Sections on the form</h2>
+<h3>1. Student details</h3>
+<ul>
+  <li>Full name, father's or guardian's name, date of birth</li>
+  <li>Student's mobile (WhatsApp), guardian's phone and email</li>
+  <li>Address</li>
+  <li>ID proof (Aadhaar or college ID) and its number</li>
+  <li>The exam or course they are preparing for (UPSC, SSC, banking, NEET, college and so on)</li>
+</ul>
+<h3>2. Seat, shift and fee</h3>
+<ul>
+  <li>Shift: morning, afternoon, evening, full day or night, and the exact timing</li>
+  <li>Plan: monthly, 3 months, 6 months or yearly</li>
+  <li>Seat number and locker number</li>
+  <li>Start date and the date the fee is due every month</li>
+  <li>Monthly fee, admission fee and refundable deposit</li>
+</ul>
+<h3>3. Emergency contact</h3>
+<ul><li>Name, relation and phone number</li></ul>
+<h3>4. Library rules</h3>
+<p>The form comes with five common rules you can change in the Word file:</p>
+<ol>
+  <li>Keep silence. Phones on silent; take calls outside.</li>
+  <li>Fees are paid in advance by the due date and are not refundable.</li>
+  <li>The seat is for you only and cannot be given to anyone else.</li>
+  <li>No food at the desk. Keep the seat and washroom clean.</li>
+  <li>The library is not responsible for personal belongings.</li>
+</ol>
+<h3>5. Consent and signature</h3>
+<ul>
+  <li>A tick box agreeing to fee reminders and updates on WhatsApp</li>
+  <li>A tick box agreeing to the rules, the student's signature and the date</li>
+  <li>A "For office use" strip for the receipt number, amount paid, payment mode and staff signature</li>
+</ul>
+
+<h2>Tips for library owners</h2>
+<ul>
+  <li><strong>Write the due date on the form.</strong> Most fee follow-ups go wrong because nobody remembers which day a student joined. A fixed "fee due every month on" line settles it at admission.</li>
+  <li><strong>Get the WhatsApp tick at admission.</strong> Students who agree up front expect your reminder and are less likely to ignore it.</li>
+  <li><strong>Note the seat and shift together.</strong> Two students can share one seat in different shifts; the form keeps that clear.</li>
+</ul>
+
+<h2>After the form: seats and fees in one place</h2>
+<p>MemberBook is free for self-study libraries. Add each student with their seat, shift, plan and due date, see which seats are free on a colour seat map, and each morning open <strong>Fees due</strong> to send WhatsApp reminders with the amount and your UPI pay link already filled in. Already have a pile of filled forms or a register? Send us photos and we type them in for you, free.</p>
+`,
+    faqs: [
+      { q: "Can I download this library admission form for free?", a: "Yes. The form is free to download as a PDF to print or a Word file you can edit, in English or English with Hindi. No sign-up needed." },
+      { q: "Should a library take a refundable deposit?", a: "Many self-study libraries take a small refundable deposit for the seat or locker key. If you do, write the amount and the refund rule on the form so there is no argument later." },
+      { q: "What ID proof should a library ask for?", a: "Most libraries ask for Aadhaar or a college ID card and keep a photocopy. Note only the ID type and number on the form if you don't want to store copies." },
+      { q: "Can I change the rules on the form?", a: "Yes. Open the Word file and edit the rules, shifts and fees before printing." },
+    ],
+    publishedISO: "2026-12-15",
+    updatedISO: "2026-12-15",
+    related: ["library-seat-management-software", "self-study-library-fee-collection", "abhyasika-management-software"],
+  },
+  {
+    slug: "coaching-admission-form-format",
+    category: "coaching",
+    title: "Coaching Admission Form Format (Free PDF and Word, English and Hindi)",
+    metaTitle: "Coaching Admission Form Format: Free PDF & Word (Hindi)",
+    description: "Free admission form for coaching classes and tuition centres: student and parent details, course, batch, fee and an instalment table. Download PDF or Word, English or Hindi.",
+    answer: "A coaching admission form should record the student's name, class, board and school, both parents' names and phone numbers, the course or subjects, batch timing, admission date, total fee and how it will be paid (full, monthly or in instalments with due dates), the institute's rules, and signatures from the parent and the student.",
+    downloads: {
+      heading: "Download the free coaching admission form",
+      text: "A ready one-page A4 form with every section below, including a 3-instalment fee table. Print the PDF, or open the Word file to add your institute's name, courses and rules.",
+      preview: "/templates/coaching-admission-form-preview.webp",
+      files: [
+        { label: "PDF (English)", href: "/templates/coaching-admission-form.pdf", kind: "pdf" },
+        { label: "Word (English)", href: "/templates/coaching-admission-form.docx", kind: "word" },
+        { label: "PDF (English + Hindi)", href: "/templates/coaching-admission-form-hindi.pdf", kind: "pdf" },
+        { label: "Word (English + Hindi)", href: "/templates/coaching-admission-form-hindi.docx", kind: "word" },
+      ],
+    },
+    content: `
+<h2>Sections on the form</h2>
+<h3>1. Student details</h3>
+<ul>
+  <li>Student's full name, date of birth, class or standard and board (CBSE, ICSE, state board)</li>
+  <li>School or college</li>
+  <li>Student's mobile (WhatsApp), email and address</li>
+</ul>
+<h3>2. Parent details</h3>
+<ul>
+  <li>Father's and mother's names with phone numbers (mark the WhatsApp number)</li>
+  <li>Occupation</li>
+</ul>
+<h3>3. Course and fees</h3>
+<ul>
+  <li>Course or subjects and batch timing</li>
+  <li>Admission date, admission fee and total course fee</li>
+  <li>How the fee is paid: full, monthly or in instalments</li>
+  <li>An instalment table: amount, due date, date paid and receipt number for each of 3 instalments</li>
+</ul>
+<h3>4. Rules</h3>
+<ol>
+  <li>Fees are paid by the due date. Fees once paid are not refundable.</li>
+  <li>Regular attendance is expected; parents are told about long absences.</li>
+  <li>Batch timing may change with prior notice.</li>
+  <li>Study material is for the student's own use only.</li>
+</ol>
+<h3>5. Consent and signatures</h3>
+<ul>
+  <li>A tick box agreeing to fee reminders and updates on WhatsApp</li>
+  <li>A tick box agreeing to the rules, then the parent's and the student's signatures</li>
+  <li>A "For office use" strip for receipt number, amount, payment mode and staff signature</li>
+</ul>
+
+<h2>Why the instalment dates matter</h2>
+<p>Most coaching fee arguments are about instalments nobody wrote down. Filling the due date of every instalment at admission, with the parent's signature under it, means a reminder later is just a reminder of what they already agreed. Polite wording for those reminders is in our <a href="/guides/tuition-fee-reminder-message">guide to asking for tuition fees politely</a>.</p>
+
+<h2>After the form</h2>
+<p>MemberBook is free for coaching classes and tuition centres. Add each student with their fee and due dates, and each morning open <strong>Fees due</strong> to send WhatsApp reminders to parents with the amount and your UPI pay link already filled in. Give a fee receipt with our free <a href="/tools/tuition-fee-receipt-generator">tuition fee receipt generator</a>. Have a register of existing students? Send us photos and we type it in for you, free.</p>
+`,
+    faqs: [
+      { q: "Can I download this coaching admission form for free?", a: "Yes. The form is free to download as a PDF to print or a Word file you can edit, in English or English with Hindi. No sign-up needed." },
+      { q: "Should the parent or the student sign the admission form?", a: "Both. The parent signs because they pay the fee and agree to the rules; the student signs to agree to the rules too." },
+      { q: "How do I add more instalments?", a: "Open the Word file and add rows to the instalment table, or write the extra instalments in the office-use strip." },
+      { q: "Can I put my institute's logo on it?", a: "Yes. Open the Word file, replace YOUR INSTITUTE NAME with your name and insert your logo at the top." },
+    ],
+    publishedISO: "2026-12-15",
+    updatedISO: "2026-12-15",
+    related: ["coaching-class-fee-management-software", "tuition-fee-reminder-message", "monthly-fee-register-format"],
   },
 
   // ───────────────────────────── Templates ─────────────────────────────

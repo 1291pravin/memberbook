@@ -70,4 +70,6 @@ Key facts:
 - [Gym membership form maker](https://memberbook.in/tools/gym-membership-form): free tool to make a gym membership (admission) form with your gym name, logo, plans and rules; download PDF or Word in English or English + Hindi, or let new members fill it online
 - [Automatic WhatsApp fee reminders](https://memberbook.in/guides/automatic-whatsapp-fee-reminders): reminders sent every morning with a UPI pay link; ₹199 a month after a 14-day free trial
 - [Gym fee reminder message](https://memberbook.in/guides/gym-fee-reminder-message): WhatsApp renewal messages for gyms in English, Hindi and Hinglish
+- [Library admission form format](https://memberbook.in/guides/library-admission-form-format): free printable admission form for self-study libraries and reading rooms (seat, shift, fee, rules), PDF or Word, English or English + Hindi
+- [Coaching admission form format](https://memberbook.in/guides/coaching-admission-form-format): free admission form for coaching classes and tuition centres with parent details and an instalment fee table, PDF or Word, English or English + Hindi
 - [Fee reminder message templates](https://memberbook.in/guides/fee-reminder-message-templates): ready-to-send WhatsApp messages in English, Hindi, Hinglish, Marathi, Tamil and Bengali

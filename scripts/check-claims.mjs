@@ -145,7 +145,7 @@ function delivers(html) {
 for (const g of guides) {
   const promise = [g.title, g.metaTitle, g.description].join(" ");
   if (!PROMISE_RE.test(promise)) continue;
-  if (delivers(g.content)) {
+  if (delivers(g.content) || g.downloads?.files?.length) {
     if (PENDING_DELIVERABLES[g.slug]) fail("scripts/check-claims.mjs", `guide ${g.slug} now delivers; remove it from PENDING_DELIVERABLES`);
     continue;
   }
