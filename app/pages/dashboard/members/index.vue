@@ -33,7 +33,7 @@
     />
 
     <div class="space-y-2">
-      <AppSearchBar v-model="search" placeholder="Search by name or phone..." />
+      <AppSearchBar v-model="search" placeholder="Search by name or phone" />
       <div class="flex items-center gap-2">
         <button
           class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
@@ -47,7 +47,7 @@
           :class="quickFilter === 'action-required' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'"
           @click="quickFilter = 'action-required'"
         >
-          Action required
+          Needs action
         </button>
         <button
           class="relative ml-auto flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-medium transition-colors"
@@ -83,7 +83,7 @@
           v-model="planFilter"
           class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
         >
-          <option value="all">All Plans</option>
+          <option value="all">All plans</option>
           <option v-for="plan in availablePlans" :key="plan.id" :value="String(plan.id)">
             {{ plan.name }}
           </option>
@@ -92,27 +92,27 @@
           v-model="statusFilter"
           class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
         >
-          <option value="all">All Status</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
+          <option value="all">Active and inactive</option>
+          <option value="active">Active only</option>
+          <option value="inactive">Inactive only</option>
         </select>
         <select
           v-model="subscriptionFilter"
           class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
         >
-          <option value="all">All Subscriptions</option>
-          <option value="expiring">Expiring Soon</option>
-          <option value="expired">Expired</option>
-          <option value="no-subscription">No Subscription</option>
+          <option value="all">Any fee date</option>
+          <option value="expiring">Fee due this week</option>
+          <option value="expired">Fee period over</option>
+          <option value="no-subscription">No fee set</option>
         </select>
         <select
           v-model="paymentFilter"
           class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
         >
-          <option value="all">All Payments</option>
-          <option value="unpaid-or-partial">Unpaid / Partial</option>
-          <option value="unpaid">Unpaid</option>
-          <option value="partial">Partially Paid</option>
+          <option value="all">Paid or not</option>
+          <option value="unpaid-or-partial">Owes money</option>
+          <option value="unpaid">Not paid</option>
+          <option value="partial">Part paid</option>
         </select>
         </template>
         <button
@@ -156,18 +156,10 @@
                 <p class="font-medium text-slate-800 truncate">{{ member.name }}</p>
                 <p v-if="member.phone" class="shrink-0 text-xs text-slate-600">{{ member.phone }}</p>
               </div>
-              <p v-if="member.planName" class="mt-0.5 text-sm text-slate-600 truncate">
-                {{ member.planName }}<span v-if="member.subscriptionEndDate"> &middot; ends {{ formatDate(member.subscriptionEndDate) }}</span>
-              </p>
-              <p v-else class="mt-0.5 text-sm text-slate-600">No plan</p>
-              <div v-if="member.status !== 'active' || member.subscriptionEndDate || (member.paymentStatus && member.paymentStatus !== 'paid')" class="mt-1.5 flex flex-wrap gap-1">
-                <AppBadge v-if="member.status !== 'active'" color="gray">{{ member.status }}</AppBadge>
-                <AppBadge v-if="member.subscriptionEndDate" :color="subscriptionBadgeColor(member)">
-                  {{ subscriptionLabel(member) }}
-                </AppBadge>
-                <AppBadge v-if="member.paymentStatus && member.paymentStatus !== 'paid'" :color="member.paymentStatus === 'unpaid' ? 'red' : 'yellow'">
-                  {{ member.paymentStatus === 'unpaid' ? 'unpaid' : 'partial' }}
-                </AppBadge>
+              <p class="mt-0.5 truncate text-sm text-slate-600">{{ member.planName || "No fee plan yet" }}</p>
+              <div class="mt-1.5 flex flex-wrap gap-1">
+                <span v-if="member.status !== 'active'" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">Inactive</span>
+                <span v-else class="rounded-full px-2 py-0.5 text-xs font-semibold" :class="FEE_TONE_CLASS[fee(member).tone]">{{ fee(member).label }}</span>
               </div>
             </div>
           </div>
@@ -200,7 +192,10 @@ interface Member {
   email: string | null;
   status: string;
   photoKey: string | null;
+  subscriptionStartDate: string | null;
   subscriptionEndDate: string | null;
+  subscriptionAmount: number | null;
+  subscriptionPaid: number | null;
   subscriptionStatus: string | null;
   paymentStatus: string | null;
   planName: string | null;
@@ -330,8 +325,6 @@ watch(membersData, (val) => {
   pagination.updateFromResponse(val?.pagination);
 }, { immediate: true });
 
-const { formatDate } = useFormatDate();
-
 function memberInitials(name: string): string {
   const n = name?.trim() || "";
   if (!n) return "?";
@@ -339,29 +332,17 @@ function memberInitials(name: string): string {
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
 }
 
-function isExpired(member: Member): boolean {
-  if (!member.subscriptionEndDate) return false;
-  return member.subscriptionEndDate < todayLocal();
-}
+const FEE_TONE_CLASS = {
+  red: "bg-red-50 text-red-700",
+  amber: "bg-amber-50 text-amber-800",
+  green: "bg-emerald-50 text-emerald-800",
+  gray: "bg-slate-100 text-slate-700",
+} as const;
 
-function isExpiringSoon(member: Member): boolean {
-  if (!member.subscriptionEndDate) return false;
-  const today = todayLocal();
-  const weekLater = new Date();
-  weekLater.setDate(weekLater.getDate() + 7);
-  const weekStr = toLocalDateString(weekLater);
-  return member.subscriptionEndDate >= today && member.subscriptionEndDate <= weekStr;
-}
-
-function subscriptionBadgeColor(member: Member): "green" | "red" | "yellow" | "gray" {
-  if (isExpired(member)) return "red";
-  if (isExpiringSoon(member)) return "yellow";
-  return "green";
-}
-
-function subscriptionLabel(member: Member): string {
-  if (isExpired(member)) return "expired";
-  if (isExpiringSoon(member)) return "expiring soon";
-  return "active";
+const today = todayLocal();
+function fee(member: Member) {
+  return feeStatus(member.subscriptionEndDate
+    ? { startDate: member.subscriptionStartDate, endDate: member.subscriptionEndDate, paymentStatus: member.paymentStatus, amount: member.subscriptionAmount, totalPaid: member.subscriptionPaid }
+    : null, today);
 }
 </script>

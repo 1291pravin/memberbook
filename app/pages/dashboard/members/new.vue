@@ -1,158 +1,196 @@
 <template>
-  <div class="p-4 max-w-lg">
-    <!-- First Member Celebration -->
-    <div v-if="showCelebration" class="text-center py-8 space-y-6">
-      <div class="text-6xl">🎉</div>
-      <div>
-        <h2 class="text-2xl font-bold text-slate-800">{{ t.member }} Added!</h2>
-        <p class="text-slate-600 mt-2">Great start! You're on your way to managing your {{ t.members.toLowerCase() }} like a pro.</p>
+  <div class="max-w-lg p-4">
+    <!-- Saved: say what happens next, and make "add another" one tap -->
+    <div v-if="saved" class="space-y-5 py-4" data-testid="member-added">
+      <div class="rounded-[24px] bg-primary-50 p-5">
+        <p class="text-sm font-bold text-primary-800">✓ Saved</p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-800">{{ saved.name }} is added</h1>
+        <p class="mt-1 text-slate-700">{{ saved.feeLine }}</p>
       </div>
-
-      <!-- Show Value: concrete benefit preview -->
-      <div v-if="celebrationPlanName && celebrationEndDate" class="bg-primary-50 border border-primary-200 rounded-lg p-4 max-w-sm mx-auto text-left">
-        <p class="text-sm text-primary-800">
-          MemberBook will remind you when {{ celebrationMemberName }}'s membership expires on <strong>{{ celebrationEndDate }}</strong>. No more missed renewals.
-        </p>
-      </div>
-
-      <!-- Activation Loop: prompt to add more -->
-      <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 max-w-sm mx-auto">
-        <p class="text-sm text-slate-700 font-medium">1 of your {{ t.members.toLowerCase() }} added.</p>
-        <p class="text-xs text-slate-600 mt-1">Most {{ currentOrg?.type === 'library' ? 'libraries' : currentOrg?.type === 'tuition' ? 'coaching centers' : 'gyms' }} add 20+ in their first session.</p>
-      </div>
-
-      <div class="space-y-3 max-w-xs mx-auto">
-        <AppButton class="w-full" @click="resetForm">Add {{ t.member }} #2</AppButton>
-        <NuxtLink :to="`/dashboard/members/${newMemberId}`">
-          <AppButton variant="secondary" class="w-full">View {{ t.member }} &amp; Record Payment</AppButton>
-        </NuxtLink>
-        <NuxtLink to="/dashboard">
-          <AppButton variant="ghost" class="w-full">Go to Dashboard</AppButton>
-        </NuxtLink>
+      <AppButton size="lg" class="w-full" @click="resetForm">+ Add another {{ t.memberLower }}</AppButton>
+      <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold">
+        <NuxtLink :to="`/dashboard/members/${saved.id}`" class="text-primary-700 hover:underline">Open {{ firstName(saved.name) }}'s page</NuxtLink>
+        <NuxtLink to="/dashboard/members" class="text-primary-700 hover:underline">All {{ t.membersLower }}</NuxtLink>
       </div>
     </div>
 
     <template v-else>
-    <h1 class="text-xl font-bold text-slate-800 mb-6">{{ t.addMember }}</h1>
+      <h1 class="mb-5 text-xl font-bold text-slate-800">Add {{ t.memberLower }}</h1>
 
-    <div v-if="error" class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-      {{ error }}
-    </div>
+      <div v-if="error" class="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error }}</div>
 
-    <form class="space-y-4" @submit.prevent="handleSubmit">
-      <AppInput v-model="form.name" label="Name" :placeholder="`${t.member} name`" required />
-      <AppInput
-        v-model="form.phone"
-        label="Phone"
-        type="tel"
-        placeholder="+91 98765 43210"
-        :error="phoneError"
-        @blur="validatePhoneField"
-      />
-      <!-- More Details (optional fields) -->
-      <button
-        type="button"
-        class="flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
-        @click="showMoreDetails = !showMoreDetails"
-      >
-        <svg
-          class="h-4 w-4 transition-transform"
-          :class="{ 'rotate-90': showMoreDetails }"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-        More Details
-      </button>
-
-      <template v-if="showMoreDetails">
-        <AppInput v-model="form.email" label="Email" type="email" placeholder="member@example.com" />
-        <AppSelect
-          v-model="form.gender"
-          label="Gender (Optional)"
-          :options="[
-            { value: '', label: 'Prefer not to say' },
-            { value: 'male', label: 'Male' },
-            { value: 'female', label: 'Female' },
-          ]"
-        />
-        <AppInput v-model="form.fatherName" label="Father's Name" placeholder="Optional" />
-        <AppInput v-model="form.birthDate" label="Birthday" type="date" placeholder="Optional" />
-        <AppInput v-model="form.address" label="Address" placeholder="Optional" />
+      <form class="space-y-5" @submit.prevent="handleSubmit">
+        <AppInput v-model="form.name" label="Name" :placeholder="`${t.member}'s name`" required />
         <div>
-          <div class="flex items-center">
-            <label class="block text-sm font-medium text-slate-700">Batch / Timing</label>
-            <AppHelpIcon>
-              The time slot or batch this member attends. Useful for gyms with morning/evening batches or tuition centers with specific class timings.
-            </AppHelpIcon>
-          </div>
-          <AppInput v-model="form.batch" placeholder="e.g., Morning, Afternoon, Evening" class="mt-1" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Notes</label>
-          <textarea
-            v-model="form.notes"
-            rows="3"
-            class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder-slate-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
-            placeholder="Optional notes"
+          <AppInput
+            v-model="form.phone"
+            label="WhatsApp number"
+            type="tel"
+            placeholder="98765 43210"
+            :error="phoneError"
+            @blur="validatePhoneField"
           />
+          <p v-if="!phoneError" class="mt-1 text-xs text-slate-600">Fee reminders go to this number.</p>
         </div>
-      </template>
 
-      <!-- Optional Plan Selection -->
-      <div class="border-t border-slate-200 pt-4">
-        <h2 class="text-sm font-semibold text-slate-700 mb-3">Subscription (optional)</h2>
-        <AppSelect
-          v-model="form.planId"
-          label="Plan"
-          :options="planOptionsWithNone"
-          placeholder="Select plan"
-        />
-        <template v-if="form.planId">
-          <AppInput v-model="form.startDate" label="Start Date" type="date" required class="mt-3" />
+        <!-- Fee -->
+        <fieldset class="space-y-3 rounded-[24px] border border-slate-200 bg-white p-4">
+          <legend class="px-1 text-sm font-bold text-slate-800">Fee</legend>
+          <AppSelect
+            v-model="form.planChoice"
+            label="Fee plan"
+            :options="planChoices"
+          />
+          <div v-if="form.planChoice === NEW_FEE" class="grid grid-cols-2 gap-2">
+            <AppInput v-model="form.newPrice" label="Fee (₹)" type="number" placeholder="800" required />
+            <AppSelect v-model="form.newMonths" label="Paid every" :options="monthOptions" />
+          </div>
 
-          <div class="mt-3 border-t border-slate-200 pt-3">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input v-model="form.recordPayment" type="checkbox" class="rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
-              <span class="text-sm font-medium text-slate-700">Record payment now</span>
-            </label>
-            <div v-if="form.recordPayment" class="mt-3 space-y-3 pl-6">
-              <AppInput v-model="form.paymentAmount" label="Amount (Rupees)" type="number" required />
-              <AppSelect
-                v-model="form.paymentMethod"
-                label="Payment Method"
-                :options="paymentMethods"
+          <template v-if="form.planChoice !== NO_FEE">
+            <p class="pt-1 text-sm font-medium text-slate-700">When is the fee due?</p>
+            <div class="space-y-2" role="radiogroup" aria-label="When is the fee due?">
+              <label
+                v-for="o in whenOptions"
+                :key="o.value"
+                class="flex cursor-pointer items-start gap-3 rounded-2xl border p-3"
+                :class="form.when === o.value ? 'border-primary-500 bg-primary-50' : 'border-slate-200'"
+              >
+                <input v-model="form.when" type="radio" name="when" :value="o.value" class="mt-0.5 h-4 w-4 text-primary-600 focus:ring-primary-500">
+                <span class="text-sm font-semibold text-slate-800">{{ o.label }}</span>
+              </label>
+            </div>
+
+            <div v-if="form.when === 'paid'" class="space-y-2">
+              <p class="text-sm font-medium text-slate-700">Paid by</p>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  v-for="m in paymentMethods"
+                  :key="m.value"
+                  type="button"
+                  class="rounded-full px-4 py-2 text-sm font-semibold"
+                  :class="form.paymentMethod === m.value ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700'"
+                  :aria-pressed="form.paymentMethod === m.value"
+                  @click="form.paymentMethod = m.value"
+                >{{ m.label }}</button>
+              </div>
+            </div>
+            <AppInput v-if="form.when === 'existing'" v-model="form.dueDate" label="Next fee due on" type="date" required />
+
+            <p v-if="feeLine" class="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{{ feeLine }}</p>
+          </template>
+          <p v-else class="text-sm text-slate-600">Without a fee, MemberBook can't tell you when {{ form.name.trim() ? firstName(form.name) : `this ${t.memberLower}` }} has to pay. You can set it later.</p>
+        </fieldset>
+
+        <!-- More details (optional) -->
+        <div>
+          <button
+            type="button"
+            class="flex items-center gap-1 text-sm font-semibold text-primary-700"
+            :aria-expanded="showMoreDetails"
+            @click="showMoreDetails = !showMoreDetails"
+          >
+            <svg class="h-4 w-4 transition-transform" :class="{ 'rotate-90': showMoreDetails }" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+            More details (optional)
+          </button>
+          <div v-if="showMoreDetails" class="mt-3 space-y-4">
+            <AppInput v-model="form.email" label="Email" type="email" placeholder="name@example.com" />
+            <AppSelect
+              v-model="form.gender"
+              label="Gender"
+              :options="[
+                { value: '', label: 'Prefer not to say' },
+                { value: 'male', label: 'Male' },
+                { value: 'female', label: 'Female' },
+              ]"
+            />
+            <AppInput v-model="form.fatherName" label="Father's name" />
+            <AppInput v-model="form.birthDate" label="Birthday" type="date" />
+            <AppInput v-model="form.address" label="Address" />
+            <AppInput v-model="form.batch" label="Batch or timing" placeholder="e.g. Morning, 6 PM batch" />
+            <div>
+              <label for="member-notes" class="mb-1 block text-sm font-medium text-slate-700">Notes</label>
+              <textarea
+                id="member-notes"
+                v-model="form.notes"
+                rows="3"
+                class="block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-800 placeholder-slate-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 sm:text-sm"
               />
             </div>
           </div>
-        </template>
-      </div>
+        </div>
 
-      <div class="flex gap-2">
-        <AppButton type="submit" :loading="saving">{{ t.addMember }}</AppButton>
-        <AppButton variant="secondary" @click="$router.back()">Cancel</AppButton>
-      </div>
-    </form>
+        <AppButton type="submit" size="lg" class="w-full" :loading="saving">Save {{ t.memberLower }}</AppButton>
+        <p class="text-center text-sm text-slate-600">
+          Many to add?
+          <NuxtLink to="/dashboard/quick-add" class="font-semibold text-primary-700 hover:underline">Add several at once</NuxtLink>
+          or
+          <NuxtLink to="/dashboard/upload" class="font-semibold text-primary-700 hover:underline">send us your list</NuxtLink>.
+        </p>
+      </form>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { validatePhone, normalizePhone } from "~~/shared/utils/phone";
+import { QUICK_PLAN_MONTHS, quickPlanName } from "~~/shared/utils/onboarding-goal";
 
 definePageMeta({ layout: "dashboard", middleware: "org-required" });
 
 const { orgId, currentOrg } = useOrg();
-const { parseCurrencyToInt } = useFormatCurrency();
+const { formatCurrency } = useFormatCurrency();
 const t = useTerminology();
-const router = useRouter();
-const route = useRoute();
+const receiptNudge = useReceiptNudge();
+const isOwner = computed(() => currentOrg.value?.role === "owner");
+
+const NEW_FEE = "__new";
+const NO_FEE = "__none";
+
+interface Plan {
+  id: number;
+  name: string;
+  price: number;
+  durationType: string;
+  durationValue: number;
+  active: boolean;
+}
+
+const { data: plansData, refresh: refreshPlans } = await useFetch<{ plans: Plan[] }>(`/api/orgs/${orgId.value}/plans`);
+const plans = computed(() => (plansData.value?.plans ?? []).filter(p => p.active));
+
+const planChoices = computed(() => [
+  ...plans.value.map(p => ({ value: String(p.id), label: `${p.name} · ${formatCurrency(p.price)}` })),
+  ...(isOwner.value || plans.value.length === 0 ? [{ value: NEW_FEE, label: "+ New fee" }] : []),
+  { value: NO_FEE, label: "No fee for now" },
+]);
+const monthOptions = QUICK_PLAN_MONTHS.map(m => ({ value: m, label: m === 1 ? "Month" : m === 12 ? "Year" : `${m} months` }));
+const whenOptions = computed(() => [
+  { value: "paid", label: "Joining today, paid now" },
+  { value: "later", label: "Joining today, will pay later" },
+  { value: "existing", label: `Already a ${t.value.memberLower}` },
+]);
+const paymentMethods = [
+  { value: "cash", label: "Cash" },
+  { value: "upi", label: "UPI" },
+  { value: "card", label: "Card" },
+  { value: "bank_transfer", label: "Bank" },
+];
+
+function defaultPlanChoice() {
+  return plans.value[0] ? String(plans.value[0].id) : NEW_FEE;
+}
 
 const form = reactive({
   name: "",
   phone: "",
+  planChoice: defaultPlanChoice(),
+  newPrice: "",
+  newMonths: 1 as number,
+  when: "paid" as "paid" | "later" | "existing",
+  paymentMethod: "cash",
+  dueDate: "",
   email: "",
   gender: "",
   fatherName: "",
@@ -160,99 +198,97 @@ const form = reactive({
   address: "",
   batch: "",
   notes: "",
-  planId: "",
-  startDate: todayLocal(),
-  recordPayment: false,
-  paymentAmount: "",
-  paymentMethod: "cash",
 });
 const showMoreDetails = ref(false);
-const showCelebration = ref(false);
-const newMemberId = ref<number | null>(null);
-const celebrationMemberName = ref("");
-const celebrationPlanName = ref("");
-const celebrationEndDate = ref("");
 const error = ref("");
 const phoneError = ref("");
 const saving = ref(false);
+const saved = ref<{ id: number; name: string; feeLine: string } | null>(null);
 
-const paymentMethods = [
-  { value: "cash", label: "Cash" },
-  { value: "upi", label: "UPI" },
-  { value: "card", label: "Card" },
-  { value: "bank_transfer", label: "Bank Transfer" },
-];
-
-// Fetch plans
-interface Plan {
-  id: number;
-  name: string;
-  price: number;
-  active: boolean;
+function firstName(name: string) {
+  return name.trim().split(/\s+/)[0] || name;
 }
 
-const { data: plansData } = await useFetch<{ plans: Plan[] }>(
-  `/api/orgs/${orgId.value}/plans`,
-);
-const plans = computed(() => plansData.value?.plans ?? []);
-
-const planOptionsWithNone = computed(() => [
-  { value: "", label: "No plan" },
-  ...plans.value.filter(p => p.active).map(p => ({ value: p.id, label: p.name })),
-]);
-
-// Auto-populate payment amount when plan changes
-watch(() => form.planId, (planId) => {
-  const plan = plans.value.find(p => p.id === Number(planId));
-  if (plan) {
-    form.paymentAmount = String(plan.price / 100);
-    form.recordPayment = true;
+/** The fee picked on the form: an existing plan or the typed one. */
+const fee = computed<{ price: number; months: number } | null>(() => {
+  if (form.planChoice === NO_FEE) return null;
+  if (form.planChoice === NEW_FEE) {
+    const rupees = Number(String(form.newPrice).replace(/[,₹\s]/g, ""));
+    return rupees > 0 ? { price: Math.round(rupees * 100), months: Number(form.newMonths) } : null;
   }
-  else {
-    form.recordPayment = false;
+  const p = plans.value.find(x => String(x.id) === form.planChoice);
+  if (!p) return null;
+  const months = p.durationType === "yearly" ? p.durationValue * 12 : p.durationType === "monthly" ? p.durationValue : 0;
+  return { price: p.price, months };
+});
+
+/** Next due date for a plan started today (months only; daily/weekly plans show no date). */
+function nextDueFromToday(months: number) {
+  if (!months) return null;
+  const d = new Date();
+  d.setMonth(d.getMonth() + months);
+  return toLocalDateString(d);
+}
+
+/** One plain sentence saying what will happen, shown before saving and after. */
+const feeLine = computed(() => {
+  const f = fee.value;
+  if (!f) return "";
+  const amount = formatCurrency(f.price);
+  const today = todayLocal();
+  if (form.when === "paid") {
+    const next = nextDueFromToday(f.months);
+    return `${amount} paid today${next ? `. Next fee due on ${shortDate(next, today)}.` : "."}`;
   }
+  if (form.when === "later") return `${amount} due today. It shows in Fees due so you can remind them.`;
+  if (!form.dueDate) return "";
+  if (form.dueDate > today) return `Paid till ${shortDate(addDaysToDateString(form.dueDate, -1), today)}. Next fee of ${amount} due on ${shortDate(form.dueDate, today)}.`;
+  return `${amount} due since ${shortDate(form.dueDate, today)}. It shows in Fees due so you can remind them.`;
 });
 
 function resetForm() {
-  form.name = "";
-  form.phone = "";
-  form.email = "";
-  form.gender = "";
-  form.fatherName = "";
-  form.birthDate = "";
-  form.address = "";
-  form.batch = "";
-  form.notes = "";
-  form.planId = "";
-  form.startDate = todayLocal();
-  form.recordPayment = false;
-  form.paymentAmount = "";
-  form.paymentMethod = "cash";
+  Object.assign(form, {
+    name: "", phone: "", planChoice: defaultPlanChoice(), newPrice: "", newMonths: 1, when: form.when, paymentMethod: "cash", dueDate: "",
+    email: "", gender: "", fatherName: "", birthDate: "", address: "", batch: "", notes: "",
+  });
   showMoreDetails.value = false;
-  showCelebration.value = false;
-  newMemberId.value = null;
-  celebrationMemberName.value = "";
-  celebrationPlanName.value = "";
-  celebrationEndDate.value = "";
+  saved.value = null;
   error.value = "";
   phoneError.value = "";
 }
 
 function validatePhoneField() {
-  phoneError.value = validatePhone(form.phone) || "";
+  phoneError.value = form.phone.trim() ? validatePhone(form.phone) || "" : "";
 }
 
-const receiptNudge = useReceiptNudge();
+/** A typed fee reuses a matching plan, or becomes a new one ("Monthly", "3 months", ...). */
+async function planIdForNewFee(f: { price: number; months: number }): Promise<number> {
+  const same = plans.value.find(p => p.price === f.price && ((p.durationType === "monthly" && p.durationValue === f.months) || (f.months === 12 && p.durationType === "yearly" && p.durationValue === 1)));
+  if (same) return same.id;
+  const base = quickPlanName(f.months);
+  const taken = new Set(plans.value.map(p => p.name.toLowerCase().trim()));
+  const name = taken.has(base.toLowerCase()) ? `${base} ₹${(f.price / 100).toLocaleString("en-IN")}` : base;
+  const { plan } = await $fetch<{ plan: Plan }>(`/api/orgs/${orgId.value}/plans`, {
+    method: "POST",
+    body: { name, price: f.price, durationType: "monthly", durationValue: f.months },
+  });
+  await refreshPlans();
+  return plan.id;
+}
+
 async function handleSubmit() {
-  // Validate phone before submit
-  const phoneErr = validatePhone(form.phone);
-  if (phoneErr) {
-    phoneError.value = phoneErr;
+  error.value = "";
+  validatePhoneField();
+  if (phoneError.value) return;
+  if (form.planChoice === NEW_FEE && !fee.value) {
+    error.value = "Type the fee in rupees, or pick \"No fee for now\".";
     return;
   }
-  phoneError.value = "";
+  if (form.planChoice !== NO_FEE && form.when === "existing" && !form.dueDate) {
+    error.value = "Pick the date the next fee is due.";
+    return;
+  }
 
-  error.value = "";
   saving.value = true;
   try {
     const body: Record<string, unknown> = {
@@ -266,43 +302,32 @@ async function handleSubmit() {
       batch: form.batch || null,
       notes: form.notes,
     };
-
-    // Include plan data if selected
-    if (form.planId) {
-      body.planId = Number(form.planId);
-      body.startDate = form.startDate;
-      if (form.recordPayment && form.paymentAmount) {
-        body.payment = {
-          amount: parseCurrencyToInt(Number(form.paymentAmount)),
-          date: form.startDate,
-          method: form.paymentMethod,
-        };
+    const line = feeLine.value;
+    if (fee.value) {
+      body.planId = form.planChoice === NEW_FEE ? await planIdForNewFee(fee.value) : Number(form.planChoice);
+      if (form.when === "existing") {
+        body.dueDate = form.dueDate;
+      }
+      else {
+        body.startDate = todayLocal();
+        if (form.when === "paid") body.payment = { amount: fee.value.price, date: todayLocal(), method: form.paymentMethod };
       }
     }
 
-    const data = await $fetch<{ member: { id: number }; totalMembers?: number; subscription?: { planName: string; endDate: string } | null; paymentId?: number | null }>(`/api/orgs/${orgId.value}/members`, {
-      method: "POST",
-      body,
-    });
-
+    const data = await $fetch<{ member: { id: number }; paymentId?: number | null }>(`/api/orgs/${orgId.value}/members`, { method: "POST", body });
     receiptNudge.show(data.paymentId, form.name);
-    // Show celebration for the first member
-    const isFirst = data.totalMembers === 1 || route.query.first === '1';
-    if (isFirst) {
-      newMemberId.value = data.member.id;
-      celebrationMemberName.value = form.name;
-      if (data.subscription) {
-        celebrationPlanName.value = data.subscription.planName;
-        celebrationEndDate.value = new Date(data.subscription.endDate).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-      }
-      showCelebration.value = true;
-    } else {
-      router.push(`/dashboard/members/${data.member.id}`);
-    }
-  } catch (e: unknown) {
+    saved.value = {
+      id: data.member.id,
+      name: form.name.trim(),
+      feeLine: line || "No fee set yet. You can set it from their page.",
+    };
+    window.scrollTo({ top: 0 });
+  }
+  catch (e: unknown) {
     const err = e as { data?: { statusMessage?: string } };
-    error.value = err.data?.statusMessage || "Failed to add member";
-  } finally {
+    error.value = err.data?.statusMessage || `Couldn't add the ${t.value.memberLower}. Please try again.`;
+  }
+  finally {
     saving.value = false;
   }
 }

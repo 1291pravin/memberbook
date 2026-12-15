@@ -29,8 +29,8 @@
           <div class="min-w-0">
             <h1 class="text-xl font-bold leading-tight text-slate-800 break-words line-clamp-2">{{ member?.name }}</h1>
             <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <AppBadge v-if="member" :color="member.status === 'active' ? 'green' : 'gray'">
-                {{ member.status }}
+              <AppBadge v-if="member && member.status !== 'active'" color="gray">
+                Inactive
               </AppBadge>
               <button
                 v-if="hasPhoto"
@@ -74,6 +74,31 @@
       <button class="text-red-500 hover:text-red-700 text-sm font-medium" @click="errorMessage = ''">Dismiss</button>
     </div>
 
+    <!-- Fee status: the one thing an owner opens a member for -->
+    <section v-if="member" class="rounded-[24px] p-4" :class="FEE_CARD_CLASS[memberFee.tone]" data-testid="member-fee-card">
+      <p class="text-xs font-bold uppercase tracking-wide" :class="memberFee.tone === 'gray' ? 'text-slate-600' : 'text-slate-700'">Fee</p>
+      <p class="mt-0.5 text-lg font-extrabold leading-snug text-slate-800">{{ memberFee.label }}</p>
+      <p v-if="latestSubscription && memberFee.action !== 'set'" class="text-sm text-slate-700">{{ latestSubscription.planName }} · {{ formatCurrency(latestSubscription.amount) }}</p>
+      <p v-else class="text-sm text-slate-700">Set the fee and when it's due, and MemberBook shows you when to remind {{ member.name.split(" ")[0] }}.</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <template v-if="memberFee.action === 'pay' && latestSubscription">
+          <AppButton size="sm" @click="openInlinePayment(latestSubscription)">
+            {{ latestSubscription.paymentStatus === 'partial' ? `Mark ${formatCurrency(latestSubscription.amount - latestSubscription.totalPaid)} paid` : 'Mark paid' }}
+          </AppButton>
+          <a v-if="canWhatsApp" href="#" class="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#128C4B] ring-1 ring-slate-200" @click.prevent="sendPaymentReminder">
+            <AppActionIcon name="whatsapp" class="h-4 w-4" />Remind
+          </a>
+        </template>
+        <template v-else-if="memberFee.action === 'renew' && latestSubscription">
+          <AppButton size="sm" @click="renewSubscription(latestSubscription, true)">Mark next fee paid</AppButton>
+          <a v-if="canWhatsApp" href="#" class="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#128C4B] ring-1 ring-slate-200" @click.prevent="sendRenewalReminder">
+            <AppActionIcon name="whatsapp" class="h-4 w-4" />Remind
+          </a>
+        </template>
+        <AppButton v-else-if="memberFee.action === 'set'" size="sm" @click="openAssignPlan">Set fee</AppButton>
+      </div>
+    </section>
+
     <!-- Member Info -->
     <AppCard v-if="member" title="Contact">
       <div class="space-y-2 text-sm">
@@ -88,14 +113,12 @@
       <div class="-ml-2.5 mt-3 flex flex-wrap items-center gap-1 border-t border-slate-100 pt-2">
         <AppAction v-if="member.phone" icon="phone" :href="`tel:${member.phone}`">Call</AppAction>
         <AppAction v-if="canWhatsApp" icon="whatsapp" tone="whatsapp" :href="getWhatsAppLink(member.phone!, '')" external>WhatsApp</AppAction>
-        <AppAction v-if="canWhatsApp && needsPaymentReminder" icon="send" tone="whatsapp" @click="sendPaymentReminder">Payment reminder</AppAction>
-        <AppAction v-else-if="canWhatsApp && needsRenewalReminder" icon="send" tone="whatsapp" @click="sendRenewalReminder">Renewal reminder</AppAction>
         <AppAction icon="eye" :loading="sharingPage" @click="shareMemberPage">Member page</AppAction>
       </div>
     </AppCard>
 
     <!-- Seat Assignment (library only) -->
-    <AppCard v-if="isLibrary" title="Seat Assignment">
+    <AppCard v-if="isLibrary" title="Seat">
       <!-- Multiple batch assignments -->
       <div v-if="seatAssignments.length > 0" class="space-y-3">
         <div v-for="assignment in seatAssignments" :key="assignment.id" class="border-b border-slate-100 last:border-0 pb-2 last:pb-0">
@@ -127,7 +150,7 @@
     </AppCard>
 
     <!-- Subscriptions -->
-    <AppCard title="Subscriptions">
+    <AppCard title="Fee history">
       <div class="space-y-3">
         <div v-for="sub in subscriptions" :key="sub.id" class="py-2 border-b border-slate-100 last:border-0">
           <div class="flex items-start justify-between gap-3">
@@ -167,15 +190,15 @@
                 icon="rupee"
                 @click="openInlinePayment(sub)"
               >
-                {{ sub.paymentStatus === 'partial' ? `Pay ${formatCurrency(sub.amount - sub.totalPaid)} left` : 'Record payment' }}
+                {{ sub.paymentStatus === 'partial' ? `Mark ${formatCurrency(sub.amount - sub.totalPaid)} paid` : 'Mark paid' }}
               </AppAction>
               <AppAction v-if="sub.id === latestSubscriptionId" icon="refresh" @click="renewSubscription(sub)">
-                Renew
+                Next period
               </AppAction>
             </div>
             <AppMoreMenu
               v-if="sub.id === latestSubscriptionId || isOwner"
-              label="More actions for this subscription"
+              label="More actions for this fee period"
               :loading="deletingSubscriptionId === sub.id"
               :items="[
                 ...(sub.id === latestSubscriptionId ? [{ key: 'change', label: 'Change plan' }] : []),
@@ -183,16 +206,16 @@
                 ...(sub.id === latestSubscriptionId && sub.endDate >= todayStr
                   ? [sub.pauseEnd && sub.pauseEnd >= todayStr ? { key: 'resume', label: 'Resume membership now' } : { key: 'pause', label: 'Pause membership' }]
                   : []),
-                ...(isOwner ? [{ key: 'delete', label: 'Delete subscription', danger: true }] : []),
+                ...(isOwner ? [{ key: 'delete', label: 'Delete this fee period', danger: true }] : []),
               ]"
               @select="k => onSubscriptionAction(k, sub)"
             />
           </div>
         </div>
-        <div v-if="subscriptions.length === 0" class="text-sm text-slate-600 py-2">No subscriptions</div>
+        <div v-if="subscriptions.length === 0" class="text-sm text-slate-600 py-2">No fee set yet</div>
       </div>
       <div v-if="subscriptions.length === 0" class="-ml-2.5 mt-2">
-        <AppAction icon="plus" @click="openAssignPlan">Assign plan</AppAction>
+        <AppAction icon="plus" @click="openAssignPlan">Set fee</AppAction>
       </div>
     </AppCard>
 
@@ -223,7 +246,7 @@
     </AppCard>
 
     <!-- Recent Check-Ins -->
-    <AppCard title="Recent Check-Ins">
+    <AppCard title="Recent check-ins">
       <div class="space-y-3">
         <div v-for="ci in recentCheckIns" :key="ci.id" class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
           <div>
@@ -264,31 +287,31 @@
     </AppCard>
 
     <!-- Assign Plan Modal -->
-    <AppModal :open="showAssignModal" :title="isChangingPlan ? 'Change Plan' : 'Assign Subscription'" @close="showAssignModal = false">
+    <AppModal :open="showAssignModal" :title="isChangingPlan ? 'Change plan' : isRenewing ? 'Next fee' : 'Set fee'" @close="showAssignModal = false">
       <form class="space-y-4" @submit.prevent="assignPlan">
         <p v-if="isChangingPlan" class="text-sm text-slate-600">
-          This updates the selected subscription while keeping its payment history and status linked.
+          This changes the plan for this fee period. Payments already recorded stay linked to it.
         </p>
         <AppSelect
           v-model="assignForm.planId"
-          label="Plan"
+          label="Fee plan"
           :options="planOptions"
-          placeholder="Select a plan"
+          placeholder="Pick a plan"
           required
         />
-        <AppInput v-model="assignForm.startDate" label="Start Date" type="date" required />
+        <AppInput v-model="assignForm.startDate" label="Fee due on (period starts)" type="date" required />
 
         <!-- Inline Payment -->
         <div class="border-t border-slate-200 pt-3">
           <label class="flex items-center gap-2 cursor-pointer">
             <input v-model="assignForm.recordPayment" type="checkbox" class="rounded border-slate-300 text-primary-600 focus:ring-primary-500">
-            <span class="text-sm font-medium text-slate-700">Record payment now</span>
+            <span class="text-sm font-medium text-slate-700">Paid now</span>
           </label>
           <div v-if="assignForm.recordPayment" class="mt-3 space-y-3 pl-6">
-            <AppInput v-model="assignForm.paymentAmount" label="Amount (Rupees)" type="number" required />
+            <AppInput v-model="assignForm.paymentAmount" label="Amount (₹)" type="number" inputmode="numeric" required />
             <AppSelect
               v-model="assignForm.paymentMethod"
-              label="Payment Method"
+              label="Paid by"
               :options="paymentMethods"
             />
           </div>
@@ -299,7 +322,7 @@
         </div>
         <div class="flex gap-2 justify-end">
           <AppButton variant="secondary" @click="showAssignModal = false">Cancel</AppButton>
-          <AppButton type="submit" :loading="assigning">{{ isChangingPlan ? 'Change' : 'Assign' }}</AppButton>
+          <AppButton type="submit" :loading="assigning">Save</AppButton>
         </div>
       </form>
     </AppModal>
@@ -347,14 +370,14 @@
       </form>
     </AppModal>
 
-    <AppModal :open="showPaymentModal" title="Record Payment" @close="showPaymentModal = false">
+    <AppModal :open="showPaymentModal" title="Mark paid" @close="showPaymentModal = false">
       <form class="space-y-4" @submit.prevent="recordPayment">
-        <AppInput v-model="paymentForm.amount" label="Amount (Rupees)" type="number" required />
-        <AppInput v-model="paymentForm.date" label="Date" type="date" required />
+        <AppInput v-model="paymentForm.amount" label="Amount (₹)" type="number" inputmode="numeric" required />
+        <AppInput v-model="paymentForm.date" label="Paid on" type="date" required />
         <p v-if="futurePaymentWarning(paymentForm.date)" class="-mt-2 text-sm text-amber-800">{{ futurePaymentWarning(paymentForm.date) }}</p>
         <AppSelect
           v-model="paymentForm.method"
-          label="Payment Method"
+          label="Paid by"
           :options="paymentMethods"
         />
         <AppInput v-model="paymentForm.notes" label="Notes" placeholder="Optional" />
@@ -366,7 +389,7 @@
     </AppModal>
 
     <!-- Edit Payment Modal -->
-    <AppModal :open="showEditPaymentModal" title="Edit Payment" @close="showEditPaymentModal = false">
+    <AppModal :open="showEditPaymentModal" title="Edit payment" @close="showEditPaymentModal = false">
       <form class="space-y-4" @submit.prevent="savePaymentEdit">
         <AppInput v-model="editPaymentForm.amount" label="Amount (Rupees)" type="number" required />
         <AppInput v-model="editPaymentForm.date" label="Date" type="date" required />
@@ -385,7 +408,7 @@
     </AppModal>
 
     <!-- Delete Member Modal -->
-    <AppModal :open="showDeleteModal" title="Delete Member" size="sm" @close="showDeleteModal = false">
+    <AppModal :open="showDeleteModal" title="Delete member" size="sm" @close="showDeleteModal = false">
       <div class="space-y-4">
         <p class="text-sm text-slate-700">
           Delete <strong class="text-slate-800">{{ member?.name }}</strong> permanently?
@@ -405,7 +428,7 @@
     </AppModal>
 
     <!-- Edit Member Modal -->
-    <AppModal :open="showEditModal" title="Edit Member" @close="showEditModal = false">
+    <AppModal :open="showEditModal" title="Edit member" @close="showEditModal = false">
       <form class="space-y-4" @submit.prevent="saveEditMember">
         <AppInput v-model="editForm.name" label="Name" required />
         <AppInput
@@ -566,6 +589,7 @@ const showDeleteModal = ref(false);
 const deletingMember = ref(false);
 
 const today = todayLocal();
+const isRenewing = ref(false);
 const assignForm = reactive({ planId: "", startDate: today, recordPayment: false, paymentAmount: "", paymentMethod: "cash" });
 const paymentForm = reactive({ amount: "", date: today, method: "cash", notes: "", subscriptionId: "" });
 const editPaymentForm = reactive({ id: 0, amount: "", date: today, method: "cash", notes: "", subscriptionId: "" });
@@ -808,17 +832,13 @@ const latestSubscription = computed(() => {
   return subs.reduce((latest, sub) => sub.endDate > latest.endDate ? sub : latest);
 });
 
-const needsRenewalReminder = computed(() => {
-  const sub = latestSubscription.value;
-  if (!sub) return false;
-  return sub.endDate <= today || (sub.status === 'expired');
-});
-
-const needsPaymentReminder = computed(() => {
-  const sub = latestSubscription.value;
-  if (!sub) return false;
-  return sub.paymentStatus === 'unpaid' || sub.paymentStatus === 'partial';
-});
+const FEE_CARD_CLASS = {
+  red: "bg-red-50 ring-1 ring-red-100",
+  amber: "bg-amber-50 ring-1 ring-amber-100",
+  green: "bg-emerald-50 ring-1 ring-emerald-100",
+  gray: "bg-white ring-1 ring-slate-200",
+} as const;
+const memberFee = computed(() => feeStatus(latestSubscription.value, today));
 
 function openWhatsApp(message: string) {
   if (!member.value?.phone) return;
@@ -898,7 +918,7 @@ await Promise.all([seatAssignmentDataReq, seatBatchesDataReq, availableSeatsData
 const plans = computed(() => plansData.value?.plans ?? []);
 
 const planOptions = computed(() =>
-  plans.value.filter(p => p.active).map(p => ({ value: p.id, label: p.name })),
+  plans.value.filter(p => p.active).map(p => ({ value: p.id, label: `${p.name} · ${formatCurrency(p.price)}` })),
 );
 
 watch(() => assignForm.planId, (planId) => {
@@ -947,7 +967,7 @@ function resetPaymentFields() {
   assignForm.paymentMethod = "cash";
 }
 
-function renewSubscription(sub: Subscription) {
+function renewSubscription(sub: Subscription, paidNow = false) {
   assignError.value = "";
   // Reset planId first so the watcher fires even for the same plan
   assignForm.planId = "";
@@ -957,17 +977,20 @@ function renewSubscription(sub: Subscription) {
   // Start the renewal the day after the current subscription ends (end dates are inclusive)
   assignForm.startDate = addDaysToDateString(sub.endDate, 1);
   isChangingPlan.value = false;
+  isRenewing.value = true;
   resetPaymentFields();
   // Explicitly set payment amount for the renewed plan
   const plan = plans.value.find(p => p.id === sub.planId);
   if (plan) {
     assignForm.paymentAmount = String(plan.price / 100);
   }
+  if (paidNow) assignForm.recordPayment = true;
   showAssignModal.value = true;
 }
 
 function openAssignPlan() {
   assignError.value = "";
+  isRenewing.value = false;
   assignForm.planId = "";
   assignForm.startDate = today;
   isChangingPlan.value = false;
@@ -976,6 +999,7 @@ function openAssignPlan() {
 }
 
 function openChangePlan(sub: Subscription) {
+  isRenewing.value = false;
   assignError.value = "";
   changingSubscriptionId.value = sub.id;
   assignForm.planId = String(sub.planId);
@@ -1084,7 +1108,8 @@ async function assignPlan() {
     if (assignForm.recordPayment && assignForm.paymentAmount) {
       body.payment = {
         amount: parseCurrencyToInt(Number(assignForm.paymentAmount)),
-        date: assignForm.startDate,
+        // Paying ahead for a period that starts later: the money came in today, not on the start date.
+        date: assignForm.startDate > today ? today : assignForm.startDate,
         method: assignForm.paymentMethod,
       };
     }
