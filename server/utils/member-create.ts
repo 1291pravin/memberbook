@@ -13,6 +13,8 @@ export interface NewMemberInput {
   batch?: unknown;
   planId?: unknown;
   startDate?: unknown;
+  /** An existing member's next fee date, instead of startDate: same rule as quick-add (periodForDueDate). */
+  dueDate?: unknown;
   birthDate?: unknown;
   payment?: { amount?: unknown; method?: unknown; date?: unknown; notes?: unknown } | null;
 }
@@ -43,9 +45,13 @@ export async function createMember(event: H3Event, orgId: number, input: NewMemb
   const payment = input.payment;
   let plan: typeof schema.subscriptionPlans.$inferSelect | undefined;
   let paymentAmount: number | null = null;
+  const dueDate = isIsoDate(input.dueDate) ? input.dueDate : null;
+  if (dueDate && (dueDate > addDaysToDate(todayIST(), 400) || dueDate < addDaysToDate(todayIST(), -400))) {
+    throw createError({ statusCode: 400, statusMessage: "Pick the next fee date within a year" });
+  }
   const startDate = input.startDate;
   if (input.planId) {
-    if (!isIsoDate(startDate)) {
+    if (!dueDate && !isIsoDate(startDate)) {
       throw createError({ statusCode: 400, statusMessage: "A valid start date is required with a plan" });
     }
     [plan] = await db
@@ -87,7 +93,36 @@ export async function createMember(event: H3Event, orgId: number, input: NewMemb
 
   let subscription: { planName: string; endDate: string } | null = null;
   let paymentId: number | null = null;
-  if (plan && isIsoDate(startDate)) {
+  if (plan && dueDate) {
+    // "Already a member, next fee due on <date>": a future date means the current period is paid.
+    const today = todayIST();
+    const period = periodForDueDate(plan, dueDate, 0, today);
+    const status = period.paid >= plan.price ? "paid" : period.paid > 0 ? "partial" : "unpaid";
+    subscription = { planName: plan.name, endDate: period.end };
+    const [sub] = await db.insert(schema.memberSubscriptions).values({
+      orgId,
+      memberId: member.id,
+      planId: plan.id,
+      startDate: period.start,
+      endDate: period.end,
+      amount: plan.price,
+      status: period.end >= today ? "active" : "expired",
+      autoRenew: true,
+      paymentStatus: status,
+    }).returning();
+    if (period.paid > 0) {
+      await db.insert(schema.payments).values({
+        orgId,
+        memberId: member.id,
+        subscriptionId: sub.id,
+        amount: period.paid,
+        method: "cash",
+        date: period.start,
+        notes: "Paid before MemberBook",
+      });
+    }
+  }
+  else if (plan && isIsoDate(startDate)) {
     const endDate = calculateEndDate(startDate, plan.durationType, plan.durationValue);
     let paymentStatus = "unpaid";
     if (paymentAmount) paymentStatus = paymentAmount >= plan.price ? "paid" : "partial";

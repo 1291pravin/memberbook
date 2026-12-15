@@ -2,13 +2,15 @@
   <div>
     <button
       type="button"
-      class="fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full bg-slate-800 py-3 pl-3.5 pr-4 text-sm font-bold text-white shadow-lg shadow-black/20 transition-transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:ring-offset-2 lg:bottom-6"
+      class="fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full bg-slate-800 text-sm font-bold text-white shadow-lg shadow-black/20 transition-all hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:ring-offset-2 lg:bottom-6 lg:py-3 lg:pl-3.5 lg:pr-4"
+      :class="compact ? 'p-3' : 'py-3 pl-3.5 pr-4'"
       aria-haspopup="dialog"
+      aria-label="Ask us"
       data-testid="ask-us-button"
       @click="openPanel"
     >
       <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
-      Ask us
+      <span :class="compact ? 'sr-only lg:not-sr-only' : ''">Ask us</span>
       <span v-if="unread" class="h-2.5 w-2.5 rounded-full bg-accent-500" aria-label="New answer" />
     </button>
 
@@ -161,10 +163,18 @@ async function send() {
 // A quiet check on load, so a new answer shows a dot on the button.
 onMounted(() => {
   setTimeout(refresh, 1500);
+  window.addEventListener("scroll", onScroll, { passive: true });
 });
 onBeforeUnmount(() => {
   if (timer) clearTimeout(timer);
+  window.removeEventListener("scroll", onScroll);
 });
+
+// On a phone the full "Ask us" pill covers buttons in the page; once the owner scrolls it shrinks to an icon.
+const compact = ref(false);
+function onScroll() {
+  compact.value = window.scrollY > 60;
+}
 
 /** Our answers: escaped text, with [label](url) links to memberbook.in or wa.me only. */
 function answerHtml(s: string) {

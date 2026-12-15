@@ -3,7 +3,7 @@
     <h1 class="text-xl font-bold text-slate-800">Settings</h1>
 
     <!-- Org Info -->
-    <AppCard title="Organization">
+    <AppCard title="Your business">
       <form class="space-y-4" @submit.prevent="saveOrg">
         <AppInput v-model="orgForm.name" label="Business Name" required />
         <AppSelect
@@ -24,7 +24,7 @@
     </AppCard>
 
     <!-- Staff Management -->
-    <AppCard title="Staff Members">
+    <AppCard title="Staff">
       <!-- Invite via WhatsApp (owner only) -->
       <div v-if="isOwner" class="mb-3 pb-3 border-b border-slate-100">
         <p class="text-sm text-slate-600">Invite staff with a WhatsApp link.</p>
@@ -54,13 +54,13 @@
     </AppCard>
 
     <!-- Subscription Settings (owner only) -->
-    <AppCard v-if="isOwner" title="Subscription Settings">
+    <AppCard v-if="isOwner" title="Extra days after a fee period ends">
       <form class="space-y-4" @submit.prevent="saveSubscriptionSettings">
         <div>
           <div class="flex items-center">
-            <label class="block text-sm font-medium text-slate-700">Grace Period (days)</label>
+            <label class="block text-sm font-medium text-slate-700">Extra days (grace period)</label>
             <AppHelpIcon>
-              When a subscription expires, the member will still show as "active" for this many extra days. Useful if you want to give members time to renew without losing access. Set to 0 to disable.
+              When a fee period ends, the member still shows as active for this many extra days. Useful if you want to give members time to renew without losing access. Set to 0 to disable.
             </AppHelpIcon>
           </div>
           <AppInput
@@ -101,7 +101,7 @@
     </AppCard>
 
     <!-- Expense Categories (owner only) -->
-    <AppCard v-if="isOwner" title="Expense Categories">
+    <AppCard v-if="isOwner" title="Expense categories">
       <p class="text-sm text-slate-600 mb-3">
         Manage expense categories for tracking business expenses.
       </p>
@@ -128,11 +128,11 @@
     </AppCard>
 
     <!-- Sample Data (owner only) -->
-    <AppCard v-if="isOwner" title="Sample Data">
+    <AppCard v-if="isOwner" title="Sample data">
       <p class="text-sm text-slate-600 mb-3">
         {{ hasDemoData
-          ? 'Your organization is currently using sample data. Clear it when you\'re ready to add real members.'
-          : 'Load realistic sample data to see how MemberBook looks with members, subscriptions, and payments.' }}
+          ? 'You\'re looking at sample data. Clear it when you\'re ready to add real members.'
+          : 'Load realistic sample data to see how MemberBook looks with members, fees and payments.' }}
       </p>
       <div class="flex items-center gap-3">
         <AppAction

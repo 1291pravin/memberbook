@@ -107,7 +107,11 @@ export default defineEventHandler(async (event) => {
         notes: schema.members.notes,
         photoKey: schema.members.photoKey,
         createdAt: schema.members.createdAt,
+        subscriptionStartDate: schema.memberSubscriptions.startDate,
         subscriptionEndDate: schema.memberSubscriptions.endDate,
+        subscriptionAmount: schema.memberSubscriptions.amount,
+        // Only needed for part-paid periods ("₹300 due since ...").
+        subscriptionPaid: sql<number | null>`CASE WHEN ${schema.memberSubscriptions.paymentStatus} = 'partial' THEN (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.subscription_id = ${schema.memberSubscriptions.id}) END`,
         subscriptionStatus: schema.memberSubscriptions.status,
         paymentStatus: schema.memberSubscriptions.paymentStatus,
         planName: schema.subscriptionPlans.name,

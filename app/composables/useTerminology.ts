@@ -14,9 +14,9 @@ export function useTerminology() {
       members: many,
       memberLower: one.toLowerCase(),
       membersLower: many.toLowerCase(),
-      addMember: `Add ${one}`,
+      addMember: `Add ${one.toLowerCase()}`,
       noMembers: `No ${many.toLowerCase()} yet`,
-      importMembers: `Import ${many}`,
+      importMembers: `Import ${many.toLowerCase()}`,
     };
   });
 }
