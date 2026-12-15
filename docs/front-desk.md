@@ -39,3 +39,13 @@ The judge is strict-biased, so read every failed case. If the reply is actually 
 
 ## Admin API
 `GET/POST /api/admin/front-desk/bots`, `GET/POST /api/admin/front-desk/bots/<id>` (sheet, status, verifyReport, samples), `POST /api/admin/front-desk/bots/<id>/try {history}`, `GET /api/admin/front-desk/leads`.
+
+## Owners' own assistant (Pro)
+
+Since Dec 2026 any business on Pro can switch on its own bot at `/dashboard/assistant`:
+
+- The sheet is built live from the business (name, active plans as fees, owner WhatsApp, address, UPI ID) plus facts the owner types (`front_desk_bots.owner_facts`). No verifier gate: the owner tries it on the page (40 questions a day) and switches it on.
+- Customers reach it through the wa.me link / QR on that page (MemberBook's number, `(ref CODE)` routing as for demo bots).
+- When someone asks to visit, it asks which day and time suits them (`visit_time`, prompt v3) and tells them the business will confirm.
+- Every lead is saved in the owner's Enquiries with the visit time, handoff reason and last message, and the owner gets a branded email (once per lead per 6 hours).
+- If the plan lapses or the owner switches it off, the chat pin is dropped and the normal inbox AI takes over.
