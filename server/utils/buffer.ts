@@ -58,7 +58,12 @@ export async function saveBufferKey(key: string) {
 
 export async function bufferStatus() {
   const v = await read();
-  return v ? { connected: true, channelName: v.channelName, savedAt: v.savedAt } : { connected: false };
+  if (!v) return { connected: false };
+  // YouTube channels have a daily posting limit counted in the channel's own time zone.
+  const d = await gql<{ channel: { timezone: string }; dailyPostingLimits: { limit: number | null; sent: number; scheduled: number; isAtLimit: boolean }[] }>(v.key,
+    `query($id: ChannelId!) { channel(input: { id: $id }) { timezone } dailyPostingLimits(input: { channelIds: [$id] }) { limit sent scheduled isAtLimit } }`, { id: v.channelId })
+    .catch(e => ({ error: String(e?.statusMessage || e) }));
+  return { connected: true, channelName: v.channelName, savedAt: v.savedAt, ...("error" in d ? d : { timezone: d.channel.timezone, today: d.dailyPostingLimits[0] }) };
 }
 
 async function stored() {
