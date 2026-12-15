@@ -126,6 +126,11 @@
       <p class="text-xs text-slate-600 text-center mt-6">
         Money goes directly to {{ pay?.orgName || "the business" }}.
       </p>
+      <p v-if="pay" class="text-xs text-slate-600 text-center mt-8">
+        Fee reminders by
+        <a href="https://memberbook.in/?utm_source=pay_link&utm_medium=referral&utm_campaign=pay_footer" target="_blank" rel="noopener" class="font-semibold text-slate-700 hover:underline">MemberBook</a>.
+        Free for gyms, libraries and coaching classes.
+      </p>
     </div>
   </div>
 </template>
