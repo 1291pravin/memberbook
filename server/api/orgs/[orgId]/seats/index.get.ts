@@ -59,9 +59,9 @@ export default defineEventHandler(async (event) => {
       .where(whereClause)
       .orderBy(schema.librarySeats.displayOrder),
 
-    // If batchId is provided, also fetch batch-based seat assignments
-    batchId
-      ? db
+    // Who each seat is given to: the selected batch's assignments, or (no batch)
+    // the plain "this is Arjun's seat" assignments most libraries use.
+    db
           .select({
             seatId: schema.memberSeatAssignments.seatId,
             memberId: schema.members.id,
@@ -73,10 +73,11 @@ export default defineEventHandler(async (event) => {
           .where(
             and(
               eq(schema.memberSeatAssignments.orgId, access.orgId),
-              eq(schema.memberSeatAssignments.batchId, batchId),
+              batchId
+                ? eq(schema.memberSeatAssignments.batchId, batchId)
+                : isNull(schema.memberSeatAssignments.batchId),
             ),
-          )
-      : Promise.resolve([]),
+          ),
   ]);
 
   const assignmentMap = new Map<number, { memberId: number; memberName: string; memberGender: string | null }>();
@@ -166,19 +167,24 @@ export default defineEventHandler(async (event) => {
     };
   });
 
-  // Filter by occupancy status if requested
+  // A seat is taken when it's given to someone or someone is sitting in it now.
+  const isTaken = (s: (typeof seats)[number]) => s.isOccupied || !!s.assignedMember;
+
+  // Filter by status if requested ("occupied"/"vacant" kept as aliases of taken/free)
   const filteredSeats =
-    status === "occupied"
-      ? seats.filter((s) => s.isOccupied)
-      : status === "vacant"
-        ? seats.filter((s) => !s.isOccupied)
+    status === "taken" || status === "occupied"
+      ? seats.filter(isTaken)
+      : status === "free" || status === "vacant"
+        ? seats.filter((s) => !isTaken(s))
         : seats;
 
   // Calculate statistics
   const stats = {
     total: seats.length,
+    taken: seats.filter(isTaken).length,
+    free: seats.filter((s) => !isTaken(s)).length,
     occupied: seats.filter((s) => s.isOccupied).length,
-    vacant: seats.filter((s) => !s.isOccupied).length,
+    vacant: seats.filter((s) => !isTaken(s)).length,
     assigned: seats.filter((s) => s.assignedMember).length,
     unassigned: seats.filter((s) => !s.assignedMember).length,
     maleOccupied: seats.filter(

@@ -29,7 +29,7 @@
 
     <!-- Occupancy Status -->
     <div v-if="seat.isOccupied && seat.currentOccupant" class="border-t border-slate-200 pt-2">
-      <span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold uppercase rounded bg-green-600 text-white mb-1">Checked In</span>
+      <span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold uppercase rounded bg-green-700 text-white mb-1">Here now</span>
       <div class="font-medium text-sm mb-1 text-slate-800 truncate">
         {{ seat.currentOccupant.memberName }}
       </div>
@@ -41,7 +41,7 @@
       </div>
     </div>
     <div v-else-if="assignedMember" class="border-t border-slate-200 pt-2">
-      <span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold uppercase rounded bg-slate-200 text-slate-700 mb-1">Assigned</span>
+      <span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold uppercase rounded bg-primary-600 text-white mb-1">Taken</span>
       <div class="font-medium text-sm mb-1 text-slate-800 truncate">
         {{ assignedMember.memberName }}
       </div>
@@ -50,8 +50,8 @@
       </div>
     </div>
     <div v-else class="border-t border-slate-200 pt-2">
-      <div class="text-sm text-slate-600 font-medium">
-        Vacant
+      <div class="text-sm font-semibold text-emerald-700">
+        Free
       </div>
     </div>
   </div>
