@@ -49,7 +49,47 @@ export function deviceFromUserAgent(ua: string): string {
 }
 
 export function isBot(ua: string): boolean {
-  return !ua || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp\/|curl|wget|python|axios|node-fetch|go-http|java\/|monitor|uptime/i.test(ua);
+  return !ua || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp\/|curl|wget|python|axios|node-fetch|go-http|java\/|monitor|uptime|google-|notebooklm|scanner|phantom|selenium|puppeteer|playwright/i.test(ua);
+}
+
+/**
+ * Cloud and hosting networks (by Cloudflare's request.cf.asn). People don't browse
+ * from these; scripted browsers that run our JS beacon do (about 60% of the
+ * "visitors" we counted in Dec 2026 were single-page desktop hits from abroad).
+ */
+const DATACENTER_ASNS = new Set([
+  13335, // Cloudflare
+  15169, 396982, 19527, // Google, Google Cloud
+  16509, 14618, 8987, // Amazon / AWS
+  8075, 8068, // Microsoft / Azure
+  14061, // DigitalOcean
+  16276, // OVH
+  24940, 213230, // Hetzner
+  63949, // Linode / Akamai
+  20473, // Vultr / Choopa
+  31898, // Oracle Cloud
+  45102, 37963, // Alibaba Cloud
+  132203, 45090, // Tencent Cloud
+  136907, 55990, // Huawei Cloud
+  53667, // BuyVM / FranTech
+  51167, // Contabo
+  60781, 28753, // Leaseweb
+  9009, // M247
+  32934, // Meta
+  218785, // TC Datacenter
+  212238, // Datacamp / CDN77
+  62240, // Clouvider
+  46562, // Performive
+  40021, // Contabo US
+  36352, // ColoCrossing
+  396356, // Latitude.sh
+]);
+
+export function isDatacenterVisit(event: H3Event): boolean {
+  const ctx = event.context as { cf?: Record<string, unknown>; cloudflare?: { request?: { cf?: Record<string, unknown> } } };
+  const cf = ctx.cf ?? ctx.cloudflare?.request?.cf ?? {};
+  const asn = Number(cf.asn);
+  return Number.isInteger(asn) && DATACENTER_ASNS.has(asn);
 }
 
 const SEARCH = [

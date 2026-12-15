@@ -73,3 +73,12 @@ export async function querySearchConsole(opts: { startDate: string; endDate: str
   });
   return res.rows ?? [];
 }
+
+/** Sitemaps Google knows for the site: when each was last read and how many URLs it found. */
+export async function listSitemaps() {
+  const token = await accessToken();
+  const res = await $fetch<{ sitemap?: Array<Record<string, unknown>> }>(`https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}/sitemaps`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.sitemap ?? [];
+}
