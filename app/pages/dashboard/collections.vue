@@ -25,7 +25,7 @@
           Every reminder will include a pay link. {{ t.members }} tap it, their UPI app opens with the amount filled in, and the money goes straight to your account.
         </p>
       </div>
-      <AppButton v-if="isOwner" size="sm" @click="openSettings()">Add UPI ID</AppButton>
+      <UpiIdInline v-if="isOwner" class="sm:w-80" @saved="refresh()" />
       <p v-else class="text-sm text-slate-700">Ask the owner to add it.</p>
     </div>
 
@@ -385,11 +385,15 @@ function plural(n: number, word: string) {
 
 function describe(item: CollectionItem): string {
   if (item.kind === "due") {
-    return item.daysLate > 0 ? `Balance unpaid since ${shortDate(item.dueDate)}` : item.daysLate < 0 ? `Instalment due ${shortDate(item.dueDate)}` : "Balance due today";
+    if (item.daysLate > 0) return `Due since ${shortDate(item.dueDate)} (${plural(item.daysLate, "day")} late)`;
+    return item.daysLate < 0 ? `Instalment due on ${shortDate(item.dueDate)}` : "Due today";
   }
-  if (item.daysLate > 0) return `Ended ${plural(item.daysLate, "day")} ago (${shortDate(item.dueDate)})`;
-  if (item.daysLate === 0) return "Ends today";
-  return `Ends in ${plural(-item.daysLate, "day")} (${shortDate(item.dueDate)})`;
+  // Renewals: the period ends on dueDate, so the next fee is due the day after.
+  const next = addDaysToDateString(item.dueDate.slice(0, 10), 1);
+  if (item.daysLate > 1) return `Renewal due since ${shortDate(next)} (${plural(item.daysLate - 1, "day")} late)`;
+  if (item.daysLate === 1) return "Renewal due today";
+  if (item.daysLate === 0) return "Renewal due tomorrow";
+  return `Renewal due on ${shortDate(next)}`;
 }
 
 const actionError = ref("");

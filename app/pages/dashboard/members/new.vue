@@ -28,9 +28,12 @@
             type="tel"
             placeholder="98765 43210"
             :error="phoneError"
-            @blur="validatePhoneField"
           />
-          <p v-if="!phoneError" class="mt-1 text-xs text-slate-600">Fee reminders go to this number.</p>
+          <p v-if="samePhone" class="mt-1 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+            {{ samePhone.name }} already has this number.
+            <NuxtLink :to="`/dashboard/members/${samePhone.id}`" class="font-semibold underline">Open {{ firstName(samePhone.name) }}</NuxtLink>
+          </p>
+          <p v-else-if="!phoneError" class="mt-1 text-xs text-slate-600">Fee reminders go to this number.</p>
         </div>
 
         <!-- Fee -->
@@ -252,6 +255,7 @@ function resetForm() {
     email: "", gender: "", fatherName: "", birthDate: "", address: "", batch: "", notes: "",
   });
   showMoreDetails.value = false;
+  samePhone.value = null;
   saved.value = null;
   error.value = "";
   phoneError.value = "";
@@ -259,6 +263,27 @@ function resetForm() {
 
 function validatePhoneField() {
   phoneError.value = form.phone.trim() ? validatePhone(form.phone) || "" : "";
+  checkSamePhone();
+}
+
+/** Warn before adding the same person twice (same 10-digit number), as soon as 10 digits are typed. */
+const samePhone = ref<{ id: number; name: string } | null>(null);
+watch(() => form.phone, () => {
+  phoneError.value = "";
+  checkSamePhone();
+});
+async function checkSamePhone() {
+  samePhone.value = null;
+  const digits = form.phone.replace(/\D/g, "").slice(-10);
+  if (digits.length !== 10 || phoneError.value) return;
+  try {
+    const res = await $fetch<{ members: { id: number; name: string; phone: string | null }[] }>(`/api/orgs/${orgId.value}/members`, { query: { search: digits } });
+    const hit = res.members.find(m => (m.phone ?? "").replace(/\D/g, "").endsWith(digits));
+    if (hit && digits === form.phone.replace(/\D/g, "").slice(-10)) samePhone.value = { id: hit.id, name: hit.name };
+  }
+  catch {
+    // only a hint
+  }
 }
 
 /** A typed fee reuses a matching plan, or becomes a new one ("Monthly", "3 months", ...). */
