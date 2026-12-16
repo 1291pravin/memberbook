@@ -47,6 +47,34 @@ def assets(work):
     shutil.copytree(f'{cache}/fonts', f'{work}/fonts')
     shutil.copy(f'{HERE}/template.html', f'{work}/reel.html')
 
+# ---------------------------------------------------------------- AI backgrounds
+STYLE = ('Photorealistic vertical photo, India, {x}, natural candid moment, cinematic warm light, '
+         'shallow depth of field, no text, no letters, no logos, no watermark')
+
+def backgrounds(spec, spec_path, work):
+    """Scenes with "bg": "<what to show>" get a Workers AI image (cached next to episode.json in bg/)."""
+    need = [(i, s) for i, s in enumerate(spec['scenes']) if s.get('bg')]
+    if not need: return
+    cache = os.path.join(os.path.dirname(os.path.abspath(spec_path)), 'bg')
+    os.makedirs(cache, exist_ok=True); os.makedirs(f'{work}/bg', exist_ok=True)
+    base = os.environ.get('MEMBERBOOK_URL', 'https://memberbook.in').rstrip('/')
+    for i, s in need:
+        f = f'{cache}/s{i:02d}.jpg'
+        if not os.path.exists(f):
+            body = json.dumps({'prompt': STYLE.format(x=s['bg']), 'model': '@cf/leonardo/lucid-origin', 'width': 1080, 'height': 1920}).encode()
+            for k in range(3):
+                try:
+                    req = urllib.request.Request(f'{base}/api/admin/social/ai-image', data=body, method='POST', headers={
+                        'Authorization': f"Bearer {os.environ['MEMBERBOOK_ADMIN_TOKEN']}", 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 reels-script'})
+                    j = json.load(urllib.request.urlopen(req, timeout=120))
+                    import base64; open(f, 'wb').write(base64.b64decode(j['image'])); break
+                except Exception as e:
+                    print('bg retry', i, k, e)
+            else:
+                print('bg failed for scene', i, '(plain background)'); continue
+        shutil.copy(f, f'{work}/bg/s{i:02d}.jpg')
+        s['bgImg'] = f'bg/s{i:02d}.jpg'
+
 # ---------------------------------------------------------------- voice
 async def tts(text, out):
     import certifi
@@ -149,8 +177,9 @@ def main():
     stills_only = '--stills' in sys.argv
     spec = json.load(open(spec_path))
     work = os.path.join(out, 'work'); os.makedirs(work, exist_ok=True)
-    json.dump(spec, open(f'{work}/spec.json', 'w'), ensure_ascii=False)
     assets(work)
+    backgrounds(spec, spec_path, work)
+    json.dump(spec, open(f'{work}/spec.json', 'w'), ensure_ascii=False)
     if not os.path.exists(f'{work}/timing.json') or '--revoice' in sys.argv:
         words = voice(spec, work)
         total, scenes = assemble(spec, work, words)
