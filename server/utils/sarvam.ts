@@ -31,10 +31,10 @@ export type TtsInput = { text: string; speaker?: string; model?: string; pace?: 
 /** Returns base64 WAV audio (22.05 kHz) of Hindi speech. */
 export async function sarvamTts(o: TtsInput, key?: string): Promise<string> {
   const k = key || await storedKey();
-  const model = o.model || "bulbul:v2";
+  const model = o.model || "bulbul:v3";
   const body: Record<string, unknown> = {
     text: o.text, target_language_code: "hi-IN", model,
-    speaker: o.speaker || (model === "bulbul:v2" ? "abhilash" : undefined),
+    speaker: o.speaker || (model === "bulbul:v3" ? "shubh" : undefined),
     pace: o.pace ?? 1.1, speech_sample_rate: 22050,
   };
   if (model === "bulbul:v2") { body.pitch = o.pitch ?? 0; body.loudness = o.loudness ?? 1.2; body.enable_preprocessing = true; }

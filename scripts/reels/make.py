@@ -95,9 +95,26 @@ async def tts(text, out):
         await asyncio.sleep(3 + 3 * k)
     raise SystemExit('edge-tts failed')
 
+def sarvam(text, out, spec):
+    """Natural Hindi voice via our server's Sarvam proxy. Returns [(speech_start, speech_end)] found from the audio."""
+    import base64
+    base = os.environ.get('MEMBERBOOK_URL', 'https://memberbook.in').rstrip('/')
+    v = spec.get('voice', {})
+    body = json.dumps({'text': text, 'speaker': v.get('speaker', 'shubh'), 'model': v.get('model', 'bulbul:v3'), 'pace': v.get('pace', 1.1)}).encode()
+    req = urllib.request.Request(f'{base}/api/admin/social/sarvam/tts', data=body, method='POST', headers={
+        'Authorization': f"Bearer {os.environ['MEMBERBOOK_ADMIN_TOKEN']}", 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 reels-script'})
+    open(out, 'wb').write(base64.b64decode(json.load(urllib.request.urlopen(req, timeout=120))['audio']))
+    a = load(out); env = np.convolve(np.abs(a), np.ones(441) / 441, 'same'); on = np.where(env > env.max() * 0.04)[0]
+    return [(on[0] / SR, on[-1] / SR)] if len(on) else [(0, len(a) / SR)]
+
 def voice(spec, work):
     os.makedirs(f'{work}/vo', exist_ok=True)
     lines = [l for s in spec['scenes'] for l in s['lines']]
+    if spec.get('voice', {}).get('engine', 'sarvam') == 'sarvam':
+        try:
+            return [sarvam(l['hi'], f'{work}/vo/l{i:02d}.mp3', spec) for i, l in enumerate(lines)]
+        except Exception as e:
+            print('sarvam voice failed, falling back to edge-tts:', e)
     async def run():
         return [await tts(l['hi'], f'{work}/vo/l{i:02d}.mp3') for i, l in enumerate(lines)]
     return asyncio.run(run())
