@@ -133,6 +133,7 @@ export const memberSubscriptions = sqliteTable("member_subscriptions", {
 }, (table) => ({
   orgMemberIdx: index("member_subscriptions_org_member_idx").on(table.orgId, table.memberId),
   orgEndDateIdx: index("member_subscriptions_org_end_date_idx").on(table.orgId, table.endDate),
+  memberIdx: index("member_subscriptions_member_idx").on(table.memberId),
 }));
 
 /** Instalment plan for a subscription: the fee is due in parts on these dates. */
