@@ -42,6 +42,11 @@ Scene types (`template.html`): `hook` {emoji, text, sub} · `big` {emoji, text, 
 Shape that works: hook (1 line) → 2-3 problem scenes → brand → 2-3 solution scenes
 → price cards → CTA; 35-45 s; captions ≤ ~14 words a line.
 
+## AI upgrades (16 Dec 2026)
+- `"bg": "<what to show>"` on a dark scene (hook, big, chat, register) puts a Workers AI photo behind it with a slow zoom (cached in `<episode>/bg/`). Use flux-1-schnell only, at most 4 a day: the free Workers AI allowance (10k neurons/day) is shared with the WhatsApp front-desk bots.
+- Voice: Sarvam AI Bulbul v3 (`"voice": {"engine": "sarvam", "speaker": "shubh"}`, the default) through `POST /api/admin/social/sarvam/tts`; falls back to edge-tts if Sarvam isn't connected. `"engine": "edge"` forces the old voice.
+- Hook: the first scene should state the pain in under 2 s, over a real-looking photo.
+
 ## Honesty
 
 Only features that ship today (find them in the code first). Reminders are

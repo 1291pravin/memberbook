@@ -61,7 +61,9 @@ def backgrounds(spec, spec_path, work):
     for i, s in need:
         f = f'{cache}/s{i:02d}.jpg'
         if not os.path.exists(f):
-            body = json.dumps({'prompt': STYLE.format(x=s['bg']), 'model': '@cf/leonardo/lucid-origin', 'width': 1080, 'height': 1920}).encode()
+            # flux-1-schnell costs ~1% of the free 10k daily neurons per image; lucid-origin used them all in 4 images (16 Dec),
+            # and the WhatsApp front-desk bots share that allowance. Keep it to <= 4 bg scenes an episode.
+            body = json.dumps({'prompt': STYLE.format(x=s['bg']), 'model': '@cf/black-forest-labs/flux-1-schnell'}).encode()
             for k in range(3):
                 try:
                     req = urllib.request.Request(f'{base}/api/admin/social/ai-image', data=body, method='POST', headers={
