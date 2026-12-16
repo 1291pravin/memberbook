@@ -11,6 +11,9 @@ html,body{background:#000;overflow:hidden}
 #bgCream{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 25%,#FFFFFF 0%,var(--cream) 55%,#EFE9DE 100%);opacity:0}
 #grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");pointer-events:none;z-index:60}
 .scene{position:absolute;inset:0;opacity:0}
+.bgimg{position:absolute;inset:-2%;background-size:cover;background-position:center;transform-origin:50% 40%}
+.shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(9,17,20,.55) 0%,rgba(9,17,20,.25) 30%,rgba(9,17,20,.45) 55%,rgba(9,17,20,.88) 100%)}
+.hasbg .hook,.hasbg .big{text-shadow:0 6px 30px rgba(0,0,0,.55)}
 .lt{color:var(--ink)}
 .center{position:absolute;left:40px;right:40px;text-align:center}
 .pop{opacity:0}
@@ -112,7 +115,7 @@ const ILLU='<div class="illu">Illustration · sample names</div>';
 const LIGHT={reminder:1,paid:1,app:1,cards:1};
 
 const R={
- hook:s=>`<div class="center pop emoji hookE" style="top:330px">${s.emoji||EMO}</div><div class="center pop hook" style="top:620px">${rich(s.text)}</div>${s.sub?`<div class="center pop sub" style="top:1040px">${rich(s.sub)}</div>`:''}`,
+ hook:s=>`${s.bgImg?'':`<div class="center pop emoji hookE" style="top:330px">${s.emoji||EMO}</div>`}<div class="center pop hook" style="top:${s.bgImg?700:620}px">${rich(s.text)}</div>${s.sub?`<div class="center pop sub" style="top:${s.bgImg?1090:1040}px">${rich(s.sub)}</div>`:''}`,
  big:s=>`${s.emoji?`<div class="center pop emoji" style="top:320px;font-size:190px">${s.emoji}</div>`:''}<div class="center pop big" style="top:${s.emoji?600:460}px">${rich(s.text)}</div>${s.sub?`<div class="center pop sub" style="top:${s.emoji?1010:900}px">${rich(s.sub)}</div>`:''}`,
  chat:s=>`<div class="phone pop"><div class="screen"><div class="notch"></div><div class="chathead"><div class="av">${esc((s.name||'S')[0])}</div><div><b>${esc(s.name||'Student')}</b><span>${esc(s.status||'online')}</span></div></div><div class="chat">${(s.bubbles||[]).map(b=>`<div class="bub ${b.from==='them'?'in':'out'} pop" data-at="${b.at??''}">${esc(b.text)}<span class="meta">${esc(b.time||'10:02')}${b.from==='them'?'':' <em>✓✓</em>'}</span></div>`).join('')}</div></div></div>${s.stamp?`<div class="tag co pop" style="left:60px;top:780px;transform:rotate(-6deg)" data-at="${s.stampAt??''}">${esc(s.stamp)}</div>`:''}`,
  register:s=>`<div class="book pop"><div class="head">${esc(s.title||'Fees')}</div>${(s.rows||[]).map((r,i)=>`<div class="row pop" style="top:${150+i*100}px"><span class="n">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="amt">${esc(r.amt||'')}</span><span class="st ${r.paid?'ok':''}">${r.paid?'✓':esc(r.status||'due')}</span></div>`).join('')}</div>${(s.chips||[]).map((c,i)=>`<div class="tag ${i%2?'':'co'} pop" style="left:${80+i*320}px;top:1080px">${esc(c)}</div>`).join('')}`,
@@ -125,7 +128,7 @@ const R={
 };
 
 const box=document.getElementById('scenes');
-SPEC.scenes.forEach((s,i)=>{const d=document.createElement('div');d.className='scene'+(LIGHT[s.type]?' lt':'');d.id='s'+i;d.innerHTML=(R[s.type]||R.big)(s);box.appendChild(d);});
+SPEC.scenes.forEach((s,i)=>{const d=document.createElement('div');const bg=s.bgImg&&!LIGHT[s.type];d.className='scene'+(LIGHT[s.type]?' lt':'')+(bg?' hasbg':'');d.id='s'+i;d.innerHTML=(bg?`<div class="bgimg" style="background-image:url(${s.bgImg})"></div><div class="shade"></div>`:'')+(R[s.type]||R.big)(s);box.appendChild(d);});
 const tl=gsap.timeline({paused:true,defaults:{ease:'power3.out',duration:.55}});
 let light=false;
 SPEC.scenes.forEach((s,i)=>{
@@ -133,6 +136,7 @@ SPEC.scenes.forEach((s,i)=>{
   const wantLight=!!LIGHT[s.type];
   if(wantLight!==light){tl.to('#bgCream',{opacity:wantLight?1:0,duration:.35},st);light=wantLight;}
   tl.to(el,{opacity:1,duration:.25},st);
+  const img=el.querySelector('.bgimg'); if(img){const nx=TM.scenes[i+1];const end=nx?nx.start:TM.total;const z=i%2?[1.14,1.02]:[1.02,1.14];tl.fromTo(img,{scale:z[0],x:i%2?-20:20},{scale:z[1],x:i%2?20:-20,duration:Math.max(.5,end-st),ease:'none'},st);}
   const wipe=el.querySelector('.wipe'); if(wipe) tl.fromTo(wipe,{scale:0},{scale:26,duration:.7,ease:'power2.in'},st);
   const pops=[...el.querySelectorAll('.pop')];
   const span=Math.max(0.6,(T.end-T.start)*0.55);
