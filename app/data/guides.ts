@@ -383,6 +383,60 @@ Dhanyavaad, {Institute}</div>
 
   // ───────────────────────────── Gym ─────────────────────────────
   {
+    slug: "gym-attendance-register-format",
+    category: "gym",
+    title: "Gym Attendance Register Format (Free PDF and Excel)",
+    metaTitle: "Gym Attendance Register Format: Free PDF and Excel",
+    description: "Free gym attendance and entry register format: one row per member, a box for each day of the month and a valid-till column. Download the printable PDF or the Excel sheet.",
+    answer: "A gym attendance register needs one row per member with the member's name, phone and the date their membership is valid till, then one column for each day of the month (1 to 31). Mark P when the member comes in, or write the entry time.",
+    downloads: {
+      heading: "Download the free gym attendance register",
+      text: "A blank monthly register for 25 members on one landscape A4 page. Print the PDF and keep it at the front desk, or use the Excel sheet, which has room for 100 members and counts the days each member came.",
+      preview: "/templates/gym-attendance-register-preview.webp",
+      files: [
+        { label: "PDF (print)", href: "/templates/gym-attendance-register.pdf", kind: "pdf" },
+        { label: "Excel sheet", href: "/templates/gym-attendance-register.xlsx", kind: "excel" },
+      ],
+      tool: { label: "Make a gym membership form", href: "/tools/gym-membership-form" },
+    },
+    content: `
+<h2>Columns to keep</h2>
+<ol>
+  <li><strong>S. No.</strong></li>
+  <li><strong>Member name</strong></li>
+  <li><strong>Phone</strong> (the member's WhatsApp number)</li>
+  <li><strong>Valid till</strong>: the last day of the member's plan, so expired members stand out at the desk</li>
+  <li><strong>Days 1 to 31</strong>: P for present, or the entry time</li>
+</ol>
+<p>Start a new page each month. If you run morning and evening batches, keep one page per batch and write the batch at the top.</p>
+
+<h2>Filled example</h2>
+<table>
+  <thead><tr><th>S. No.</th><th>Member</th><th>Valid till</th><th>1</th><th>2</th><th>3</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Rohit Verma</td><td>15 Jan</td><td>P</td><td></td><td>P</td></tr>
+    <tr><td>2</td><td>Sneha Kulkarni</td><td>2 Jan</td><td>6:10</td><td>6:05</td><td>6:20</td></tr>
+    <tr><td>3</td><td>Imran Shaikh</td><td>30 Dec</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+<p>This is an illustration. Imran has not come in three days and his plan ends soon: a good moment for a friendly check-in message.</p>
+
+<h2>Gym entry register vs attendance register</h2>
+<p>Some gyms keep an entry register instead: one line per visit with the date, name and time in. It is quicker at a busy desk but harder to read later. The monthly attendance register above shows each member's month on one row, so you can see at a glance who has stopped coming.</p>
+
+<h2>When paper stops working</h2>
+<p>With 100+ members, the register gets crowded and nobody checks the valid-till column every day. In MemberBook members can check themselves in by scanning a QR code at your desk, you see each day's attendance and history, and members whose plan has ended show up in Fees due with a one-tap WhatsApp reminder. It is free to start.</p>
+`,
+    faqs: [
+      { q: "Can I keep the gym attendance register in Excel?", a: "Yes. Download the free Excel sheet above: 100 rows, a column for each day of the month, and a Days present column that counts the Ps for you. Make a copy of the sheet each month." },
+      { q: "What is the difference between a gym entry register and an attendance register?", a: "An entry register has one line per visit (date, name, time in). An attendance register has one row per member and one column per day, so you see each member's whole month on one line." },
+      { q: "Should members sign the attendance register?", a: "It is optional. A signature or initial next to each entry helps if there is ever a dispute about visits, but most small gyms only mark P or the time." },
+    ],
+    publishedISO: "2026-12-17",
+    updatedISO: "2026-12-17",
+    related: ["gym-membership-form-format", "gym-fee-reminder-message", "free-vs-paid-gym-software-india"],
+  },
+  {
     slug: "gym-membership-form-format",
     category: "gym",
     title: "Gym Membership Form Format (Free Template)",
@@ -884,8 +938,8 @@ UPI-তে এক ট্যাপে পেমেন্ট করুন: {লি
   {
     slug: "gym-fee-reminder-message",
     category: "gym",
-    title: "Gym Fee Reminder Message for WhatsApp (English, Hindi and Hinglish)",
-    metaTitle: "Gym Fee Reminder Message for WhatsApp: Copy & Send",
+    title: "Gym Fee Reminder and Membership Renewal Message for WhatsApp (English, Hindi and Hinglish)",
+    metaTitle: "Gym Membership Renewal Message & Fee Reminder: WhatsApp Samples",
     description: "Copy-paste gym membership renewal and fee reminder messages for WhatsApp in English, Hindi and Hinglish: before expiry, on the day and after. Friendly, short, with a UPI pay link.",
     answer: "A good gym fee reminder names the member, says when the membership ends, gives the renewal amount and includes a UPI pay link. Send it two or three days before expiry, again on the day, and once more a few days after.",
     content: `
