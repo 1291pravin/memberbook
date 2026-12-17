@@ -70,6 +70,7 @@ Names and numbers in scenes are illustrations, never customer claims.
 ## Tappable path (Pravin, 8 Dec 2026)
 Nobody types a URL from a video, so every episode must point to a tap:
 - The CTA scene shows "Tap the link in our bio" (Instagram) / "Tap @MemberBook for the link" (YouTube) under the URL pill.
+- YouTube picks a late frame (the CTA) as the Shorts-grid thumbnail, so the CTA `text` must restate the pain as a question a scroller recognises, e.g. "Only 3 reviews? Fix it *free*", not a generic slogan.
 - The CTA's last spoken line must say the link is in the profile, e.g. "लिंक प्रोफ़ाइल में है, आज ही फ्री में शुरू करो।"
 - Instagram caption: "👉 Tap the link in our bio (@memberbook.in)". Instagram bio link = memberbook.in/ig/home.
 - YouTube: put https://memberbook.in/yt/<page> first in the description, and (optional, needs Chrome + channel phone verification) add it as a pinned comment and set the Short's "Related video" to the demo video.
