@@ -47,6 +47,11 @@ Shape that works: hook (1 line) → 2-3 problem scenes → brand → 2-3 solutio
 - Voice: Sarvam AI Bulbul v3 (`"voice": {"engine": "sarvam", "speaker": "shubh"}`, the default) through `POST /api/admin/social/sarvam/tts`; falls back to edge-tts if Sarvam isn't connected. `"engine": "edge"` forces the old voice.
 - Hook: the first scene should state the pain in under 2 s, over a real-looking photo.
 
+## Cartoon style (17 Dec 2026)
+- `"style": "cartoon"` on the episode: light mint background, flat cartoon people, every scene light.
+- Scene `story` {title, badge, stars, set:false, people:[{who: owner|member|student|lady|parent, mood: happy|sad|shock|meh, pose: stand|wave|point|phone, flip, x, top, at}], says:[{who: 0|1, text, small, top, at}]}: a little shop-counter story with speech bubbles.
+- `"comment": "SEAT"` makes the Instagram CTA say "Comment SEAT, we'll DM you the link". Only use it once comment-to-DM is live, or nobody gets the link.
+
 ## Honesty
 
 Only features that ship today (find them in the code first). Reminders are

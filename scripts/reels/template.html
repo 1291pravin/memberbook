@@ -93,10 +93,36 @@ html,body{background:#000;overflow:hidden}
 #cap{position:absolute;left:60px;right:60px;top:1290px;z-index:40;display:flex;justify-content:center}
 #capbox{background:rgba(9,17,20,.86);border-radius:28px;padding:18px 36px 22px;text-align:center;max-width:960px;opacity:0;font-weight:800;font-size:58px;line-height:1.25;color:#fff;letter-spacing:-0.01em}
 #capbox em{font-style:normal;color:var(--yellow)}
+
+/* ---- cartoon style ("style":"cartoon"): light mint grid, flat characters, speech bubbles ---- */
+#bgToon{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 30%,#FFFFFF 0%,#F1F8F5 55%,#E2F0EA 100%)}
+#bgToon:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(15,118,110,.06) 2px,transparent 2px),linear-gradient(90deg,rgba(15,118,110,.06) 2px,transparent 2px);background-size:72px 72px}
+.toon #grain{opacity:.025}
+.toon .hook{font-size:132px;color:var(--teal)}
+.toon .hook em,.toon .big em{color:var(--coral)}
+.toon .big{color:var(--ink)}
+.toon .sub{color:var(--ink2)}
+.toon .wipe~.big{color:#fff}.toon .wipe~.big em{color:var(--yellow)}
+.toon .hookE{display:none}
+.toon #capbox{background:#fff;color:var(--ink);box-shadow:0 14px 40px rgba(19,35,43,.14);border:3px solid #E2F0EA}
+.toon #capbox em{color:var(--coral)}
+.fig{position:absolute;width:330px;height:560px}
+.fig svg{width:100%;height:100%;overflow:visible}
+.say{position:absolute;max-width:560px;background:#fff;border-radius:34px;padding:24px 32px;font-size:44px;line-height:1.25;font-weight:800;color:var(--ink);box-shadow:0 16px 40px rgba(19,35,43,.14);border:3px solid #DCEDE6}
+.say:after{content:"";position:absolute;bottom:-26px;width:44px;height:44px;background:#fff;border-right:3px solid #DCEDE6;border-bottom:3px solid #DCEDE6;transform:rotate(45deg)}
+.say.l:after{left:70px}.say.r:after{right:70px}
+.say small{display:block;font-size:26px;font-weight:600;color:var(--ink2);margin-top:6px}
+.counter{position:absolute;left:70px;right:70px;top:1150px;height:38px;border-radius:12px;background:#F4E9C8;box-shadow:0 10px 0 #0F766E,0 26px 40px rgba(19,35,43,.12)}
+.lamp{position:absolute;top:360px;width:6px;height:70px;background:#13232B}
+.lamp:after{content:"";position:absolute;left:-40px;top:66px;width:86px;height:40px;border-radius:44px 44px 6px 6px;background:var(--teal)}
+.rail{position:absolute;left:150px;right:150px;top:560px;height:10px;border-radius:5px;background:#E8D89A}
+.plant{position:absolute;top:1060px;font-size:96px}
+.badge{position:absolute;background:#fff;border-radius:999px;padding:14px 30px;font-size:38px;font-weight:800;color:var(--ink);box-shadow:0 12px 30px rgba(19,35,43,.12);border:3px solid #DCEDE6;white-space:nowrap}
+.badge b{color:#F5A524}
 </style></head>
 <body>
 <div id="stage">
-  <div id="bgDark"></div><div id="bgCream"></div>
+  <div id="bgDark"></div><div id="bgCream"></div><div id="bgToon"></div>
   <div id="scenes"></div>
   <div id="brand"><div class="b"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#0F766E"/><circle cx="24" cy="25" r="5.5" fill="#FFFFFF"/><circle cx="40" cy="25" r="5.5" fill="#FF7A59"/><path d="M15 46a9 9 0 0 1 18 0M31 46a9 9 0 0 1 18 0" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/></svg><span>memberbook</span></div></div>
   <div id="cap"><div id="capbox"></div></div>
@@ -114,7 +140,51 @@ const EMO={gym:'🏋️',library:'📚',coaching:'🎓',tuition:'🎓'}[SPEC.ver
 const ILLU='<div class="illu">Illustration · sample names</div>';
 const LIGHT={reminder:1,paid:1,app:1,cards:1};
 
+
+// ---- cartoon characters: flat SVG people built from a few parts ----
+const TOON=SPEC.style==='cartoon';
+const WHO={
+ owner:{shirt:'#FFFFFF',apron:'#0F766E',hair:'#1F2937',skin:'#F2C29B'},
+ member:{shirt:'#93C5FD',hair:'#111827',skin:'#E8B48C'},
+ student:{shirt:'#FDE68A',hair:'#3F2A1E',skin:'#F0BE95',bag:'#FF7A59'},
+ lady:{shirt:'#F9A8D4',hair:'#111827',skin:'#EFC09A',long:1},
+ parent:{shirt:'#A7F3D0',hair:'#6B7280',skin:'#E2AE86'},
+};
+function toon(o){
+  const w=WHO[o.who]||WHO.member, m=o.mood||'happy', pose=o.pose||'stand', f=o.flip?-1:1;
+  const mouth={happy:'<path d="M148 172 q17 16 34 0" stroke="#7A2E1A" stroke-width="6" fill="none" stroke-linecap="round"/>',
+    sad:'<path d="M148 182 q17 -14 34 0" stroke="#7A2E1A" stroke-width="6" fill="none" stroke-linecap="round"/>',
+    shock:'<ellipse cx="165" cy="178" rx="13" ry="17" fill="#7A2E1A"/>',
+    meh:'<path d="M150 176 h30" stroke="#7A2E1A" stroke-width="6" stroke-linecap="round"/>'}[m]||'';
+  const brows=m==='sad'?'<path d="M128 118 l22 -8 M202 118 l-22 -8" stroke="#1F2937" stroke-width="6" stroke-linecap="round"/>':m==='shock'?'<path d="M128 104 q12 -10 24 0 M178 104 q12 -10 24 0" stroke="#1F2937" stroke-width="6" fill="none" stroke-linecap="round"/>':'';
+  const hair=w.long?`<path d="M95 150 q-10 -95 70 -100 q80 5 70 100 l4 70 q-20 10 -26 -10 l-4 -70 q-44 -40 -88 0 l-4 70 q-6 20 -26 10 z" fill="${w.hair}"/>`:`<path d="M100 135 q-4 -82 65 -88 q72 4 66 88 q-10 -30 -34 -38 q-30 14 -66 6 q-20 10 -31 32 z" fill="${w.hair}"/>`;
+  // arms: from shoulders (120,265)/(210,265)
+  const arm=(side,kind)=>{const x=side<0?118:212, d=side;let path;
+    if(kind==='wave') path=`M${x} 270 q${d*60} -40 ${d*70} -150`;
+    else if(kind==='point') path=`M${x} 270 q${d*70} 10 ${d*130} -30`;
+    else if(kind==='phone') path=`M${x} 270 q${d*30} 60 ${-d*20} 80`;
+    else path=`M${x} 270 q${d*20} 70 ${d*16} 140`;
+    return `<path d="${path}" stroke="${w.shirt==='#FFFFFF'?'#E5E7EB':w.shirt}" stroke-width="34" fill="none" stroke-linecap="round"/><path d="${path}" stroke="${w.shirt}" stroke-width="28" fill="none" stroke-linecap="round"/>`;};
+  const right=pose==='wave'?'wave':pose==='point'?'point':pose==='phone'?'phone':'down';
+  const phone=pose==='phone'?'<rect x="168" y="318" width="46" height="78" rx="9" fill="#13232B"/><rect x="174" y="326" width="34" height="56" rx="4" fill="#5EEAD4"/>':'';
+  const apron=w.apron?`<path d="M128 262 h74 v150 q-37 14 -74 0 z" fill="${w.apron}"/><circle cx="165" cy="310" r="17" fill="#fff"/><circle cx="159" cy="306" r="4" fill="#0F766E"/><circle cx="171" cy="306" r="4" fill="#FF7A59"/>`:'';
+  const bag=w.bag?`<rect x="86" y="262" width="40" height="110" rx="14" fill="${w.bag}"/>`:'';
+  return `<svg viewBox="0 0 330 560"><g ${f<0?'transform="translate(330,0) scale(-1,1)"':''}><ellipse cx="165" cy="540" rx="110" ry="16" fill="rgba(19,35,43,.10)"/>
+  <rect x="134" y="400" width="26" height="120" rx="12" fill="#1F2937"/><rect x="170" y="400" width="26" height="120" rx="12" fill="#1F2937"/>
+  <ellipse cx="143" cy="526" rx="26" ry="12" fill="#111827"/><ellipse cx="187" cy="526" rx="26" ry="12" fill="#111827"/>
+  ${bag}${arm(-1,'down')}<path d="M110 290 q0 -44 55 -44 q55 0 55 44 v130 q-55 18 -110 0 z" fill="${w.shirt}" stroke="#E5E7EB" stroke-width="3"/>${apron}${arm(1,right)}${phone}
+  <rect x="150" y="218" width="30" height="36" rx="10" fill="${w.skin}"/>
+  <ellipse cx="165" cy="140" rx="72" ry="84" fill="${w.skin}"/><ellipse cx="93" cy="146" rx="12" ry="18" fill="${w.skin}"/><ellipse cx="237" cy="146" rx="12" ry="18" fill="${w.skin}"/>
+  ${hair}${brows}<circle cx="140" cy="134" r="8" fill="#13232B"/><circle cx="190" cy="134" r="8" fill="#13232B"/>
+  <circle cx="125" cy="160" r="10" fill="#F9A8A8" opacity=".55"/><circle cx="205" cy="160" r="10" fill="#F9A8A8" opacity=".55"/>${mouth}</g></svg>`;
+}
+const SET=`<div class="counter"></div><div class="plant emoji" style="left:90px">🪴</div>`;
+
 const R={
+ story:s=>{const P=s.people||[];const pos=P.length>1?[150,600]:[375];
+   return `${s.title?`<div class="center pop hook" style="top:250px;font-size:100px">${rich(s.title)}</div>`:''}${s.badge?`<div class="badge pop" style="left:50%;top:${s.title?470:300}px;transform:translateX(-50%)">${s.stars?"<b>★★★★★</b> ":""}${esc(s.badge)}</div>`:''}${s.set===false?'':SET}`+
+   P.map((p,i)=>`<div class="fig pop" style="left:${p.x??pos[i]}px;top:${p.top??620}px" data-at="${p.at??''}">${toon(p)}</div>`).join('')+
+   (s.says||[]).map(b=>{const L=(b.who??0)===0;return `<div class="say ${L?'l':'r'} pop" style="${L?'left:80px':'right:80px'};top:${b.top??440}px" data-at="${b.at??''}">${rich(b.text)}${b.small?`<small>${esc(b.small)}</small>`:''}</div>`}).join('');},
  hook:s=>`${s.bgImg?'':`<div class="center pop emoji hookE" style="top:330px">${s.emoji||EMO}</div>`}<div class="center pop hook" style="top:${s.bgImg?700:620}px">${rich(s.text)}</div>${s.sub?`<div class="center pop sub" style="top:${s.bgImg?1090:1040}px">${rich(s.sub)}</div>`:''}`,
  big:s=>`${s.emoji?`<div class="center pop emoji" style="top:320px;font-size:190px">${s.emoji}</div>`:''}<div class="center pop big" style="top:${s.emoji?600:460}px">${rich(s.text)}</div>${s.sub?`<div class="center pop sub" style="top:${s.emoji?1010:900}px">${rich(s.sub)}</div>`:''}`,
  chat:s=>`<div class="phone pop"><div class="screen"><div class="notch"></div><div class="chathead"><div class="av">${esc((s.name||'S')[0])}</div><div><b>${esc(s.name||'Student')}</b><span>${esc(s.status||'online')}</span></div></div><div class="chat">${(s.bubbles||[]).map(b=>`<div class="bub ${b.from==='them'?'in':'out'} pop" data-at="${b.at??''}">${esc(b.text)}<span class="meta">${esc(b.time||'10:02')}${b.from==='them'?'':' <em>✓✓</em>'}</span></div>`).join('')}</div></div></div>${s.stamp?`<div class="tag co pop" style="left:60px;top:780px;transform:rotate(-6deg)" data-at="${s.stampAt??''}">${esc(s.stamp)}</div>`:''}`,
@@ -124,9 +194,10 @@ const R={
  app:s=>`<div class="phone pop"><div class="screen"><div class="notch"></div><div class="chathead teal"><div class="av" style="color:var(--teal)">${esc(BIZ[0])}</div><div><b>${esc(BIZ)}</b><span>${esc(s.subtitle||'Fees due')}</span></div></div><div class="mlist">${s.title?`<div class="ttl">${esc(s.title)}</div>`:''}${(s.items||[]).map(it=>{const ini=it.name.split(' ').map(w=>w[0]).join('').slice(0,2);return `<div class="mcard pop"><div class="ini">${esc(ini)}</div><div><b>${esc(it.name)}</b><span>${esc(it.sub||'')}</span></div><div class="bd ${it.tone||''}">${esc(it.badge||'')}</div></div>`}).join('')}</div></div></div>${s.tag?`<div class="tag co pop" style="left:40px;top:1080px">${esc(s.tag)}</div>`:''}${ILLU}`,
  cards:s=>`${(s.items||[]).map((it,i)=>`<div class="card2 pop" style="top:${300+i*270}px"><div class="ib emoji">${it.emoji||'✅'}</div><div><b>${esc(it.title)}</b><span>${esc(it.sub||'')}</span></div></div>`).join('')}`,
  brand:s=>`<div class="wipe"></div><div class="center pop big" style="top:420px">${rich(s.text||'')}</div><div class="logo pop" style="top:860px">${LOGO_W}<div class="wordmark">memberbook</div></div>`,
- cta:s=>`<div class="wipe"></div><div class="logo pop" style="top:360px">${LOGO_W}<div class="wordmark">memberbook</div></div><div class="center pop big" style="top:640px;font-size:96px">${rich(s.text||'Start *free* today')}</div><div class="center pop" style="top:1010px"><span class="urlpill">${esc((s.url||'memberbook.in/{v}/{p}').replace('{v}',VAR).replace('{p}',SPEC.page||''))}</span></div><div class="center pop" style="top:1190px;font-size:54px;font-weight:700;color:#fff">${VAR==='yt'?'Tap <b style="color:var(--yellow)">@MemberBook</b> for the link':'Tap the link in our <b style="color:var(--yellow)">bio</b>'}</div>`,
+ cta:s=>`<div class="wipe"></div><div class="logo pop" style="top:360px">${LOGO_W}<div class="wordmark">memberbook</div></div><div class="center pop big" style="top:640px;font-size:96px">${rich(s.text||'Start *free* today')}</div><div class="center pop" style="top:1010px"><span class="urlpill">${esc((s.url||'memberbook.in/{v}/{p}').replace('{v}',VAR).replace('{p}',SPEC.page||''))}</span></div><div class="center pop" style="top:1190px;font-size:54px;font-weight:700;color:#fff">${VAR==='yt'?'Tap <b style="color:var(--yellow)">@MemberBook</b> for the link':(SPEC.comment?`Comment <b style="color:var(--yellow)">${esc(SPEC.comment)}</b>, we'll DM you the link`:'Tap the link in our <b style="color:var(--yellow)">bio</b>')}</div>`,
 };
 
+if(TOON){document.getElementById('stage').classList.add('toon');Object.assign(LIGHT,{hook:1,big:1,chat:1,register:1,story:1});}
 const box=document.getElementById('scenes');
 SPEC.scenes.forEach((s,i)=>{const d=document.createElement('div');const bg=s.bgImg&&!LIGHT[s.type];d.className='scene'+(LIGHT[s.type]?' lt':'')+(bg?' hasbg':'');d.id='s'+i;d.innerHTML=(bg?`<div class="bgimg" style="background-image:url(${s.bgImg})"></div><div class="shade"></div>`:'')+(R[s.type]||R.big)(s);box.appendChild(d);});
 const tl=gsap.timeline({paused:true,defaults:{ease:'power3.out',duration:.55}});
@@ -134,7 +205,7 @@ let light=false;
 SPEC.scenes.forEach((s,i)=>{
   const T=TM.scenes[i], el=document.getElementById('s'+i), st=Math.max(0,T.start-0.15);
   const wantLight=!!LIGHT[s.type];
-  if(wantLight!==light){tl.to('#bgCream',{opacity:wantLight?1:0,duration:.35},st);light=wantLight;}
+  if(wantLight!==light){tl.to(TOON?'#bgToon':'#bgCream',{opacity:wantLight?1:0,duration:.35},st);light=wantLight;}
   tl.to(el,{opacity:1,duration:.25},st);
   const img=el.querySelector('.bgimg'); if(img){const nx=TM.scenes[i+1];const end=nx?nx.start:TM.total;const z=i%2?[1.14,1.02]:[1.02,1.14];tl.fromTo(img,{scale:z[0],x:i%2?-20:20},{scale:z[1],x:i%2?20:-20,duration:Math.max(.5,end-st),ease:'none'},st);}
   const wipe=el.querySelector('.wipe'); if(wipe) tl.fromTo(wipe,{scale:0},{scale:26,duration:.7,ease:'power2.in'},st);
@@ -149,6 +220,7 @@ SPEC.scenes.forEach((s,i)=>{
     const big=p.classList.contains('phone')||p.classList.contains('book');
     tl.fromTo(p,{opacity:0,y:big?120:50,scale:big?.94:.9},{opacity:1,y:0,scale:1,duration:big?.7:.5,ease:big?'power3.out':'back.out(1.6)'},t);
   });
+  el.querySelectorAll('.fig svg').forEach((g,k)=>{const nx=TM.scenes[i+1];const end=nx?nx.start:TM.total;const n=Math.max(1,Math.floor((end-st)/0.9));tl.to(g,{y:-8,duration:.45,ease:'sine.inOut',yoyo:true,repeat:n*2-1},st+0.6+k*0.2);});
   const next=TM.scenes[i+1];
   if(next) tl.to(el,{opacity:0,duration:.2},Math.max(0,next.start-0.15)-0.02);
 });
