@@ -1,7 +1,8 @@
 /**
  * Public short link on the Google review poster (and in the WhatsApp ask
- * message): counts the scan, then sends the member to the business's Google
- * "write a review" page.
+ * message): counts the scan, then sends the member to the AI review helper
+ * (/review/<token>), or straight to Google's "write a review" page when the
+ * owner switched the helper off.
  */
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, "Cache-Control", "no-store");
@@ -24,5 +25,7 @@ export default defineEventHandler(async (event) => {
       console.error("review scan log failed", e);
     }
   }
+  const token = String(getRouterParam(event, "token"));
+  if (reviewHelperOn(org.reviewHelper)) return sendRedirect(event, `/review/${encodeURIComponent(token)}`, 302);
   return sendRedirect(event, org.googleReviewUrl, 302);
 });

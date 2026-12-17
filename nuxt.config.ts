@@ -81,6 +81,7 @@ export default defineNuxtConfig({
       "/yt/**",
       "/social-media/**",
       "/review-poster/**",
+      "/review/**",
       "/m/**",
     ],
     defaults: {
