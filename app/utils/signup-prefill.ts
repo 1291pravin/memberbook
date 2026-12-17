@@ -38,3 +38,8 @@ export function businessTypeForPath(path: string): SignupPrefill["type"] {
   if (/gym|fitness/.test(path)) return "gym";
   return undefined;
 }
+
+/** Pages that mean "I came for a membership form": after sign-up, open the joining form. */
+export function cameForAForm(p: SignupPrefill | null): boolean {
+  return /^\/(tools|guides)\/[^/]*(membership-form|admission-form|registration-form|joining-form)/.test(p?.from ?? "");
+}

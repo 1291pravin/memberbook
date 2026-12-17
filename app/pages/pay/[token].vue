@@ -1,12 +1,18 @@
 <template>
   <div class="min-h-screen bg-slate-50 flex items-start justify-center px-4 py-10">
     <div class="w-full max-w-sm">
-      <div v-if="error" class="rounded-2xl bg-white border border-slate-200 p-6 text-center shadow-sm">
+      <div v-if="error && !pay" class="rounded-2xl bg-white border border-slate-200 p-6 text-center shadow-sm">
         <h1 class="text-lg font-semibold text-slate-800">This link doesn't work</h1>
         <p class="text-sm text-slate-600 mt-2">It may have expired. Please ask for a new payment link.</p>
       </div>
 
-      <div v-else-if="pay" class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+      <div v-if="pay?.sample" class="mb-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" data-testid="pay-sample-note">
+        <p class="font-bold">This is a sample</p>
+        <p class="mt-1">It's the page your {{ pay.people || 'members' }} open when they tap Pay now. Theirs opens their UPI app and pays you directly{{ pay.upiId ? ` at ${pay.upiId}` : ', once you add your UPI ID in MemberBook' }}. The buttons here do nothing.</p>
+        <NuxtLink to="/dashboard/quick-add" class="mt-2 inline-block font-bold text-amber-900 underline underline-offset-4">Back to MemberBook</NuxtLink>
+      </div>
+
+      <div v-if="pay && !error" class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
         <div class="bg-primary-600 px-6 py-5 text-white">
           <p class="text-sm opacity-90">Pay to</p>
           <h1 class="text-xl font-bold leading-tight">{{ pay.orgName }}</h1>
@@ -103,9 +109,15 @@
                 <p class="text-xs text-slate-600 mt-1">Name: {{ pay.payeeName }}</p>
               </div>
             </template>
+            <template v-else-if="pay.sample">
+              <button type="button" class="flex w-full items-center justify-center rounded-xl bg-primary-600 px-4 py-3.5 text-base font-semibold text-white" @click.prevent>
+                Pay with any UPI app
+              </button>
+              <p class="text-xs text-slate-600 text-center -mt-2">Google Pay, PhonePe, Paytm, BHIM or your bank app</p>
+            </template>
             <p v-else class="text-sm text-slate-700">Please pay at the front desk on your next visit.</p>
 
-            <div v-if="!pay.onlinePay || pay.upiLink" class="border-t border-slate-100 pt-4">
+            <div v-if="(!pay.onlinePay || pay.upiLink) && !pay.sample" class="border-t border-slate-100 pt-4">
               <p v-if="claimed" class="text-sm text-success-700 text-center">
                 Thanks! We've let {{ pay.orgName }} know. They'll confirm your payment soon.
               </p>
@@ -154,6 +166,9 @@ interface PayInfo {
   payeeName: string;
   upiLink: string | null;
   onlinePay: boolean;
+  /** The sample a new owner sends themselves: shows the page, takes no money, records nothing. */
+  sample?: boolean;
+  people?: string;
 }
 
 const { data: pay, error } = await useFetch<PayInfo>(`/api/pay/${token}`);
@@ -186,7 +201,7 @@ const iosApps = computed(() => {
 // Record what the member does here (opened, tapped to pay), so the owner can see
 // whether reminder links get used. MemberBook's own browsers are left out.
 function track(type: "open" | "upi_auto" | "upi_tap" | "upi_copy" | "online_tap", detail?: string) {
-  if (isInternalBrowser()) return;
+  if (isInternalBrowser() || pay.value?.sample) return;
   try {
     // keepalive: the request survives the jump to the UPI app.
     fetch(`/api/pay/${token}/event`, {

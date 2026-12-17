@@ -180,6 +180,11 @@ try {
     await page.locator("label").filter({ hasText: /send fee reminders/i }).first().click();
     await page.getByRole("button", { name: /continue/i }).click();
     await page.waitForURL(/\/dashboard\/quick-add/, { timeout: 20000 });
+    // Nobody added yet: the reminder comes first, for a made-up member, then the form.
+    await page.getByTestId("quick-add-sample").waitFor({ timeout: 15000 }).catch(() => {});
+    check("Quick-add: shows a sample reminder before asking for members", await page.getByTestId("quick-add-sample").count() > 0);
+    check("Quick-add: sample says the member is made up", await page.getByText(/is a made-up/i).count() > 0);
+    await page.getByRole("button", { name: /^add my \w+$/i }).click();
     await page.getByText(/add 3 \w+ to see your first reminder/i).first().waitFor({ timeout: 15000 }).catch(() => {});
     await pageSanity("Quick-add step");
     check("Quick-add: asks for 3 members with phone and due date", await page.getByText(/add 3 \w+ to see your first reminder/i).count() > 0);

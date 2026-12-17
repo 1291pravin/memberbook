@@ -5,6 +5,7 @@ import { normalizePhone } from "~~/shared/utils/phone";
 import { addDaysToDate, todayIST } from "./dates";
 import { isIsoDate } from "./payments";
 import { QUICK_PLAN_MONTHS, goalSentence, quickPlanName } from "~~/shared/utils/onboarding-goal";
+import { sampleDueItem, sampleFee, sampleMemberName, samplePayToken } from "./sample-reminder";
 
 /**
  * The quick-add screen (/dashboard/quick-add): an owner types the phone, plan and
@@ -315,8 +316,33 @@ export async function reminderPreview(orgId: number, memberId?: number | null) {
   };
 }
 
+/**
+ * The same reminder for a made-up member, for owners who haven't added anyone yet:
+ * they see (and can send themselves) what members get before typing anything.
+ */
+export async function sampleReminderPreview(orgId: number) {
+  const org = await getOrgCollectionSettings(orgId);
+  if (!org) throw createError({ statusCode: 404, statusMessage: "Business not found" });
+  const memberName = sampleMemberName(org.type);
+  const item = sampleDueItem(memberName, await sampleFee(orgId, org.type));
+  const payToken = await samplePayToken(orgId);
+  const v = reminderV2Parts(item, org);
+  const vars: [string, string, string, string, string, string] = [v.name, v.orgName, v.emoji, v.what, v.amount, v.due];
+  return {
+    memberId: 0,
+    memberName,
+    payDate: formatShortDate(payDueDate(item)),
+    text: fillTemplate(REMINDER_V2_BODY, vars),
+    vars,
+    payToken,
+    payUrl: payPageUrl(payToken),
+    hasUpi: !!org.upiId,
+    isSample: true,
+  };
+}
+
 /** Send the preview to the owner's own WhatsApp (they gave us the number at sign-up). */
-export async function sendSampleReminder(orgId: number, memberId: number | null, phoneInput: unknown) {
+export async function sendSampleReminder(orgId: number, memberId: number | null, phoneInput: unknown, sample = false) {
   if (!canSendWhatsAppCloud()) throw createError({ statusCode: 503, statusMessage: "WhatsApp sending isn't switched on yet" });
   const [org] = await db.select({ ownerWhatsapp: schema.organizations.ownerWhatsapp })
     .from(schema.organizations).where(eq(schema.organizations.id, orgId)).limit(1);
@@ -338,7 +364,7 @@ export async function sendSampleReminder(orgId: number, memberId: number | null,
     WHERE phone = ${to} AND direction = 'out' AND sent_by = 'sample' AND created_at > ${since}`) as [{ n: number }];
   if (Number(n) >= SAMPLE_REMINDERS_PER_DAY) throw createError({ statusCode: 429, statusMessage: "You've sent 3 samples today. Try again tomorrow." });
 
-  const preview = await reminderPreview(orgId, memberId);
+  const preview = sample ? await sampleReminderPreview(orgId) : await reminderPreview(orgId, memberId);
   if (!preview) throw createError({ statusCode: 400, statusMessage: "Add a member with a phone and due date first" });
   const result = await sendFeeReminderV2(to, preview.vars, preview.payToken);
   await db.insert(schema.whatsappMessages).values({

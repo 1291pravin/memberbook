@@ -90,6 +90,7 @@ const { trackFunnelStep } = useAnalytics();
 const route = useRoute();
 // Came from the free membership form tool: fill in what they already typed there.
 const fromFormTool = ref(false);
+const wantsForm = ref(false);
 onMounted(() => {
   try {
     const d = JSON.parse(localStorage.getItem(FORM_DRAFT_STORAGE_KEY) || "null");
@@ -104,6 +105,8 @@ onMounted(() => {
   }
   // Came from a guide or free tool: start with the business type (and name) they already gave.
   const pre = readSignupPrefill();
+  // Looked at a membership form page without making one: start them on the online form too.
+  if (cameForAForm(pre)) wantsForm.value = true;
   if (pre && !fromFormTool.value) {
     if (!form.type && pre.type) form.type = pre.type;
     if (!form.name && pre.name) form.name = pre.name;
@@ -144,10 +147,12 @@ async function handleCreate() {
       org_id: res.org.id,
       business_type: res.org.type,
       goal: form.goal || "none",
+      first_screen: fromFormTool.value || wantsForm.value ? "joining_form" : "quick_add",
     });
     await refreshSession();
     // Next: add 3 members with phone and due date and see the reminder they would get.
-    navigateTo(fromFormTool.value ? "/dashboard/joining-form" : "/dashboard/quick-add?new=1");
+    // Came for a membership form: members fill the online form, nothing to type in.
+    navigateTo(fromFormTool.value || wantsForm.value ? "/dashboard/joining-form?new=1" : "/dashboard/quick-add?new=1");
   } catch (e: unknown) {
     const err = e as { data?: { statusMessage?: string } };
     error.value = err.data?.statusMessage || "Failed to create workspace";

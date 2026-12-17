@@ -1,14 +1,17 @@
 <template>
   <div class="mx-auto max-w-xl px-4 pb-32 pt-4 lg:p-6">
-    <SignupSteps v-if="isNew && view === 'form'" :current="3" />
+    <SignupSteps v-if="isNew" :current="3" />
 
     <div v-if="pendingState" class="py-16 text-center text-slate-600">Loading…</div>
 
     <!-- First win: the reminder a member would get -->
-    <section v-else-if="view === 'win' && preview" data-testid="quick-add-win">
+    <section v-else-if="view === 'win' && preview" :data-testid="preview.isSample ? 'quick-add-sample' : 'quick-add-win'">
       <p class="text-[15px] font-extrabold text-primary-700">{{ winHeadline }}</p>
       <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">This is what {{ firstWord(preview.memberName) }} gets on WhatsApp</h1>
-      <p class="mt-1 text-slate-600">For the fee due {{ preview.payDate }}.</p>
+      <p v-if="preview.isSample" class="mt-1.5 text-[15px] leading-relaxed text-slate-600">
+        {{ state?.goalSentence ? `${state.goalSentence} ` : "" }}{{ firstWord(preview.memberName) }} is a made-up {{ people.replace(/s$/, "") }}. Each of your {{ people }} gets this on the day their fee is due, with a button that pays you by UPI.
+      </p>
+      <p v-else class="mt-1 text-slate-600">For the fee due {{ preview.payDate }}.</p>
 
       <div class="mt-5 rounded-[24px] bg-[#efeae2] p-3 pb-2">
         <div class="max-w-[330px] rounded-xl bg-white px-3 pb-1.5 pt-2.5 text-[15px] leading-relaxed text-slate-800 shadow-sm">
@@ -36,8 +39,18 @@
           <AppButton v-else size="lg" class="w-full" :loading="sending" @click="sendSample">Send this to my WhatsApp</AppButton>
           <p v-if="sampleError" class="text-sm text-danger-600">{{ sampleError }}</p>
         </template>
-        <AppButton variant="secondary" size="lg" class="w-full" @click="backToForm">Add the rest of my {{ t.membersLower }}</AppButton>
-        <NuxtLink to="/dashboard/collections" class="block text-center text-[15px] font-bold text-primary-700 underline underline-offset-4">See who has to pay</NuxtLink>
+        <template v-if="preview.isSample">
+          <AppButton :variant="canSend && isOwner && !sampleSentTo ? 'secondary' : 'primary'" size="lg" class="w-full" @click="backToForm">Add my {{ people }}</AppButton>
+          <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[15px] font-bold">
+            <NuxtLink to="/dashboard/members?import=1" class="text-primary-700 underline underline-offset-4">Paste a list</NuxtLink>
+            <NuxtLink to="/dashboard/upload" class="text-primary-700 underline underline-offset-4">Send register photo</NuxtLink>
+            <NuxtLink v-if="state?.business.type === 'gym'" to="/dashboard/joining-form?new=1" class="text-primary-700 underline underline-offset-4">Members fill a form</NuxtLink>
+          </div>
+        </template>
+        <template v-else>
+          <AppButton variant="secondary" size="lg" class="w-full" @click="backToForm">Add the rest of my {{ t.membersLower }}</AppButton>
+          <NuxtLink to="/dashboard/collections" class="block text-center text-[15px] font-bold text-primary-700 underline underline-offset-4">See who has to pay</NuxtLink>
+        </template>
       </div>
 
       <p class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700">
@@ -154,7 +167,7 @@ interface State {
   pending: { id: number; name: string; phone: string | null; hasDueDate: boolean }[];
   counts: { total: number; ready: number; withPhone: number; withDueDate: number };
 }
-interface Preview { memberId: number; memberName: string; payDate: string; text: string; payUrl: string; hasUpi: boolean }
+interface Preview { memberId: number; memberName: string; payDate: string; text: string; payUrl: string; hasUpi: boolean; isSample?: boolean }
 interface Row {
   key: number;
   memberId: number | null;
@@ -211,7 +224,7 @@ const subheading = computed(() => {
   if (mode.value === "fill") return `${wanted}Reminders need each ${people.value.replace(/s$/, "")}'s WhatsApp number and the date their next fee is due. Fill in what you know and save; you can come back for the rest.`;
   return `${wanted}We need their WhatsApp number and when the fee is due. Then we show you the exact reminder they'd get.`;
 });
-const winHeadline = computed(() => (savedCount.value ? `🎉 ${savedCount.value} ${savedCount.value === 1 ? people.value.replace(/s$/, "") : people.value} saved` : "Your first reminder"));
+const winHeadline = computed(() => preview.value?.isSample ? `Here's what your ${people.value} will get` : (savedCount.value ? `🎉 ${savedCount.value} ${savedCount.value === 1 ? people.value.replace(/s$/, "") : people.value} saved` : "Your first reminder"));
 
 function blankRow(): Row {
   return { key: nextKey++, memberId: null, name: "", phone: "", hadPhone: false, hadDue: false, plan: defaultPlan(), newPrice: "", newMonths: 1, dueDate: "", error: "" };
@@ -254,7 +267,25 @@ async function load() {
     pendingState.value = false;
   }
 }
-onMounted(load);
+onMounted(async () => {
+  await load();
+  // Nobody added yet: show the reminder first (for a made-up member), then ask for members.
+  if (mode.value === "new" && state.value?.counts.total === 0) await showSample();
+});
+
+async function showSample() {
+  try {
+    const p = await $fetch<{ preview: Preview | null; canSend: boolean }>(`/api/orgs/${orgId.value}/quick-add/preview`, { query: { sample: 1 } });
+    if (!p.preview) return;
+    preview.value = p.preview;
+    canSend.value = p.canSend;
+    view.value = "win";
+    trackFunnelStep("quick_add_sample_first_shown", {});
+  }
+  catch {
+    // No sample: the form still works.
+  }
+}
 
 function rupees(paise: number) {
   return `₹${(paise / 100).toLocaleString("en-IN")}`;
@@ -359,7 +390,10 @@ async function refreshState() {
 }
 
 async function backToForm() {
+  if (preview.value?.isSample) trackFunnelStep("quick_add_sample_to_form", { sent: !!sampleSentTo.value });
   view.value = "form";
+  preview.value = null;
+  sampleSentTo.value = "";
   savedNote.value = "";
   await load();
   window.scrollTo({ top: 0 });
@@ -372,10 +406,12 @@ async function sendSample() {
   try {
     const res = await $fetch<{ ok: boolean; sentTo: string }>(`/api/orgs/${orgId.value}/quick-add/sample`, {
       method: "POST",
-      body: { memberId: preview.value.memberId, phone: ownerPhone.value || undefined },
+      body: preview.value.isSample
+        ? { sample: true, phone: ownerPhone.value || undefined }
+        : { memberId: preview.value.memberId, phone: ownerPhone.value || undefined },
     });
     sampleSentTo.value = res.sentTo;
-    trackFunnelStep("quick_add_sample_sent", {});
+    trackFunnelStep("quick_add_sample_sent", { made_up: !!preview.value.isSample });
   }
   catch (e: unknown) {
     const err = e as { data?: { statusMessage?: string } };
