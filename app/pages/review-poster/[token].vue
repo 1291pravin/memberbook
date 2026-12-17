@@ -26,7 +26,7 @@
 
       <!-- The A4 sheet. Sizes are in cqw (1% of the sheet width) so the screen preview matches the print. -->
       <div class="sheet-wrap mx-auto max-w-[210mm]">
-        <ReviewPoster :name="org.name" :type="org.type" :short-url="shortUrl" />
+        <ReviewPoster :name="org.name" :type="org.type" :short-url="shortUrl" :helper="org.helper" />
       </div>
 
       <p class="tips mx-auto mt-4 max-w-[210mm] text-sm text-slate-600">
@@ -45,7 +45,7 @@ const token = String(route.params.token || "");
 const config = useRuntimeConfig();
 const appUrl = String(config.public.appUrl || "https://memberbook.in").replace(/\/$/, "");
 
-const { data: org, error } = await useFetch<{ name: string; type: string }>(`/api/review-poster/${token}`, { key: `review-poster-${token}` });
+const { data: org, error } = await useFetch<{ name: string; type: string; helper: boolean }>(`/api/review-poster/${token}`, { key: `review-poster-${token}` });
 
 useHead({
   title: () => org.value ? `Google review poster - ${org.value.name}` : "Google review poster",

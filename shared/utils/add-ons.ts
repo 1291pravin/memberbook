@@ -126,6 +126,7 @@ export const ADD_ONS: AddOnDef[] = [
     tagline: "A QR poster for your front desk. Members scan it and review you on Google in 30 seconds.",
     points: [
       "Print-ready A4 poster with your business name",
+      "AI helps people put what they liked into words, in English, Hinglish or Hindi",
       "See how many people scanned it each month",
       "Send it to a print shop on WhatsApp in one tap",
     ],

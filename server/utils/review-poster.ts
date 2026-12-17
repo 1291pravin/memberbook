@@ -1,4 +1,5 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
+import { parseReviewHelperSettings, REVIEW_HELPER_TOOL, type ReviewHelperAction, type ReviewHelperSettings } from "~~/shared/utils/review-helper";
 import { db, schema } from "@nuxthub/db";
 
 /**
@@ -65,6 +66,7 @@ export async function getReviewSettings(orgId: number) {
     type: schema.organizations.type,
     googleReviewUrl: schema.organizations.googleReviewUrl,
     reviewToken: schema.organizations.reviewToken,
+    reviewHelper: schema.organizations.reviewHelper,
   }).from(schema.organizations).where(eq(schema.organizations.id, orgId)).limit(1);
   return org ?? null;
 }
@@ -89,6 +91,7 @@ export async function getOrgByReviewToken(token: string) {
     name: schema.organizations.name,
     type: schema.organizations.type,
     googleReviewUrl: schema.organizations.googleReviewUrl,
+    reviewHelper: schema.organizations.reviewHelper,
   }).from(schema.organizations).where(eq(schema.organizations.reviewToken, token)).limit(1);
   if (!org?.googleReviewUrl) return null;
   return org;
@@ -123,4 +126,29 @@ export async function isReviewPosterActive(orgId: number) {
 
 export function reviewShortUrl(appUrl: string, token: string, source?: "wa") {
   return `${appUrl.replace(/\/$/, "")}/r/${token}${source ? `?s=${source}` : ""}`;
+}
+
+/** Save the AI review helper settings (on/off and the owner's own chips). */
+export async function saveReviewHelperSettings(orgId: number, settings: ReviewHelperSettings) {
+  const value = JSON.stringify({ off: settings.off === true, chips: settings.chips ?? [] });
+  await db.update(schema.organizations).set({ reviewHelper: value }).where(eq(schema.organizations.id, orgId));
+}
+
+export function reviewHelperOn(raw: string | null | undefined) {
+  return !parseReviewHelperSettings(raw).off;
+}
+
+export async function recordReviewHelperEvent(orgId: number, action: ReviewHelperAction) {
+  await db.insert(schema.toolEvents).values({ tool: REVIEW_HELPER_TOOL, action, orgId, day: dateIST(0) });
+}
+
+/** Last 30 days on the helper page: drafts written, copied, sent on to Google, "write my own". */
+export async function getReviewHelperStats(orgId: number) {
+  const sinceDay = dateIST(-29);
+  const rows = await db.select({ action: schema.toolEvents.action, n: sql<number>`count(*)` })
+    .from(schema.toolEvents)
+    .where(and(eq(schema.toolEvents.tool, REVIEW_HELPER_TOOL), eq(schema.toolEvents.orgId, orgId), gte(schema.toolEvents.day, sinceDay)))
+    .groupBy(schema.toolEvents.action);
+  const n = (a: string) => Number(rows.find((r: { action: string }) => r.action === a)?.n ?? 0);
+  return { wrote30: n("write"), wentToGoogle30: n("google") + n("own") };
 }

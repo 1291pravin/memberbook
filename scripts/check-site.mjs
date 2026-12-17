@@ -27,7 +27,7 @@ const base = (args.find(a => !a.startsWith("--")) || "https://memberbook.in").re
 const origin = new URL(base).origin;
 
 // Logged-in or per-token pages are not part of the public site.
-const SKIP_PREFIXES = ["/dashboard", "/admin", "/api/", "/onboarding", "/invite/", "/pay/", "/m/", "/checkin/", "/receipt/", "/unsubscribe/", "/r/", "/s/", "/p/", "/review-poster/", "/auth/", "/cdn-cgi/"];
+const SKIP_PREFIXES = ["/dashboard", "/admin", "/api/", "/onboarding", "/invite/", "/pay/", "/m/", "/checkin/", "/receipt/", "/unsubscribe/", "/r/", "/s/", "/p/", "/review-poster/", "/review/", "/auth/", "/cdn-cgi/"];
 const DOWNLOAD_EXT = /\.(pdf|docx?|xlsx?|csv|zip|pptx?)(\?|#|$)/i;
 const CONCURRENCY = 6;
 

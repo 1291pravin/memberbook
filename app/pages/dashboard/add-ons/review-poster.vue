@@ -32,7 +32,7 @@
       <AppCard v-else-if="settings?.shortUrl" title="Your review poster">
         <div class="grid gap-5 sm:grid-cols-[minmax(0,13rem)_1fr]">
           <a :href="settings.posterUrl ?? undefined" target="_blank" rel="noopener" class="mx-auto block w-44 sm:w-full" aria-label="Open the poster">
-            <ReviewPoster :name="currentOrg?.name ?? ''" :type="currentOrg?.type" :short-url="settings.shortUrl" />
+            <ReviewPoster :name="currentOrg?.name ?? ''" :type="currentOrg?.type" :short-url="settings.shortUrl" :helper="settings.helper?.on" />
           </a>
           <div class="space-y-4">
             <div class="grid grid-cols-2 gap-3">
@@ -70,6 +70,66 @@
         </div>
       </AppCard>
 
+      <AppCard v-if="settings?.shortUrl && settings.helper" title="AI review helper">
+        <div class="flex items-start justify-between gap-3">
+          <p class="text-sm text-slate-700">
+            <template v-if="settings.helper.on">
+              <span class="font-semibold text-success-700">On.</span> After scanning, people tap what they liked and get 3 short
+              review drafts in English, Hinglish or Hindi. They edit one, copy it and post it on Google themselves.
+            </template>
+            <template v-else>
+              <span class="font-semibold text-slate-800">Off.</span> The QR goes straight to your Google review page.
+            </template>
+          </p>
+        </div>
+
+        <div v-if="settings.helper.on" class="mt-4 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-primary-50 p-3">
+            <p class="text-2xl font-extrabold text-primary-800">{{ settings.helper.wrote30 }}</p>
+            <p class="text-xs font-medium text-slate-700">got review drafts (30 days)</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-3">
+            <p class="text-2xl font-extrabold text-slate-800">{{ settings.helper.wentToGoogle30 }}</p>
+            <p class="text-xs font-medium text-slate-700">went on to Google to post</p>
+          </div>
+        </div>
+
+        <div v-if="settings.helper.on" class="mt-5">
+          <p class="text-sm font-semibold text-slate-700">What people can tap</p>
+          <p class="text-xs text-slate-600">Add things only your place has, like a trainer's name or "Steam room". Yours show first.</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <span v-for="c in helperChips" :key="c" class="inline-flex items-center gap-1 rounded-full bg-primary-600 py-1.5 pl-3 pr-1.5 text-sm font-semibold text-white">
+              {{ c }}
+              <button v-if="isOwner" type="button" class="rounded-full px-1.5 hover:bg-primary-700" :aria-label="`Remove ${c}`" @click="removeChip(c)">×</button>
+            </span>
+            <span v-for="c in defaultChips" :key="`d-${c}`" class="rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700">{{ c }}</span>
+          </div>
+          <form v-if="isOwner && helperChips.length < MAX_OWNER_CHIPS" class="mt-3 flex gap-2" @submit.prevent="addChip">
+            <input
+              v-model="chipInput"
+              type="text"
+              :maxlength="MAX_CHIP_LENGTH"
+              placeholder="e.g. Trainer Amit"
+              class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-200"
+            >
+            <AppButton type="submit" variant="secondary" :loading="savingHelper" :disabled="!chipInput.trim()">Add</AppButton>
+          </form>
+        </div>
+
+        <p v-if="helperError" class="mt-3 text-sm text-red-700">{{ helperError }}</p>
+
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+          <AppAction v-if="settings.helper.on && settings.helper.previewUrl" icon="eye" :href="settings.helper.previewUrl" external>See what customers see</AppAction>
+          <AppAction v-if="isOwner" :icon="settings.helper.on ? 'x' : 'check'" tone="slate" @click="saveHelper({ on: !settings.helper.on })">
+            {{ settings.helper.on ? "Switch off" : "Switch on" }}
+          </AppAction>
+        </div>
+        <p class="mt-3 text-xs text-slate-600">
+          Everyone who scans gets the same page and can always write their own instead. The drafts only use what the
+          person tapped, and they post it themselves, so it stays their own review.
+        </p>
+      </AppCard>
+
       <AppCard v-if="settings?.whatsappUrl" :title="`Ask your ${t.membersLower} on WhatsApp`">
         <p class="text-sm text-slate-600">
           Send this to your {{ t.membersLower }}' WhatsApp group or broadcast list. Best after a good day, like a result or
@@ -99,6 +159,8 @@
 </template>
 
 <script setup lang="ts">
+import { MAX_CHIP_LENGTH, MAX_OWNER_CHIPS, reviewChips } from "~~/shared/utils/review-helper";
+
 definePageMeta({ layout: "dashboard", middleware: "org-required" });
 useHead({ title: "Google review poster - MemberBook" });
 
@@ -112,6 +174,7 @@ interface ReviewSettings {
   whatsappUrl?: string | null;
   posterUrl?: string | null;
   scans: { total: number; last30: number; poster30: number; whatsapp30: number };
+  helper?: { on: boolean; chips: string[]; previewUrl: string | null; wrote30: number; wentToGoogle30: number };
 }
 
 const t = useTerminology();
@@ -141,6 +204,40 @@ async function saveLink() {
   finally {
     savingLink.value = false;
   }
+}
+
+const helperChips = computed(() => settings.value?.helper?.chips ?? []);
+const defaultChips = computed(() => reviewChips(currentOrg.value?.type, helperChips.value).slice(helperChips.value.length));
+const chipInput = ref("");
+const savingHelper = ref(false);
+const helperError = ref("");
+async function saveHelper(change: { on?: boolean; chips?: string[] }) {
+  const h = settings.value?.helper;
+  if (!h) return;
+  savingHelper.value = true;
+  helperError.value = "";
+  try {
+    await api(`/api/orgs/${orgId.value}/add-ons/reviews/helper`, {
+      method: "PUT",
+      body: JSON.stringify({ on: change.on ?? h.on, chips: change.chips ?? h.chips }),
+    });
+    await refreshSettings();
+  }
+  catch (e: unknown) {
+    helperError.value = (e as { data?: { statusMessage?: string } })?.data?.statusMessage || "Could not save. Please try again.";
+  }
+  finally {
+    savingHelper.value = false;
+  }
+}
+async function addChip() {
+  const c = chipInput.value.trim();
+  if (!c) return;
+  await saveHelper({ chips: [...helperChips.value, c] });
+  if (!helperError.value) chipInput.value = "";
+}
+function removeChip(c: string) {
+  saveHelper({ chips: helperChips.value.filter(x => x !== c) });
 }
 
 const printShopLink = computed(() => {

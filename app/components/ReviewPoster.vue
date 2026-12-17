@@ -18,7 +18,12 @@
         <p class="scan-tag">Scan with your phone camera</p>
       </div>
 
-      <ol class="steps">
+      <ol v-if="helper" class="steps">
+        <li><span>1</span>Scan the code</li>
+        <li><span>2</span>Tap your likes</li>
+        <li><span>3</span>Copy &amp; post</li>
+      </ol>
+      <ol v-else class="steps">
         <li><span>1</span>Scan the code</li>
         <li><span>2</span>Tap the stars</li>
         <li><span>3</span>Write a line</li>
@@ -42,7 +47,7 @@ import { renderSVG } from "uqr";
 
 // The printable A4 Google review poster. Sizes are in cqw (1% of the sheet's
 // width) so a phone preview, the dashboard thumbnail and the print all match.
-const props = defineProps<{ name: string; type?: string | null; shortUrl: string }>();
+const props = defineProps<{ name: string; type?: string | null; shortUrl: string; helper?: boolean }>();
 const shortLabel = computed(() => props.shortUrl.replace(/^https?:\/\//, ""));
 const qr = computed(() => renderSVG(props.shortUrl, { border: 0, ecc: "Q" })
   .replace("<svg ", "<svg width=\"100%\" height=\"100%\" role=\"img\" aria-label=\"QR code for our Google review page\" "));

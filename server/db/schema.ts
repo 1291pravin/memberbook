@@ -63,6 +63,7 @@ export const organizations = sqliteTable("organizations", {
   checkInToken: text("check_in_token"), // public self check-in link /checkin/<token>, null = not set up
   googleReviewUrl: text("google_review_url"), // owner's Google "write a review" link, for the review poster
   reviewToken: text("review_token"), // public short link /r/<token> that counts scans and goes to googleReviewUrl
+  reviewHelper: text("review_helper"), // JSON ReviewHelperSettings (shared/utils/review-helper.ts); null = AI review helper on
   joinFormToken: text("join_form_token"), // public online joining form /join/<token>, null = not set up
   joinFormSettings: text("join_form_settings"), // JSON OnlineFormSettings (shared/utils/membership-form.ts)
   // What the owner wants first, picked at sign-up (shared/utils/onboarding-goal.ts): reminders, who_owes, register, looking
