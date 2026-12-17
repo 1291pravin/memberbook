@@ -113,6 +113,7 @@ export default defineNuxtConfig({
       { loc: "/guides/coaching-class-fee-management-software", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/tuition-fee-reminder-message", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/monthly-fee-register-format", changefreq: "monthly", priority: 0.8 },
+      { loc: "/guides/gym-attendance-register-format", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/gym-membership-form-format", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/library-admission-form-format", changefreq: "monthly", priority: 0.8 },
       { loc: "/guides/coaching-admission-form-format", changefreq: "monthly", priority: 0.8 },
