@@ -20,6 +20,27 @@
       </div>
     </div>
 
+    <!-- Just signed up (came for a membership form): the one thing to do first -->
+    <div v-if="isNew && data && !data.pending.length && !data.done.length" class="rounded-2xl border-2 border-primary-600 bg-white p-4" data-testid="joining-form-start">
+      <p class="text-[15px] font-extrabold text-primary-700">Your online form is ready</p>
+      <h2 class="mt-1 text-xl font-extrabold tracking-tight text-slate-800">Send this link to your {{ t.membersLower }}</h2>
+      <p class="mt-1.5 text-[15px] leading-relaxed text-slate-700">
+        They fill in their name, WhatsApp number and plan on their phone. You tap Add, and their fee reminders are set up. You don't type anything.
+      </p>
+      <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <a :href="shareLink" target="_blank" rel="noopener" class="flex min-h-12 items-center justify-center rounded-xl bg-[#1f8f4e] px-4 py-3 text-base font-bold text-white" @click="trackFunnelStep('joining_form_first_share', { via: 'whatsapp' })">Send on WhatsApp</a>
+        <button type="button" class="min-h-12 rounded-xl border-2 border-slate-300 px-4 py-3 text-base font-bold text-slate-800" @click="copy(); trackFunnelStep('joining_form_first_share', { via: 'copy' })">{{ copied ? 'Copied' : 'Copy link' }}</button>
+      </div>
+      <p v-if="!data.plans.length" class="mt-3 text-sm text-slate-700">
+        Tip: <NuxtLink to="/dashboard/plans" class="font-semibold text-primary-700 underline underline-offset-2">add your fees</NuxtLink> so the form asks which plan they want.
+      </p>
+      <p class="mt-3 text-sm text-slate-700">
+        Have a register already?
+        <NuxtLink to="/dashboard/quick-add" class="font-semibold text-primary-700 underline underline-offset-2">Add {{ t.membersLower }} yourself</NuxtLink>
+        or <NuxtLink to="/dashboard/upload" class="font-semibold text-primary-700 underline underline-offset-2">send a photo of it</NuxtLink>.
+      </p>
+    </div>
+
     <template v-if="data">
       <!-- Waiting forms -->
       <AppCard :title="data.pending.length ? `Waiting for you: ${data.pending.length}` : 'Filled forms'">
@@ -166,6 +187,9 @@ interface JoinFormData { url: string; settings: OnlineFormSettings; plans: JoinP
 
 const { orgId, currentOrg } = useOrg();
 const t = useTerminology();
+const route = useRoute();
+const isNew = computed(() => route.query.new === "1");
+const { trackFunnelStep } = useAnalytics();
 const isOwner = computed(() => currentOrg.value?.role === "owner");
 const { data, refresh } = await useFetch<JoinFormData>(() => `/api/orgs/${orgId.value}/join-form`, { key: `join-form-${orgId.value}` });
 
