@@ -29,25 +29,25 @@
           </div>
 
           <div id="demo" class="hero-stage">
-            <figure class="hero-photo-frame demo-frame">
+            <figure class="hero-photo-frame demo-frame demo-frame--portrait">
               <video
                 ref="demoVideo"
-                poster="/brand/memberbook-ad-poster.webp"
-                width="1280"
-                height="720"
+                poster="/brand/memberbook-cartoon-poster.webp"
+                width="720"
+                height="1280"
                 autoplay
                 muted
                 loop
                 playsinline
                 controls
                 preload="metadata"
-                aria-label="One minute video: chasing fees from a paper register, and how MemberBook loads your register and collects fees with WhatsApp reminders and UPI links"
+                aria-label="22-second cartoon in Hindi with English captions: chasing members for fees every month, and how MemberBook shows who owes, sends WhatsApp reminders with UPI pay links and keeps library seats in one place"
               >
-                <source src="/brand/memberbook-ad.webm" type="video/webm">
-                <source src="/brand/memberbook-ad.mp4" type="video/mp4">
+                <source src="/brand/memberbook-cartoon.webm" type="video/webm">
+                <source src="/brand/memberbook-cartoon.mp4" type="video/mp4">
               </video>
             </figure>
-            <p class="demo-caption">The 1-minute story. Tap the speaker for sound.</p>
+            <p class="demo-caption">A 22-second story in Hindi. Tap the speaker for sound.</p>
           </div>
         </div>
       </div>
@@ -306,7 +306,7 @@ useSeoMeta({
   ogImage: `${appUrl}/og-image.png`,
   ogUrl: appUrl,
   ogType: "website",
-  ogVideo: `${appUrl}/brand/memberbook-ad.mp4`,
+  ogVideo: `${appUrl}/brand/memberbook-cartoon.mp4`,
   twitterCard: "summary_large_image",
   twitterTitle: seoTitle,
   twitterDescription: seoDescription,
@@ -334,13 +334,12 @@ useHead({
       innerHTML: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "VideoObject",
-        "name": "MemberBook: you run the place, we collect the fees",
-        "description": "A one-minute look at the monthly fee chase in gyms, libraries and coaching centres, and how MemberBook loads your register and collects fees with WhatsApp reminders and UPI pay links.",
-        "thumbnailUrl": `${appUrl}/brand/memberbook-ad-poster.webp`,
-        "contentUrl": `${appUrl}/brand/memberbook-ad.mp4`,
-        "embedUrl": "https://www.youtube.com/embed/ULTf4xvi1yI",
-        "uploadDate": "2026-11-12",
-        "duration": "PT58S",
+        "name": "MemberBook: stop chasing fees",
+        "description": "A 22-second cartoon in Hindi with English captions: chasing members for fees every month, and how MemberBook shows who owes, sends WhatsApp reminders with UPI pay links and keeps library seats in one place.",
+        "thumbnailUrl": `${appUrl}/brand/memberbook-cartoon-poster.webp`,
+        "contentUrl": `${appUrl}/brand/memberbook-cartoon.mp4`,
+        "uploadDate": "2026-12-18",
+        "duration": "PT22S",
       }),
     },
     {
