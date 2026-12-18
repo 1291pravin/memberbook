@@ -94,6 +94,8 @@ html,body{background:#000;overflow:hidden}
 #capbox{background:rgba(9,17,20,.86);border-radius:28px;padding:18px 36px 22px;text-align:center;max-width:960px;opacity:0;font-weight:800;font-size:58px;line-height:1.25;color:#fff;letter-spacing:-0.01em}
 #capbox em{font-style:normal;color:var(--yellow)}
 
+.shotimg{position:absolute;left:0;right:0;top:0;width:100%;display:block}
+.screen.real{background:#fff}
 /* ---- cartoon style ("style":"cartoon"): light mint grid, flat characters, speech bubbles ---- */
 #bgToon{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 30%,#FFFFFF 0%,#F1F8F5 55%,#E2F0EA 100%)}
 #bgToon:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(15,118,110,.06) 2px,transparent 2px),linear-gradient(90deg,rgba(15,118,110,.06) 2px,transparent 2px);background-size:72px 72px}
@@ -138,7 +140,7 @@ const LOGO_W='<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30
 const BIZ=SPEC.biz||'Your Business';
 const EMO={gym:'🏋️',library:'📚',coaching:'🎓',tuition:'🎓'}[SPEC.vertical]||'🧾';
 const ILLU='<div class="illu">Illustration · sample names</div>';
-const LIGHT={reminder:1,paid:1,app:1,cards:1};
+const LIGHT={reminder:1,paid:1,app:1,cards:1,screen:1};
 
 
 // ---- cartoon characters: flat SVG people built from a few parts ----
@@ -181,6 +183,7 @@ function toon(o){
 const SET=`<div class="counter"></div><div class="plant emoji" style="left:90px">🪴</div>`;
 
 const R={
+ screen:s=>`<div class="phone pop"><div class="screen real"><img class="shotimg" src="${s.screenImg||''}"></div></div>${s.tag?`<div class="tag ${s.tagCo?'co':''} pop" style="left:40px;top:1080px">${esc(s.tag)}</div>`:''}<div class="illu">Real app · sample data</div>`,
  story:s=>{const P=s.people||[];const pos=P.length>1?[150,600]:[375];
    return `${s.title?`<div class="center pop hook" style="top:250px;font-size:100px">${rich(s.title)}</div>`:''}${s.badge?`<div class="badge pop" style="left:50%;top:${s.title?470:300}px;transform:translateX(-50%)">${s.stars?"<b>★★★★★</b> ":""}${esc(s.badge)}</div>`:''}${s.set===false?'':SET}`+
    P.map((p,i)=>`<div class="fig pop" style="left:${p.x??pos[i]}px;top:${p.top??620}px" data-at="${p.at??''}">${toon(p)}</div>`).join('')+
@@ -194,10 +197,10 @@ const R={
  app:s=>`<div class="phone pop"><div class="screen"><div class="notch"></div><div class="chathead teal"><div class="av" style="color:var(--teal)">${esc(BIZ[0])}</div><div><b>${esc(BIZ)}</b><span>${esc(s.subtitle||'Fees due')}</span></div></div><div class="mlist">${s.title?`<div class="ttl">${esc(s.title)}</div>`:''}${(s.items||[]).map(it=>{const ini=it.name.split(' ').map(w=>w[0]).join('').slice(0,2);return `<div class="mcard pop"><div class="ini">${esc(ini)}</div><div><b>${esc(it.name)}</b><span>${esc(it.sub||'')}</span></div><div class="bd ${it.tone||''}">${esc(it.badge||'')}</div></div>`}).join('')}</div></div></div>${s.tag?`<div class="tag co pop" style="left:40px;top:1080px">${esc(s.tag)}</div>`:''}${ILLU}`,
  cards:s=>`${(s.items||[]).map((it,i)=>`<div class="card2 pop" style="top:${300+i*270}px"><div class="ib emoji">${it.emoji||'✅'}</div><div><b>${esc(it.title)}</b><span>${esc(it.sub||'')}</span></div></div>`).join('')}`,
  brand:s=>`<div class="wipe"></div><div class="center pop big" style="top:420px">${rich(s.text||'')}</div><div class="logo pop" style="top:860px">${LOGO_W}<div class="wordmark">memberbook</div></div>`,
- cta:s=>`<div class="wipe"></div><div class="logo pop" style="top:360px">${LOGO_W}<div class="wordmark">memberbook</div></div><div class="center pop big" style="top:640px;font-size:96px">${rich(s.text||'Start *free* today')}</div><div class="center pop" style="top:1010px"><span class="urlpill">${esc((s.url||'memberbook.in/{v}/{p}').replace('{v}',VAR).replace('{p}',SPEC.page||''))}</span></div><div class="center pop" style="top:1190px;font-size:54px;font-weight:700;color:#fff">${VAR==='yt'?'Tap <b style="color:var(--yellow)">@MemberBook</b> for the link':(SPEC.comment?`Comment <b style="color:var(--yellow)">${esc(SPEC.comment)}</b>, we'll DM you the link`:'Tap the link in our <b style="color:var(--yellow)">bio</b>')}</div>`,
+ cta:s=>`<div class="wipe"></div><div class="logo pop" style="top:360px">${LOGO_W}<div class="wordmark">memberbook</div></div><div class="center pop big" style="top:640px;font-size:96px">${rich(s.text||'Start *free* today')}</div><div class="center pop" style="top:1010px"><span class="urlpill">${esc((s.url||'memberbook.in/{v}/{p}').replace('{v}',VAR).replace('{p}',SPEC.page||''))}</span></div><div class="center pop" style="top:1190px;font-size:54px;font-weight:700;color:#fff">${SPEC.ctaNote?esc(SPEC.ctaNote):VAR==='yt'?'Tap <b style="color:var(--yellow)">@MemberBook</b> for the link':(SPEC.comment?`Comment <b style="color:var(--yellow)">${esc(SPEC.comment)}</b>, we'll DM you the link`:'Tap the link in our <b style="color:var(--yellow)">bio</b>')}</div>`,
 };
 
-if(TOON){document.getElementById('stage').classList.add('toon');Object.assign(LIGHT,{hook:1,big:1,chat:1,register:1,story:1});}
+if(TOON){document.getElementById('stage').classList.add('toon');Object.assign(LIGHT,{hook:1,big:1,chat:1,register:1,story:1,screen:1});}
 const box=document.getElementById('scenes');
 SPEC.scenes.forEach((s,i)=>{const d=document.createElement('div');const bg=s.bgImg&&!LIGHT[s.type];d.className='scene'+(LIGHT[s.type]?' lt':'')+(bg?' hasbg':'');d.id='s'+i;d.innerHTML=(bg?`<div class="bgimg" style="background-image:url(${s.bgImg})"></div><div class="shade"></div>`:'')+(R[s.type]||R.big)(s);box.appendChild(d);});
 const tl=gsap.timeline({paused:true,defaults:{ease:'power3.out',duration:.55}});
@@ -208,6 +211,7 @@ SPEC.scenes.forEach((s,i)=>{
   if(wantLight!==light){tl.to(TOON?'#bgToon':'#bgCream',{opacity:wantLight?1:0,duration:.35},st);light=wantLight;}
   tl.to(el,{opacity:1,duration:.25},st);
   const img=el.querySelector('.bgimg'); if(img){const nx=TM.scenes[i+1];const end=nx?nx.start:TM.total;const z=i%2?[1.14,1.02]:[1.02,1.14];tl.fromTo(img,{scale:z[0],x:i%2?-20:20},{scale:z[1],x:i%2?20:-20,duration:Math.max(.5,end-st),ease:'none'},st);}
+  const shot=el.querySelector('.shotimg'); if(shot&&s.scroll){const nx=TM.scenes[i+1];const end=nx?nx.start:TM.total;tl.fromTo(shot,{y:0},{y:-s.scroll,duration:Math.max(.5,end-st-1.2),ease:'sine.inOut'},st+0.9);}
   const wipe=el.querySelector('.wipe'); if(wipe) tl.fromTo(wipe,{scale:0},{scale:26,duration:.7,ease:'power2.in'},st);
   const pops=[...el.querySelectorAll('.pop')];
   const span=Math.max(0.6,(T.end-T.start)*0.55);

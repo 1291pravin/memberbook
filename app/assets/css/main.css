@@ -710,6 +710,8 @@ html.admin-dark, html.admin-dark body { background: #0B0F14; }
 
 /* Homepage: demo video, compact steps, free + add-ons pricing */
 .demo-frame video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--paper-2); }
+.demo-frame--portrait { aspect-ratio: 9 / 16; width: min(100%, 360px); margin: 0 auto; }
+@media (max-width: 880px) { .demo-frame--portrait { width: min(78vw, 320px); } }
 .demo-caption { margin: 12px 0 0; font-size: 13px; color: var(--ink-2); text-align: center; }
 .workflow-grid--compact .workflow-card { min-height: 0; }
 .audience-line { margin: 32px 0 0; font-size: 15px; color: var(--ink-2); }

@@ -51,6 +51,16 @@ def assets(work):
 STYLE = ('Photorealistic vertical photo, India, {x}, natural candid moment, cinematic warm light, '
          'shallow depth of field, no text, no letters, no logos, no watermark')
 
+def screens(spec, spec_path, work):
+    """Scenes with "screen": "<file next to episode.json>" show a real app screenshot inside the phone."""
+    d = os.path.dirname(os.path.abspath(spec_path))
+    for i, s in enumerate(spec['scenes']):
+        if s.get('screen'):
+            os.makedirs(f'{work}/screens', exist_ok=True)
+            ext = os.path.splitext(s['screen'])[1]
+            shutil.copy(os.path.join(d, s['screen']), f'{work}/screens/s{i:02d}{ext}')
+            s['screenImg'] = f'screens/s{i:02d}{ext}'
+
 def backgrounds(spec, spec_path, work):
     """Scenes with "bg": "<what to show>" get a Workers AI image (cached next to episode.json in bg/)."""
     need = [(i, s) for i, s in enumerate(spec['scenes']) if s.get('bg')]
@@ -197,6 +207,7 @@ def main():
     spec = json.load(open(spec_path))
     work = os.path.join(out, 'work'); os.makedirs(work, exist_ok=True)
     assets(work)
+    screens(spec, spec_path, work)
     backgrounds(spec, spec_path, work)
     json.dump(spec, open(f'{work}/spec.json', 'w'), ensure_ascii=False)
     if not os.path.exists(f'{work}/timing.json') or '--revoice' in sys.argv:
