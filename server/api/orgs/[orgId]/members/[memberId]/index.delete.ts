@@ -33,6 +33,20 @@ export default defineEventHandler(async (event) => {
       eq(schema.payments.memberId, memberId),
       eq(schema.payments.orgId, access.orgId),
     )),
+    // Pay links and reminder logs point at the member and their fee periods.
+    db.delete(schema.payLinkEvents).where(and(
+      eq(schema.payLinkEvents.orgId, access.orgId),
+      inArray(schema.payLinkEvents.linkId, db.select({ id: schema.paymentLinks.id }).from(schema.paymentLinks)
+        .where(and(eq(schema.paymentLinks.memberId, memberId), eq(schema.paymentLinks.orgId, access.orgId)))),
+    )),
+    db.delete(schema.paymentLinks).where(and(
+      eq(schema.paymentLinks.memberId, memberId),
+      eq(schema.paymentLinks.orgId, access.orgId),
+    )),
+    db.delete(schema.reminderLogs).where(and(
+      eq(schema.reminderLogs.memberId, memberId),
+      eq(schema.reminderLogs.orgId, access.orgId),
+    )),
     db.delete(schema.subscriptionInstalments).where(and(
       eq(schema.subscriptionInstalments.orgId, access.orgId),
       inArray(schema.subscriptionInstalments.subscriptionId, db.select({ id: schema.memberSubscriptions.id }).from(schema.memberSubscriptions)

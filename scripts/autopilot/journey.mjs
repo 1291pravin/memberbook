@@ -242,6 +242,9 @@ try {
     await page.getByText(/\d+ \w+ added/i).first().waitFor();
     check("Names-only import: all 3 added", await page.getByText(/3 \w+ added/i).count() > 0);
     await page.getByRole("button", { name: /^done$/i }).click();
+    // Done navigates on its own; without this wait the next step clicked the members page's Skip mid-navigation.
+    await page.waitForURL(url => !/\/wizard\/members/.test(String(url)), { timeout: 20000 });
+    await page.waitForLoadState("networkidle");
   });
 
   await step("Finish onboarding", async () => {
