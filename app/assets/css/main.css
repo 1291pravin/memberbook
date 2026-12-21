@@ -774,7 +774,7 @@ html.admin-root--night, html.admin-root--night body { background: #0B0F14; }
 .admin-shell.admin-night input::placeholder, .admin-shell.admin-night textarea::placeholder { color: #6B7A90; }
 .admin-shell.admin-night input[type="checkbox"], .admin-shell.admin-night input[type="radio"] { accent-color: var(--admin-accent-solid); }
 .admin-shell.admin-night option { background: var(--admin-raised); color: var(--admin-ink); }
-.admin-shell.admin-night .admin-search-input { background: transparent; }
+.admin-shell.admin-night input.admin-search-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { background: transparent; border: 0; }
 
 /* Secondary buttons: outlined on the dark surface. */
 .admin-shell.admin-night button.bg-slate-100 { background: transparent; box-shadow: inset 0 0 0 1px var(--color-slate-300); color: var(--admin-ink); }
