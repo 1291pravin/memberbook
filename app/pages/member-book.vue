@@ -10,12 +10,8 @@
           A member book (or member register) records every member's name, phone number, plan, joining date, due date and payments. MemberBook is a free digital member book for gyms, libraries and coaching centres in India: send us a photo of your paper register and we type it in for you, then you see every morning who has to pay.
         </p>
         <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-          <NuxtLink to="/register" @click="trackCtaClick('member_book_start_free')">
-            <AppButton size="lg">Start Free</AppButton>
-          </NuxtLink>
-          <NuxtLink to="/tools/gym-membership-revenue-calculator">
-            <AppButton size="lg" variant="secondary">Try Revenue Calculator</AppButton>
-          </NuxtLink>
+          <NuxtLink to="/register" class="btn btn-accent" @click="trackCtaClick('member_book_start_free')">Start Free</NuxtLink>
+          <NuxtLink to="/tools/gym-membership-revenue-calculator" class="btn btn-light">Try Revenue Calculator</NuxtLink>
         </div>
       </div>
     </section>

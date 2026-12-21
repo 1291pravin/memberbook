@@ -84,6 +84,32 @@
       </div>
     </section>
 
+    <!-- ───────────────────── See the app ───────────────────── -->
+    <section id="see-it" class="section" style="background: var(--paper-2);">
+      <div class="wrap" data-scroll-reveal>
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">What it looks like</span>
+            <h2 style="margin-top: 16px;">From "who owes me?" to <em>paid, in three taps.</em></h2>
+          </div>
+          <p>This is what you and your members see. No app for them to install: the reminder comes on WhatsApp and they pay your UPI ID.</p>
+        </div>
+        <div style="margin-top: 44px;">
+          <AppScreens kind="gym" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────── Trust ───────────────────── -->
+    <section id="trust" class="section" style="background: var(--paper);">
+      <div class="wrap" data-scroll-reveal>
+        <TrustPromise />
+        <div class="hero-ctas" style="margin-top: 30px;">
+          <NuxtLink to="/register" class="btn btn-accent" @click="trackCtaClick('home_trust_try_first')">Look around first, free</NuxtLink>
+        </div>
+      </div>
+    </section>
+
     <!-- ───────────────────── Pricing ───────────────────── -->
     <section id="pricing" class="section" style="background: var(--paper-2);">
       <div class="wrap" data-scroll-reveal>
@@ -151,8 +177,8 @@
             <span class="eyebrow">Questions</span>
             <h2 style="margin-top: 16px;">Before you <em>send your register.</em></h2>
           </div>
-          <p v-if="whatsappDisplay">Something else? Message us on WhatsApp at {{ whatsappDisplay }}. A person replies.</p>
-          <p v-else-if="email">Something else? Email <a :href="`mailto:${email}`">{{ email }}</a>. A person replies.</p>
+          <p v-if="whatsappDisplay">Something else? Message us on WhatsApp at {{ whatsappDisplay }} and we'll answer there.</p>
+          <p v-else-if="email">Something else? Email <a :href="`mailto:${email}`">{{ email }}</a> and we'll answer.</p>
         </div>
         <div class="faq-list">
           <div v-for="f in faqs" :key="f.question" class="faq-item">
@@ -291,7 +317,7 @@ const faqs: { question: string; answer: string }[] = [
   { question: "Can payments mark themselves as paid?", answer: "When a member pays your UPI ID from the reminder, the bank doesn't tell us, so the member taps \"I've paid\" and you confirm in one tap. If you connect your own Razorpay account (free), payments made through it mark themselves paid and renew the member on their own." },
   { question: "How long does setup take?", answer: "Usually one working day after we get your register. You get a login, check everything, and tell us anything to fix." },
   { question: "Do my members need to install anything?", answer: "No. They get WhatsApp messages and pay by UPI. The app is for you and your staff, on any phone or computer." },
-  { question: "Is my data safe?", answer: "Only you and the staff you add can see it. We never share or sell your members' numbers, and you can export everything to Excel any time." },
+  { question: "Is my data safe?", answer: "Only you and the staff you add can see it. We never share or sell your members' numbers, you can export your members and payments to Excel any time, and if you leave we delete your business within 30 days of your request." },
 ];
 
 /* ── SEO ────────────────────────────────────────────────────────────── */

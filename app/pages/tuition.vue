@@ -11,14 +11,26 @@
           Send us your student register or Excel sheet. We load every student, batch and fee date into MemberBook for free, and set up WhatsApp fee reminders to parents with your UPI ID.
         </p>
         <div class="mt-8 flex flex-wrap gap-3 justify-center">
-          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener">
-            <AppButton size="lg">Send us your register</AppButton>
-          </a>
-          <NuxtLink to="/register">
-            <AppButton size="lg" variant="secondary">Set it up myself</AppButton>
-          </NuxtLink>
+          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" class="btn btn-accent">Send us your register</a>
+          <NuxtLink to="/register" class="btn btn-light">Set it up myself</NuxtLink>
         </div>
         <p class="mt-4 text-sm text-slate-600">Free forever, with free setup. We load your students, batches and fee dates for you.</p>
+      </div>
+    </section>
+
+    <!-- What it looks like -->
+    <section class="section" style="background: var(--paper-2); padding: clamp(48px, 6vw, 88px) 0;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">What it looks like</span>
+            <h2 style="margin-top: 16px;">See who owes you. <em>Remind. Get paid.</em></h2>
+          </div>
+          <p>This is what you and the parents see. Nobody installs an app: the reminder comes on WhatsApp and they pay your UPI ID.</p>
+        </div>
+        <div style="margin-top: 40px;">
+          <AppScreens kind="tuition" />
+        </div>
       </div>
     </section>
 
@@ -86,6 +98,13 @@
 
     <LocalCityLinks kind="coaching" />
 
+    <!-- Trust -->
+    <section class="section" style="background: var(--paper); padding: clamp(48px, 6vw, 88px) 0;">
+      <div class="wrap">
+        <TrustPromise />
+      </div>
+    </section>
+
     <!-- CTA -->
     <section class="py-16 px-4 text-center bg-slate-800 text-white">
       <div class="max-w-xl mx-auto">
@@ -93,9 +112,7 @@
         <p class="text-lg text-slate-400 mb-8">
           Free forever, and we load your students, batches and fee dates for you.
         </p>
-        <NuxtLink to="/register">
-          <AppButton size="lg" class="bg-white text-slate-800 hover:bg-slate-100">Start free</AppButton>
-        </NuxtLink>
+        <NuxtLink to="/register" class="btn btn-light">Start free</NuxtLink>
       </div>
     </section>
   </div>

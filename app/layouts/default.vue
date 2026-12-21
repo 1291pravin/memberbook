@@ -20,6 +20,7 @@
           <NuxtLink to="/#pricing">Pricing</NuxtLink>
           <NuxtLink to="/guides">Guides</NuxtLink>
           <NuxtLink to="/tools">Tools</NuxtLink>
+          <NuxtLink to="/about">About us</NuxtLink>
           <NuxtLink to="/contact">Contact</NuxtLink>
         </nav>
 
@@ -44,7 +45,7 @@
             <NuxtLink to="/dashboard" class="btn btn-ghost btn-sm">Dashboard</NuxtLink>
           </template>
           <template v-else>
-            <NuxtLink to="/login" class="btn btn-ghost btn-sm">Log in</NuxtLink>
+            <NuxtLink to="/register" class="btn btn-accent btn-sm" @click="trackCtaClick('mobile_header_start_free')">Start free</NuxtLink>
           </template>
           <button
             class="row-action"
@@ -67,7 +68,7 @@
         leave-from-class="opacity-100 translate-y-0"
         leave-to-class="opacity-0 -translate-y-2"
       >
-        <div v-if="mobileMenuOpen" class="md:hidden" style="border-top: 1px solid var(--border); background: var(--paper);">
+        <div v-if="mobileMenuOpen" class="lg:hidden" style="border-top: 1px solid var(--border); background: var(--paper);">
           <div class="wrap" style="padding-top: 14px; padding-bottom: 16px; display: flex; flex-direction: column; gap: 4px;">
             <NuxtLink class="mb-mobile-link" to="/features" @click="mobileMenuOpen = false">Features</NuxtLink>
             <NuxtLink class="mb-mobile-link" to="/#pricing" @click="mobileMenuOpen = false">Pricing</NuxtLink>
@@ -79,6 +80,8 @@
               <button class="mb-mobile-link" style="text-align: left;" @click="mobileMenuOpen = false; logout()">Log out</button>
             </template>
             <template v-else>
+              <NuxtLink class="mb-mobile-link" to="/about" @click="mobileMenuOpen = false">About us</NuxtLink>
+              <NuxtLink class="mb-mobile-link" to="/login" @click="mobileMenuOpen = false">Log in</NuxtLink>
               <NuxtLink to="/register" class="btn btn-accent btn-sm" style="margin-top: 8px; align-self: flex-start;" @click="mobileMenuOpen = false; trackCtaClick('mobile_nav_get_started')">Start free</NuxtLink>
             </template>
           </div>

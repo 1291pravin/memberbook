@@ -16,12 +16,8 @@
           MemberBook is free. Send us your register and we load every {{ singular }}, plan and due date for you. Then you see each morning who has to pay, and each {{ singular }} gets a WhatsApp reminder with a UPI pay link.
         </p>
         <div class="mt-7 flex flex-col sm:flex-row gap-3">
-          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" class="sm:w-auto">
-            <AppButton size="lg" class="w-full">Send us your register</AppButton>
-          </a>
-          <NuxtLink to="/register" class="sm:w-auto">
-            <AppButton size="lg" variant="secondary" class="w-full">Sign up free</AppButton>
-          </NuxtLink>
+          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" class="btn btn-accent w-full sm:w-auto">Send us your register</a>
+          <NuxtLink to="/register" class="btn btn-light w-full sm:w-auto">Sign up free</NuxtLink>
         </div>
         <p class="mt-3 text-sm text-slate-600">Free app, free setup. No card needed.</p>
       </div>
@@ -68,12 +64,8 @@
         <h2 class="text-2xl font-bold">Let us set up your {{ info.place }}, free</h2>
         <p class="mt-2 text-primary-50">Send a photo of your register on WhatsApp. We load it, usually within a working day.</p>
         <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener">
-            <AppButton size="lg" class="w-full bg-white !text-primary-800 hover:bg-primary-50">Send us your register</AppButton>
-          </a>
-          <NuxtLink to="/register">
-            <AppButton size="lg" variant="secondary" class="w-full">Sign up free</AppButton>
-          </NuxtLink>
+          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" class="btn btn-light w-full">Send us your register</a>
+          <NuxtLink to="/register" class="btn btn-light w-full">Sign up free</NuxtLink>
         </div>
       </div>
     </section>

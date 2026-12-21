@@ -11,12 +11,24 @@
           Send us photos of your gym register or your Excel sheet. We load every member, plan and due date into MemberBook for free, and set up WhatsApp renewal reminders so fees come in on time.
         </p>
         <div class="mt-8 flex flex-wrap gap-3 justify-center">
-          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener">
-            <AppButton size="lg">Send us your register</AppButton>
-          </a>
-          <NuxtLink to="/register">
-            <AppButton size="lg" variant="secondary">Set it up myself</AppButton>
-          </NuxtLink>
+          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" class="btn btn-accent">Send us your register</a>
+          <NuxtLink to="/register" class="btn btn-light">Set it up myself</NuxtLink>
+        </div>
+      </div>
+    </section>
+
+    <!-- What it looks like -->
+    <section class="section" style="background: var(--paper-2); padding: clamp(48px, 6vw, 88px) 0;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">What it looks like</span>
+            <h2 style="margin-top: 16px;">See who owes you. <em>Remind. Get paid.</em></h2>
+          </div>
+          <p>This is what you and your members see. Members need no app: the reminder comes on WhatsApp and they pay your UPI ID.</p>
+        </div>
+        <div style="margin-top: 40px;">
+          <AppScreens kind="gym" />
         </div>
       </div>
     </section>
@@ -111,6 +123,13 @@
 
     <LocalCityLinks kind="gym" />
 
+    <!-- Trust -->
+    <section class="section" style="background: var(--paper); padding: clamp(48px, 6vw, 88px) 0;">
+      <div class="wrap">
+        <TrustPromise />
+      </div>
+    </section>
+
     <!-- CTA -->
     <section class="py-16 px-4 text-center bg-slate-800 text-white">
       <div class="max-w-xl mx-auto">
@@ -118,9 +137,7 @@
         <p class="text-lg text-slate-300 mb-8">
           Send us your register on WhatsApp today. MemberBook and setup are both free.
         </p>
-        <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener">
-          <AppButton size="lg" class="bg-white text-slate-800 hover:bg-slate-100">Send us your register</AppButton>
-        </a>
+        <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" class="btn btn-light">Send us your register</a>
       </div>
     </section>
   </div>

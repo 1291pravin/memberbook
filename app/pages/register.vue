@@ -88,6 +88,12 @@
           >Sign in</NuxtLink
         >
       </p>
+
+      <ul class="mt-6 space-y-2 border-t border-slate-200 pt-5 text-sm text-slate-600">
+        <li class="flex gap-2"><span aria-hidden="true" class="text-primary-600">&#10003;</span> Free forever. No card, no limit on members.</li>
+        <li class="flex gap-2"><span aria-hidden="true" class="text-primary-600">&#10003;</span> Look around and send yourself a sample reminder before adding anyone real.</li>
+        <li class="flex gap-2"><span aria-hidden="true" class="text-primary-600">&#10003;</span> Only you and your staff see your members. Export or delete any time. <NuxtLink to="/privacy" class="font-medium text-primary-700 underline underline-offset-2">Privacy</NuxtLink></li>
+      </ul>
       </div>
     </div>
   </div>

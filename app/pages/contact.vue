@@ -76,9 +76,7 @@
               <p class="mt-3 text-sm text-primary-100">
                 Sign up and look around, or send us your register and we load your members for you, usually within a working day.
               </p>
-              <NuxtLink to="/register" class="mt-5 inline-flex" @click="trackCtaClick('contact_start_free')">
-                <AppButton size="md" variant="secondary">Start free</AppButton>
-              </NuxtLink>
+              <NuxtLink to="/register" class="btn btn-light mt-5 inline-flex" @click="trackCtaClick('contact_start_free')">Start free</NuxtLink>
             </div>
           </aside>
         </div>

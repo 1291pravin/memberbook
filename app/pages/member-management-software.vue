@@ -19,12 +19,8 @@
           You don't have to type anything in. Send us a photo of your register or your Excel sheet, and we load every member for you, free.
         </p>
         <div class="mt-7 flex flex-col sm:flex-row gap-3">
-          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" class="sm:w-auto" @click="trackCtaClick('mms_send_register')">
-            <AppButton size="lg" class="w-full">Send us your register</AppButton>
-          </a>
-          <NuxtLink to="/register" class="sm:w-auto" @click="trackCtaClick('mms_start_free')">
-            <AppButton size="lg" variant="secondary" class="w-full">Start free</AppButton>
-          </NuxtLink>
+          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" class="btn btn-accent w-full sm:w-auto" @click="trackCtaClick('mms_send_register')">Send us your register</a>
+          <NuxtLink to="/register" class="btn btn-light w-full sm:w-auto" @click="trackCtaClick('mms_start_free')">Start free</NuxtLink>
         </div>
         <p class="mt-3 text-sm text-slate-600">Free forever, setup included. No card, no contract.</p>
       </div>
@@ -40,6 +36,22 @@
         <p class="mt-3 text-slate-700 leading-relaxed">
           Most tools you find for this term are built for large clubs, associations and churches in the US or Europe, priced in dollars and full of features a 100-member gym or a 60-seat library never uses. MemberBook is built for the Indian way of working: monthly fees in rupees, payment by UPI or cash, and reminders on WhatsApp, not email.
         </p>
+      </div>
+    </section>
+
+    <!-- What it looks like -->
+    <section class="section" style="background: var(--paper-2); padding: clamp(48px, 6vw, 88px) 0;">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">What it looks like</span>
+            <h2 style="margin-top: 16px;">What member management software <em>looks like here.</em></h2>
+          </div>
+          <p>This is what you and your members see in MemberBook. Members need no app: the reminder comes on WhatsApp and they pay your UPI ID.</p>
+        </div>
+        <div style="margin-top: 40px;">
+          <AppScreens kind="gym" />
+        </div>
       </div>
     </section>
 
@@ -167,6 +179,13 @@
       </div>
     </section>
 
+    <!-- Trust -->
+    <section class="section" style="background: var(--paper); padding: clamp(48px, 6vw, 88px) 0;">
+      <div class="wrap">
+        <TrustPromise />
+      </div>
+    </section>
+
     <!-- FAQ -->
     <section class="px-4 py-12 bg-slate-50">
       <div class="max-w-3xl mx-auto">
@@ -225,12 +244,8 @@
         <h2 class="text-2xl font-bold">Move your members off paper this week</h2>
         <p class="mt-2 text-primary-50">Send a photo of your register on WhatsApp. We load it, usually within a working day.</p>
         <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" @click="trackCtaClick('mms_send_register_bottom')">
-            <AppButton size="lg" class="w-full bg-white !text-primary-800 hover:bg-primary-50">Send us your register</AppButton>
-          </a>
-          <NuxtLink to="/register" @click="trackCtaClick('mms_start_free_bottom')">
-            <AppButton size="lg" variant="secondary" class="w-full">Start free</AppButton>
-          </NuxtLink>
+          <a :href="setupLink" :target="setupLink.startsWith('http') ? '_blank' : undefined" rel="noopener" class="btn btn-light w-full" @click="trackCtaClick('mms_send_register_bottom')">Send us your register</a>
+          <NuxtLink to="/register" class="btn btn-light w-full" @click="trackCtaClick('mms_start_free_bottom')">Start free</NuxtLink>
         </div>
       </div>
     </section>
