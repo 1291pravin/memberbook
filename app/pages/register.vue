@@ -57,7 +57,7 @@
       <a
         href="/auth/google"
         class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-        @click="trackFunnelStep('registration_submit', { method: 'google' })"
+        @click="rememberRedirect(); trackFunnelStep('registration_submit', { method: 'google' })"
       >
         <svg class="w-5 h-5" viewBox="0 0 24 24">
           <path
@@ -126,6 +126,14 @@ onMounted(() => {
     redirect: typeof route.query.redirect === "string" ? route.query.redirect : undefined,
   });
 });
+
+// Google sign-in leaves the site, so keep the page to return to (such as an
+// invite link) in a short cookie, as the login page does.
+const afterLogin = useCookie<string | null>("mb_after_login", { maxAge: 600, sameSite: "lax", path: "/" });
+function rememberRedirect() {
+  const redirect = route.query.redirect as string;
+  if (redirect && redirect.startsWith("/") && !redirect.startsWith("//")) afterLogin.value = redirect;
+}
 
 async function handleRegister() {
   error.value = "";

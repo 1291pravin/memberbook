@@ -66,7 +66,10 @@ export default defineOAuthGoogleEventHandler({
     // Back to the page that sent them to log in (set by the login page, 10 minutes).
     const after = getCookie(event, "mb_after_login");
     if (after) deleteCookie(event, "mb_after_login", { path: "/" });
-    const back = after && /^\/(?!\/)[^\\\s]*$/.test(after) && currentOrg && orgs.length === 1 ? after : null;
+    const safe = Boolean(after && /^\/(?!\/)[^\\\s]*$/.test(after));
+    // An invite link (/invite/<token>) must win even for a brand-new user with
+    // no business yet, or a business we set up for them never reaches them.
+    const back = safe && (after!.startsWith("/invite/") || (currentOrg && orgs.length === 1)) ? after : null;
     const destination = back ?? (orgs.length > 1
       ? "/outlets"
       : currentOrg ? "/dashboard" : isNewUser ? "/onboarding?signup=google" : "/onboarding");
