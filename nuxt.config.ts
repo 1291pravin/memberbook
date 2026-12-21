@@ -152,7 +152,8 @@ export default defineNuxtConfig({
       // reminders when the 09:00 run hit its send budget (server/utils/reminder-run.ts). One cron string: the Workers
       // Free plan allows 5 crons per account.
       // Also onboarding:nudge: one WhatsApp setup-help message to new owners who asked for it and stopped (server/tasks/onboarding/nudge.ts).
-      "*/10 * * * *": ["inbox:check", "ai:wake", "outreach:send", "reminders:continue", "onboarding:nudge"],
+      // And owners:checkin: once an hour, one check-in email to an owner who stopped using the app 8-21 days ago (server/utils/owner-checkin.ts).
+      "*/10 * * * *": ["inbox:check", "ai:wake", "outreach:send", "reminders:continue", "onboarding:nudge", "owners:checkin"],
     },
   },
   hub: {
