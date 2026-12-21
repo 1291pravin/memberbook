@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import type { OrgContact } from "./admin-contact";
 
 /**
  * What the admin should look at today: a to-do list built from every queue
@@ -47,8 +48,13 @@ type Raw = Record<string, unknown>;
 const UPLOAD_STUCK_HOURS = 2;
 
 export async function getAdminToday() {
-  const businesses = await getBusinessRows();
+  const [businesses, contacts] = await Promise.all([getBusinessRows(), getOrgContacts()]);
   const real = businesses.filter(b => !b.isTest);
+  // Customers only: Pravin's own test businesses (his Gmail and +aliases) never need him.
+  const customers = real.filter(b => b.heldBySetup || !isTeamEmail(b.ownerEmail));
+  /** Items we already acted on: we wrote and got no answer. Kept out of the list, shown on request. */
+  const closed: TodoItem[] = [];
+  const noAnswer = (c: OrgContact) => `We wrote by ${c.lastOutVia} on ${shortDay(c.lastOut!)} and got no answer.`;
   const byId = new Map(businesses.map(b => [b.id, b]));
   const today = todayIST();
   const since7 = dateIST(-6);
@@ -116,12 +122,17 @@ export async function getAdminToday() {
     });
   }
 
-  for (const b of real.filter(b => b.setupHelpAskedAt && !b.setupHelpHandledAt)) {
-    todos.push({
+  for (const b of customers.filter(b => b.setupHelpAskedAt && !b.setupHelpHandledAt)) {
+    // Past the automatic WhatsApp nudge window (48 h), we wrote after they asked, no reply.
+    const askedOver48h = Date.now() - new Date(b.setupHelpAskedAt!).getTime() > 48 * 3600000;
+    const waiting = askedOver48h ? wroteWithoutAnswer(contacts.get(b.id), b.setupHelpAskedAt, SETUP_HELP_NO_ANSWER_DAYS) : null;
+    (waiting ? closed : todos).push({
       kind: "setup_help",
       priority: 90,
       title: `${b.name} wants help setting up`,
-      detail: `${b.ownerName || "The owner"} ticked "contact me on WhatsApp"${b.ownerWhatsapp ? ` · ${b.ownerWhatsapp}` : ""}`,
+      detail: waiting
+        ? noAnswer(waiting)
+        : `${b.ownerName || "The owner"} ticked "contact me on WhatsApp"${b.ownerWhatsapp ? ` · ${b.ownerWhatsapp}` : ""}`,
       at: b.setupHelpAskedAt,
       orgId: b.id,
       link: `/admin/businesses/${b.id}`,
@@ -168,7 +179,7 @@ export async function getAdminToday() {
     });
   }
 
-  for (const b of real.filter(b => b.claimsWaiting > 0)) {
+  for (const b of customers.filter(b => b.claimsWaiting > 0)) {
     todos.push({
       kind: "claims",
       priority: 60,
@@ -180,12 +191,17 @@ export async function getAdminToday() {
     });
   }
 
-  for (const b of real.filter(b => b.health === "slipping" && b.stage !== "lost")) {
-    todos.push({
+  for (const b of customers.filter(b => b.health === "slipping" && b.stage !== "lost")) {
+    // We wrote around or after their last visit and they never answered: nothing more to do by hand.
+    const since = b.lastActiveAt ? new Date(new Date(b.lastActiveAt).getTime() - 2 * 86400000).toISOString() : null;
+    const waiting = wroteWithoutAnswer(contacts.get(b.id), since, NO_ANSWER_DAYS);
+    (waiting ? closed : todos).push({
       kind: "slipping",
       priority: 50,
       title: `${b.name} has gone quiet`,
-      detail: `${b.realMembers} members, last active ${b.daysSinceActive} days ago. Check in with the owner before they drop off.`,
+      detail: waiting
+        ? `${b.realMembers} members, last active ${b.daysSinceActive} days ago. ${noAnswer(waiting)}`
+        : `${b.realMembers} members, last active ${b.daysSinceActive} days ago. Check in with the owner before they drop off.`,
       at: b.lastActiveAt,
       orgId: b.id,
       link: `/admin/businesses/${b.id}`,
@@ -193,14 +209,18 @@ export async function getAdminToday() {
   }
 
   // New signups (1 to 14 days old) with nothing loaded that nobody has spoken to yet.
-  for (const b of real.filter(b => b.health === "new" && !b.stage && !b.setupHelpAskedAt && !b.lastNoteAt)) {
+  for (const b of customers.filter(b => b.health === "new" && !b.stage && !b.setupHelpAskedAt && !b.lastNoteAt)) {
     const ageHours = hoursAgo(b.createdAt);
     if (ageHours < 12) continue;
-    todos.push({
+    // The automatic welcome email already offers to load their register; only a reply needs us.
+    const welcomed = wroteWithoutAnswer(contacts.get(b.id), b.createdAt, 0);
+    (welcomed ? closed : todos).push({
       kind: "new_signup",
       priority: 40,
       title: `Welcome ${b.name}`,
-      detail: `Signed up ${Math.round(ageHours / 24) || 1} ${Math.round(ageHours / 24) === 1 ? "day" : "days"} ago with no members yet. Offer to load their register for them.`,
+      detail: welcomed
+        ? `Signed up ${Math.round(ageHours / 24) || 1} ${Math.round(ageHours / 24) === 1 ? "day" : "days"} ago, no members yet. Our welcome ${welcomed.lastOutVia === "email" ? "email" : "message"} on ${shortDay(welcomed.lastOut!)} offered to load their register; no answer yet.`
+        : `Signed up ${Math.round(ageHours / 24) || 1} ${Math.round(ageHours / 24) === 1 ? "day" : "days"} ago with no members yet. Offer to load their register for them.`,
       at: b.createdAt,
       orgId: b.id,
       link: `/admin/businesses/${b.id}`,
@@ -248,6 +268,7 @@ export async function getAdminToday() {
   }
 
   todos.sort((a, b) => b.priority - a.priority || String(a.at ?? "").localeCompare(String(b.at ?? "")));
+  closed.sort((a, b) => b.priority - a.priority || String(a.at ?? "").localeCompare(String(b.at ?? "")));
 
   // Feed of the last 48 hours.
   const feed: FeedItem[] = [];
@@ -299,8 +320,13 @@ export async function getAdminToday() {
     },
     counts,
     todos,
+    closed,
     feed: feed.slice(0, 40),
   };
+}
+
+function shortDay(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 }
 
 function hoursAgo(iso: string): number {

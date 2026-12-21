@@ -145,6 +145,34 @@
           >
             {{ showAllTodos ? "Show fewer" : `Show all ${filteredTodos.length}` }}
           </button>
+
+          <!-- Closed automatically: we wrote, they never answered. They come back if they reply. -->
+          <div v-if="data?.closed?.length" class="border-t border-slate-100">
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50 sm:px-5"
+              :aria-expanded="showClosed"
+              @click="showClosed = !showClosed"
+            >
+              <span class="text-slate-600">
+                <span class="font-medium text-slate-800">{{ data.closed.length }} closed automatically</span>
+                · we already wrote and got no answer. They come back if the owner replies.
+              </span>
+              <span class="shrink-0 font-medium text-primary-700">{{ showClosed ? "Hide" : "Show" }}</span>
+            </button>
+            <ul v-if="showClosed" class="divide-y divide-slate-100 border-t border-slate-100">
+              <li v-for="t in data.closed" :key="`closed-${todoKey(t)}`" class="flex gap-3 px-4 py-3 sm:px-5">
+                <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-slate-300" aria-hidden="true" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-baseline gap-x-2">
+                    <NuxtLink :to="t.link" class="font-medium text-slate-800 hover:text-primary-700">{{ t.title }}</NuxtLink>
+                    <span class="text-xs text-slate-600">{{ KIND_META[t.kind].label }}</span>
+                  </div>
+                  <p class="mt-0.5 text-sm text-slate-600">{{ t.detail }}</p>
+                </div>
+              </li>
+            </ul>
+          </div>
         </section>
 
         <!-- Growth -->
@@ -438,6 +466,7 @@ interface TodayData {
   };
   counts: Record<string, number>;
   todos: TodoItem[];
+  closed?: TodoItem[];
   feed: Array<{ at: string; kind: string; text: string; orgId: number | null }>;
 }
 
@@ -625,6 +654,7 @@ function daysLeftLabel(day: string | null) {
 
 const TODO_LIMIT = 6;
 const showAllTodos = ref(false);
+const showClosed = ref(false);
 // Items handled on this page disappear straight away; a refresh confirms.
 const done = ref(new Set<string>());
 function todoKey(t: TodoItem) {

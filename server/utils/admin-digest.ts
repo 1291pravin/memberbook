@@ -52,6 +52,9 @@ export async function buildAdminDigest(appUrl: string) {
   else {
     lines.push("TO DO TODAY", "- Nothing waiting. Inbox, help requests and uploads are all clear.");
   }
+  if (data.closed.length) {
+    lines.push("", `Closed automatically (${data.closed.length}): we wrote and got no answer, so these wait for the owner. They come back if the owner replies.`);
+  }
   lines.push("", `Open the Today page: ${base}/admin/today`, "");
 
   const subject = data.todos.length

@@ -8,6 +8,13 @@ export default defineTask({
     description: "Email the admin a daily summary and to-do list",
   },
   async run({ context }) {
+    // Close setup-help asks we already answered with no reply, so they leave the list first.
+    const autoClosed = await autoCloseSetupHelp().catch((err) => {
+      console.error("[admin:digest] auto-close failed", err);
+      return [] as number[];
+    });
+    if (autoClosed.length) console.log(`[admin:digest] setup help auto-closed: ${autoClosed.join(", ")}`);
+
     const config = useRuntimeConfig();
     const to = String(config.inboxAlertEmail || "");
     const env = (context as { cloudflare?: { env?: Record<string, unknown> } } | undefined)?.cloudflare?.env;
