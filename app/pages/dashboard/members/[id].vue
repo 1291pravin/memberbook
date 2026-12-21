@@ -165,7 +165,7 @@
           </div>
           <div class="mt-1.5 flex flex-wrap items-center gap-1">
             <AppBadge :color="sub.status === 'active' ? 'green' : 'gray'" class="text-xs">
-              {{ sub.status }}
+              {{ ({ active: "Current", expired: "Ended", cancelled: "Cancelled" } as Record<string, string>)[sub.status] ?? sub.status }}
             </AppBadge>
             <AppBadge :color="paymentStatusColor(sub.paymentStatus)" class="text-xs">
               {{ paymentStatusLabel(sub.paymentStatus) }}
@@ -725,6 +725,7 @@ const memberDataReq = useFetch<{ member: MemberDetail; subscriptions: Subscripti
 );
 const { data: memberData, refresh: refreshMember } = memberDataReq;
 const member = computed(() => memberData.value?.member ?? null);
+useHead({ title: () => member.value?.name ? `${member.value.name} - MemberBook` : "Member - MemberBook" });
 const subscriptions = computed(() => memberData.value?.subscriptions ?? []);
 const latestSubscriptionId = computed(() => {
   const subs = subscriptions.value;

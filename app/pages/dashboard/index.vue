@@ -182,6 +182,7 @@ definePageMeta({ layout: "dashboard", middleware: "org-required" });
 
 const { formatCurrency } = useFormatCurrency();
 const { formatDate } = useFormatDate();
+useHead({ title: "Home - MemberBook" });
 const { orgId, currentOrg } = useOrg();
 const t = useTerminology();
 const { getWhatsAppLink } = useWhatsApp();
@@ -291,9 +292,14 @@ function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join("");
 }
 
+// Same rule as Fees due and the reminder text: a renewal's period ends on dueDate,
+// so the fee is due the day after (payDueDate in server/utils/collections.ts).
 function dueText(item: CollectionItem) {
-  if (item.overdue) return item.daysLate === 1 ? "1 day late" : `${item.daysLate} days late`;
-  return `due ${formatDate(item.dueDate)}`;
+  const renewal = item.kind === "renewal";
+  const late = renewal ? item.daysLate - 1 : item.daysLate;
+  if (late > 0) return late === 1 ? "1 day late" : `${late} days late`;
+  if (late === 0) return "due today";
+  return `due ${formatDate(renewal ? addDaysToDateString(item.dueDate.slice(0, 10), 1) : item.dueDate)}`;
 }
 
 const isOwner = computed(() => currentOrg.value?.role === "owner");

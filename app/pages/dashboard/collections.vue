@@ -30,7 +30,10 @@
     </div>
 
     <!-- Automatic reminders: turn on / pay / checking -->
+    <!-- Reminders on (or a bill/limit to act on): status stays on top. Off: the offer
+         goes below the list, so the owner sees who owes them first. -->
     <AutoRemindersCard
+      v-if="data?.settings.autoRemindersEnabled || data?.reminderBill || data?.reminderBlocked"
       :data="data"
       :is-owner="isOwner"
       compact
@@ -151,6 +154,15 @@
         </div>
       </AppCard>
     </div>
+
+    <AutoRemindersCard
+      v-if="data && !data.settings.autoRemindersEnabled && !data.reminderBill && !data.reminderBlocked"
+      :data="data"
+      :is-owner="isOwner"
+      compact
+      @turn-on="openSettings(true)"
+      @pay="showPay = true"
+    />
 
     <!-- Mark paid -->
     <AppModal :open="!!payingItem" title="Mark as paid" size="sm" @close="payingItem = null">

@@ -119,7 +119,9 @@ export function useAdmin() {
         method: "POST",
         body: { email: b.ownerEmail, orgId: b.id },
       });
-      await navigateTo(result.redirectTo || "/dashboard");
+      // Full page load: the session cookie just changed, and a client-side hop still
+    // sees the admin as logged out and bounces to /login.
+    await navigateTo(result.redirectTo || "/dashboard", { external: true });
     }
     finally {
       loggingInId.value = null;

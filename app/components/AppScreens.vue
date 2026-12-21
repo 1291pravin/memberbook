@@ -111,7 +111,7 @@ const KINDS = {
     overdueTotal: "₹2,400",
     soonTotal: "₹4,800",
     rows: [
-      { name: "Rahul Verma", plan: "Monthly", when: "due today", amount: "₹1,200" },
+      { name: "Rahul Verma", plan: "Monthly", when: "2 days late", amount: "₹1,200" },
       { name: "Priya Nair", plan: "Monthly", when: "4 days late", amount: "₹1,200" },
     ],
   },
@@ -127,7 +127,7 @@ const KINDS = {
     overdueTotal: "₹1,600",
     soonTotal: "₹2,400",
     rows: [
-      { name: "Anjali Kumari", plan: "Full day seat", when: "due today", amount: "₹800" },
+      { name: "Anjali Kumari", plan: "Full day seat", when: "2 days late", amount: "₹800" },
       { name: "Rohit Yadav", plan: "Full day seat", when: "6 days late", amount: "₹800" },
     ],
   },
@@ -143,7 +143,7 @@ const KINDS = {
     overdueTotal: "₹3,000",
     soonTotal: "₹4,500",
     rows: [
-      { name: "Aarav Sharma", plan: "Class 10 batch", when: "due today", amount: "₹1,500" },
+      { name: "Aarav Sharma", plan: "Class 10 batch", when: "2 days late", amount: "₹1,500" },
       { name: "Sneha Patil", plan: "Class 10 batch", when: "5 days late", amount: "₹1,500" },
     ],
   },

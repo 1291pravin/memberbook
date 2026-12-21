@@ -585,7 +585,9 @@ async function loginAsOwner(org: AdminOrg) {
       method: "POST",
       body: { email: org.owner_email, orgId: org.id },
     });
-    await navigateTo(result.redirectTo || "/dashboard");
+    // Full page load: the session cookie just changed, and a client-side hop still
+    // sees the admin as logged out and bounces to /login.
+    await navigateTo(result.redirectTo || "/dashboard", { external: true });
   } finally {
     loginOrgId.value = null;
   }
