@@ -11,8 +11,14 @@ export default defineEventHandler(async (event) => {
   // Parse orgId from /api/orgs/{orgId}/...
   const segments = path.split("/");
   const orgIdStr = segments[3];
-  if (!orgIdStr || orgIdStr === "switch") {
+  if (!orgIdStr) {
     return;
+  }
+  // POST /api/orgs/switch is its own route. Any other method used to fall through
+  // to [orgId]/index.get.ts with no access info and crash with a 500.
+  if (orgIdStr === "switch") {
+    if (event.method === "POST" && segments.length === 4) return;
+    throw createError({ statusCode: 405, statusMessage: "Method not allowed" });
   }
 
   // Every other route under /api/orgs/ is /api/orgs/[orgId]/..., and its
