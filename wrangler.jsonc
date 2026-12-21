@@ -3,6 +3,17 @@
   "name": "memberbook",
   "compatibility_date": "2025-07-15",
   "main": ".output/server/index.mjs",
+  // Run the Worker next to the database. D1 memberbook-db-prd lives in Tokyo (APAC
+  // primary, served_by_colo NRT), so from India every query was a ~140 ms round
+  // trip, and a page like Fees due makes about ten of them one after another
+  // (/api/orgs/:id/collections p50 1.3 s, p90 2.3 s, 21 Dec 2026). Placed in Tokyo,
+  // each query takes a few ms and the visitor pays one round trip per request.
+  // Static files (/_nuxt, images, fonts) are still served from the nearest
+  // Cloudflare data center. Cron runs are not placed (Cloudflare docs).
+  // An explicit hint, not "smart": smart placement needs more traffic than we have.
+  "placement": {
+    "region": "aws:ap-northeast-1",
+  },
   "assets": {
     "directory": ".output/public",
   },

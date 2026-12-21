@@ -214,9 +214,7 @@ useHead(() => ({
   ],
   link: [
     { rel: "manifest", href: "/admin.webmanifest", key: "manifest" },
-    { rel: "preconnect", href: "https://fonts.googleapis.com" },
-    { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
-    { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" },
+    // Inter is served from our own domain (app/assets/css/fonts.css), no Google Fonts round trip.
   ],
 }));
 
@@ -263,8 +261,11 @@ function badgeFor(item: AdminNavItem) {
 }
 const moreWaiting = computed(() => shortCount(moreItems.reduce((t, i) => t + countFor(i), 0)));
 
+// When the admin sign-in was last confirmed (middleware/admin.ts); cleared on logout.
+const adminSessionOkAt = useState<number>("admin-session-ok-at", () => 0);
 async function logout() {
   await $fetch("/api/admin/logout", { method: "POST" });
+  adminSessionOkAt.value = 0;
   await navigateTo("/admin");
 }
 </script>

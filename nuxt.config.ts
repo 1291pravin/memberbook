@@ -45,10 +45,11 @@ export default defineNuxtConfig({
         { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
         { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
         { rel: "manifest", href: "/site.webmanifest", key: "manifest" },
-        // Brand fonts: Plus Jakarta Sans (UI and headlines), Instrument Serif (italic accents)
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
-        { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" },
+        // Brand fonts: Plus Jakarta Sans (UI and headlines), Instrument Serif (italic accents).
+        // Served from our own domain (app/assets/css/fonts.css): Google Fonts' stylesheet
+        // held up the first paint by about 0.75 s on a phone (PageSpeed, 21 Dec 2026).
+        // The body font starts downloading with the page instead of after the CSS.
+        { rel: "preload", href: "/fonts/plus-jakarta-sans-normal-latin.woff2", as: "font", type: "font/woff2", crossorigin: "" },
       ],
     },
   },
@@ -132,13 +133,20 @@ export default defineNuxtConfig({
     ],
   },
 
+  // Google Analytics (181 KB of script) loads after the page is up and idle, or on
+  // the first tap or scroll, instead of competing with our own code at start-up
+  // (app/plugins/gtag-later.client.ts). Events sent before that wait in the queue.
+  gtag: {
+    initMode: "manual",
+  },
+
   vite: {
     plugins: [tailwindcss()],
     build: {
       sourcemap: false,
     },
   },
-  css: ["~/assets/css/main.css"],
+  css: ["~/assets/css/fonts.css", "~/assets/css/main.css"],
   nitro: {
     preset: "cloudflare-module",
     experimental: { tasks: true },
