@@ -27,16 +27,16 @@ async function livePart() {
   const [counts, hourly, feed] = await Promise.all([
     db.all(sql`
       SELECT
-        (SELECT COUNT(DISTINCT visitor_id) FROM site_visits WHERE created_at >= ${since5}) AS active5,
-        (SELECT COUNT(DISTINCT visitor_id) FROM site_visits WHERE created_at >= ${since30}) AS active30,
-        (SELECT COUNT(DISTINCT visitor_id) FROM site_visits WHERE created_at >= ${midnightIso}) AS today_visitors,
-        (SELECT COUNT(DISTINCT CASE WHEN country = 'IN' THEN visitor_id END) FROM site_visits WHERE created_at >= ${midnightIso}) AS today_india,
-        (SELECT COUNT(*) FROM site_visits WHERE created_at >= ${midnightIso}) AS today_views`) as Promise<Row[]>,
+        (SELECT COUNT(DISTINCT visitor_id) FROM site_visits WHERE ${sitePagesOnly} AND created_at >= ${since5}) AS active5,
+        (SELECT COUNT(DISTINCT visitor_id) FROM site_visits WHERE ${sitePagesOnly} AND created_at >= ${since30}) AS active30,
+        (SELECT COUNT(DISTINCT visitor_id) FROM site_visits WHERE ${sitePagesOnly} AND created_at >= ${midnightIso}) AS today_visitors,
+        (SELECT COUNT(DISTINCT CASE WHEN country = 'IN' THEN visitor_id END) FROM site_visits WHERE ${sitePagesOnly} AND created_at >= ${midnightIso}) AS today_india,
+        (SELECT COUNT(*) FROM site_visits WHERE ${sitePagesOnly} AND created_at >= ${midnightIso}) AS today_views`) as Promise<Row[]>,
     db.all(sql`
       SELECT CAST(strftime('%H', created_at, '+330 minutes') AS integer) AS hour,
         COUNT(DISTINCT visitor_id) AS visitors,
         COUNT(DISTINCT CASE WHEN country = 'IN' THEN visitor_id END) AS india
-      FROM site_visits WHERE created_at >= ${midnightIso} GROUP BY 1 ORDER BY 1`) as Promise<Row[]>,
+      FROM site_visits WHERE ${sitePagesOnly} AND created_at >= ${midnightIso} GROUP BY 1 ORDER BY 1`) as Promise<Row[]>,
     db.all(sql`
       SELECT created_at, path, is_landing, source, city, country, device
       FROM site_visits WHERE created_at >= ${midnightIso} ORDER BY created_at DESC LIMIT 15`) as Promise<Row[]>,
@@ -73,23 +73,24 @@ export default defineEventHandler(async (event) => {
   const excluded = WATCH_EXCLUDED_ORGS;
   const excludedSql = sql.join(excluded.map(id => sql`${id}`), sql`, `);
 
-  const [live, geo, cities, daily, totals, funnel, outreach, emailDaily, google] = await Promise.all([
+  const since7 = dateIST(-6);
+  const [live, geo, cities, daily, totals, funnel, outreach, emailDaily, google, appPages] = await Promise.all([
     safe(livePart),
     safe(() => db.all(sql`
       SELECT CASE WHEN country = 'IN' THEN COALESCE(region, 'Unknown') ELSE 'Outside India' END AS place,
         COUNT(DISTINCT visitor_id) AS visitors
-      FROM site_visits WHERE day >= ${since28} GROUP BY 1 ORDER BY 2 DESC`) as Promise<Row[]>),
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${since28} GROUP BY 1 ORDER BY 2 DESC`) as Promise<Row[]>),
     safe(() => db.all(sql`
       SELECT city, region, COUNT(DISTINCT visitor_id) AS visitors
-      FROM site_visits WHERE country = 'IN' AND city IS NOT NULL AND day >= ${since28}
+      FROM site_visits WHERE ${sitePagesOnly} AND country = 'IN' AND city IS NOT NULL AND day >= ${since28}
       GROUP BY city, region ORDER BY visitors DESC, city LIMIT 8`) as Promise<Row[]>),
     safe(() => db.all(sql`
       SELECT day, COUNT(DISTINCT visitor_id) AS visitors,
         COUNT(DISTINCT CASE WHEN country = 'IN' THEN visitor_id END) AS india
-      FROM site_visits WHERE day >= ${since28} GROUP BY day ORDER BY day`) as Promise<Row[]>),
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${since28} GROUP BY day ORDER BY day`) as Promise<Row[]>),
     safe(() => db.all(sql`
-      SELECT (SELECT COUNT(DISTINCT visitor_id) FROM site_visits) AS visitors,
-        (SELECT MIN(day) FROM site_visits) AS since`) as Promise<Row[]>),
+      SELECT (SELECT COUNT(DISTINCT visitor_id) FROM site_visits WHERE ${sitePagesOnly}) AS visitors,
+        (SELECT MIN(day) FROM site_visits WHERE ${sitePagesOnly}) AS since`) as Promise<Row[]>),
     // Real businesses only: signed up, loaded 5+ members beyond the demo ones, tried a paid plan, paid a bill.
     safe(() => db.all(sql`
       WITH o AS (
@@ -129,6 +130,12 @@ export default defineEventHandler(async (event) => {
           return { startDate, endDate, days: byDay.map(row), pages: pages.map(row), queries: queries.map(row) };
         }, 10000)
       : Promise.resolve(null),
+    // Dashboard, admin and the links sent to owners and members (invite, pay, receipt...),
+    // kept out of the visitor numbers above. Token links show as /pay/:token, invites as /invite/id-<id>.
+    safe(() => db.all(sql`
+      SELECT path, COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS visitors, MAX(created_at) AS last_at
+      FROM site_visits WHERE day >= ${since7} AND NOT ${sitePagesOnly}
+      GROUP BY path ORDER BY last_at DESC LIMIT 25`) as Promise<Row[]>),
   ]);
 
   const f = funnel?.[0];
@@ -146,5 +153,6 @@ export default defineEventHandler(async (event) => {
     emailDaily: (emailDaily ?? []).map(d => ({ day: str(d.day), sent: num(d.sent) })),
     google,
     googleConfigured: gscConfigured(),
+    appPages: (appPages ?? []).map(a => ({ path: str(a.path), views: num(a.views), visitors: num(a.visitors), lastAt: str(a.last_at) })),
   };
 });

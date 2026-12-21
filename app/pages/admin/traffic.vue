@@ -61,6 +61,18 @@
       </template>
     </section>
 
+    <!-- App and link pages: tracked, but not counted as website visitors -->
+    <section v-if="data?.appPages?.length" class="rounded-xl border border-slate-200 bg-white">
+      <h2 class="px-4 pt-4 text-[15px] font-semibold text-slate-900 sm:px-5">App and link pages, last 7 days</h2>
+      <p class="px-4 text-xs text-slate-600 sm:px-5">Dashboard, invite, pay, receipt and review links. Not in the visitor numbers.</p>
+      <ul class="mt-2 divide-y divide-slate-100">
+        <li v-for="a in data.appPages" :key="a.path" class="flex items-center gap-3 px-4 py-2 sm:px-5">
+          <span class="min-w-0 flex-1 truncate text-sm text-slate-800">{{ a.path }}</span>
+          <span class="shrink-0 text-xs tabular-nums text-slate-600">{{ formatNumber(a.views) }} views · {{ formatNumber(a.visitors) }} people</span>
+        </li>
+      </ul>
+    </section>
+
     <div class="grid gap-5 xl:grid-cols-2">
       <!-- Latest page views -->
       <section class="rounded-xl border border-slate-200 bg-white">
@@ -243,6 +255,7 @@ interface TrafficData {
   emailDaily: Array<{ day: string; sent: number }>;
   google: { startDate: string; endDate: string; days: GoogleRow[]; pages: GoogleRow[]; queries: GoogleRow[] } | null;
   googleConfigured: boolean;
+  appPages?: Array<{ path: string; views: number; visitors: number; lastAt: string }>;
 }
 
 const { formatNumber } = useAdmin();

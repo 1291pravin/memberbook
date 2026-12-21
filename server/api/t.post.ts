@@ -1,9 +1,12 @@
 /**
- * Page-view beacon from the public site (app/plugins/site-visits.client.ts).
- * Body: { u: path with query string, r: referrer (landing page only), l: 1 on the first page of a visit }.
- * Always answers 204 so it never shows up as an error in the browser.
+ * Page-view beacon from every page of the app (app/plugins/site-visits.client.ts):
+ * the public site, the logged-in dashboard and the links we send owners and
+ * members. Body: { u: path (with query string on the landing page), r: referrer
+ * (landing page only), l: 1 on the first page of a visit }. Tokens in links are
+ * never stored (see storedPath). Always answers 204 so it never shows up as an
+ * error in the browser.
  */
-const SKIP_PREFIXES = ["/dashboard", "/admin", "/api", "/pay/", "/checkin/", "/join/", "/s/", "/_"];
+const SKIP_PREFIXES = ["/api", "/_"];
 
 export default defineEventHandler(async (event) => {
   setResponseStatus(event, 204);
@@ -17,8 +20,8 @@ export default defineEventHandler(async (event) => {
     if (typeof body.u !== "string" || !body.u.startsWith("/")) return null;
 
     const url = new URL(body.u, "https://memberbook.in");
-    const path = url.pathname.replace(/\/+$/, "") || "/";
-    if (path.length > 200 || SKIP_PREFIXES.some(p => path.startsWith(p))) return null;
+    if (url.pathname.length > 300 || SKIP_PREFIXES.some(p => url.pathname.startsWith(p))) return null;
+    const path = (await storedPath(url.pathname)).slice(0, 200);
 
     const isLanding = body.l === 1 || body.l === true;
     const referrer = isLanding && typeof body.r === "string" ? body.r.slice(0, 500) : null;

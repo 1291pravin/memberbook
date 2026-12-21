@@ -22,6 +22,7 @@ export default defineEventHandler(async (event) => {
     ? await db.select({ id: schema.outreachLeads.id, status: schema.outreachLeads.status })
       .from(schema.outreachLeads).where(eq(schema.outreachLeads.token, token)).limit(1)
     : [];
+  recordServerPageView(event, "/unsubscribe/:token");
   if (!lead) return page("This link isn't valid any more. If you keep getting emails from us, reply with \"unsubscribe\" and we'll stop.");
   if (lead.status === "unsubscribed") return page("You're unsubscribed. You won't get any more emails from MemberBook.");
   if (method !== "POST") return page("Click below and you won't get any more emails from MemberBook.", true);

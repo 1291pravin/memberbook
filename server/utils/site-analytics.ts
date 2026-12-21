@@ -1,5 +1,5 @@
 import type { H3Event } from "h3";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 
 /**
  * First-party website analytics. The public site sends one beacon per page
@@ -48,8 +48,14 @@ export function deviceFromUserAgent(ua: string): string {
   return "desktop";
 }
 
+/**
+ * Crawlers and scripts. Only used for beacons our page JavaScript sends, so link
+ * preview fetchers (WhatsApp, Facebook) never reach it. "WhatsApp/" is not in the
+ * list on purpose: WhatsApp's in-app browser carries it, and members open their
+ * pay, receipt and review links from WhatsApp.
+ */
 export function isBot(ua: string): boolean {
-  return !ua || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp\/|curl|wget|python|axios|node-fetch|go-http|java\/|monitor|uptime|google-|notebooklm|scanner|phantom|selenium|puppeteer|playwright/i.test(ua);
+  return !ua || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|curl|wget|python|axios|node-fetch|go-http|java\/|monitor|uptime|google-|notebooklm|scanner|phantom|selenium|puppeteer|playwright/i.test(ua);
 }
 
 /**
@@ -90,6 +96,106 @@ export function isDatacenterVisit(event: H3Event): boolean {
   const cf = ctx.cf ?? ctx.cloudflare?.request?.cf ?? {};
   const asn = Number(cf.asn);
   return Number.isInteger(asn) && DATACENTER_ASNS.has(asn);
+}
+
+/**
+ * Pages whose URL holds a private token (a pay link, a receipt, an invite). We
+ * store the page kind only, never the token: /pay/:token.
+ */
+const TOKEN_PAGES = ["/pay", "/m", "/join", "/checkin", "/review", "/review-poster", "/receipt", "/unsubscribe", "/invite"];
+
+/**
+ * The path we store for a page view: no trailing slash, tokens replaced with
+ * :token, and record ids in the logged-in app replaced with :id so pages group
+ * together (/dashboard/members/:id). Invite links are turned into their invite
+ * id by the beacon (see inviteVisitPath), not here.
+ */
+export function trackedPath(pathname: string): string {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const parts = path.split("/");
+  const first = `/${parts[1] ?? ""}`;
+  if (parts.length > 2 && TOKEN_PAGES.includes(first)) return `${first}/:token`;
+  if (first === "/dashboard" || first === "/admin") {
+    return parts.map((part, i) => (i > 1 && /^\d+$/.test(part) ? ":id" : part)).join("/");
+  }
+  return path;
+}
+
+/**
+ * Pages that are not part of the public website: the logged-in app and links we
+ * send to owners and members. They are tracked, but kept out of the website
+ * visitor numbers on the admin pages so those keep meaning "people who found
+ * the site". Use sitePagesOnly in every site_visits query that counts visitors.
+ */
+const APP_SECTIONS = ["/dashboard", "/admin"];
+
+export function isAppPage(path: string): boolean {
+  return APP_SECTIONS.some(p => path === p || path.startsWith(`${p}/`))
+    || TOKEN_PAGES.some(p => path.startsWith(`${p}/`));
+}
+
+/** SQL condition matching isAppPage's opposite: the row is a public website page. */
+export const SITE_PAGES_SQL = `(${[
+  ...APP_SECTIONS.map(p => `path <> '${p}' AND path NOT LIKE '${p}/%'`),
+  ...TOKEN_PAGES.map(p => `path NOT LIKE '${p}/%'`),
+].join(" AND ")})`;
+export const sitePagesOnly = sql.raw(SITE_PAGES_SQL);
+
+/**
+ * The path to store for an invite link: /invite/id-<invite id> so we can tell
+ * which owner or staff invite was opened, without keeping its token. Unknown
+ * tokens become /invite/:token.
+ */
+export async function inviteVisitPath(token: string): Promise<string> {
+  if (!/^[\w-]{8,128}$/.test(token)) return "/invite/:token";
+  try {
+    const [invite] = await db.select({ id: schema.orgInvites.id })
+      .from(schema.orgInvites).where(eq(schema.orgInvites.token, token)).limit(1);
+    return invite ? `/invite/id-${invite.id}` : "/invite/:token";
+  }
+  catch {
+    return "/invite/:token";
+  }
+}
+
+/** trackedPath, plus the invite id lookup for /invite/<token>. */
+export async function storedPath(pathname: string): Promise<string> {
+  const invite = /^\/invite\/([^/]+)\/?$/.exec(pathname);
+  if (invite) return inviteVisitPath(decodeURIComponent(invite[1]!));
+  return trackedPath(pathname);
+}
+
+/**
+ * Page view for a page the server sends itself, with no Nuxt page and so no
+ * beacon (the PDF receipt, the unsubscribe page). Never slows or breaks the
+ * response: the insert runs after it is sent.
+ */
+export function recordServerPageView(event: H3Event, pathname: string) {
+  try {
+    if (event.method !== "GET") return;
+    const ua = getHeader(event, "user-agent") ?? "";
+    // Here link previews do reach us (no JavaScript needed), so skip WhatsApp's too.
+    if (isBot(ua) || /whatsapp\/|telegrambot|skypeuripreview/i.test(ua) || isDatacenterVisit(event)) return;
+    const visitorId = ensureVisitorId(event);
+    const geo = readGeo(event);
+    const job = db.insert(schema.siteVisits).values({
+      visitorId,
+      day: todayIST(),
+      path: trackedPath(pathname),
+      isLanding: false,
+      country: geo.country,
+      region: geo.region,
+      city: geo.city,
+      device: deviceFromUserAgent(ua),
+      createdAt: new Date().toISOString(),
+    }).then(() => undefined).catch(error => console.warn("server page view failed", error));
+    const ctx = event.context.cloudflare?.context as { waitUntil?: (p: Promise<unknown>) => void } | undefined;
+    if (ctx?.waitUntil) ctx.waitUntil(job);
+    else if (typeof event.waitUntil === "function") event.waitUntil(job);
+  }
+  catch (error) {
+    console.warn("server page view failed", error);
+  }
 }
 
 const SEARCH = [

@@ -22,39 +22,39 @@ export default defineEventHandler(async (event) => {
       SELECT COUNT(DISTINCT visitor_id) AS visitors, COUNT(*) AS page_views,
         COUNT(DISTINCT CASE WHEN country = 'IN' THEN visitor_id END) AS india,
         SUM(CASE WHEN is_landing = 1 THEN 1 ELSE 0 END) AS visits
-      FROM site_visits WHERE day >= ${sinceDay}`),
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${sinceDay}`),
     db.all(sql`
       SELECT day, COUNT(DISTINCT visitor_id) AS visitors, COUNT(*) AS page_views
-      FROM site_visits WHERE day >= ${sinceDay} GROUP BY day ORDER BY day`),
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${sinceDay} GROUP BY day ORDER BY day`),
     db.all(sql`
       SELECT COALESCE(source, 'Direct') AS source, COALESCE(medium, 'direct') AS medium,
         COUNT(*) AS visits, COUNT(DISTINCT visitor_id) AS visitors
-      FROM site_visits WHERE day >= ${sinceDay} AND is_landing = 1
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${sinceDay} AND is_landing = 1
       GROUP BY 1, 2 ORDER BY visitors DESC LIMIT 25`),
     db.all(sql`
       SELECT campaign, COALESCE(source, '') AS source, COUNT(DISTINCT visitor_id) AS visitors
-      FROM site_visits WHERE day >= ${sinceDay} AND is_landing = 1 AND campaign IS NOT NULL
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${sinceDay} AND is_landing = 1 AND campaign IS NOT NULL
       GROUP BY 1, 2 ORDER BY visitors DESC LIMIT 15`),
     db.all(sql`
       SELECT COALESCE(city, 'Unknown') AS city, COALESCE(region, '') AS region, COALESCE(country, '') AS country,
         COUNT(DISTINCT visitor_id) AS visitors
-      FROM site_visits WHERE day >= ${sinceDay}
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${sinceDay}
       GROUP BY 1, 2, 3 ORDER BY visitors DESC LIMIT 25`),
     db.all(sql`
       SELECT COALESCE(country, 'Unknown') AS country, COUNT(DISTINCT visitor_id) AS visitors
-      FROM site_visits WHERE day >= ${sinceDay}
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${sinceDay}
       GROUP BY 1 ORDER BY visitors DESC LIMIT 10`),
     db.all(sql`
       SELECT path, COUNT(*) AS page_views, COUNT(DISTINCT visitor_id) AS visitors,
         SUM(CASE WHEN is_landing = 1 THEN 1 ELSE 0 END) AS landings
-      FROM site_visits WHERE day >= ${sinceDay}
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${sinceDay}
       GROUP BY path ORDER BY visitors DESC LIMIT 20`),
     db.all(sql`
       SELECT COALESCE(device, 'unknown') AS device, COUNT(DISTINCT visitor_id) AS visitors
-      FROM site_visits WHERE day >= ${sinceDay} GROUP BY 1 ORDER BY visitors DESC`),
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${sinceDay} GROUP BY 1 ORDER BY visitors DESC`),
     db.all(sql`
       SELECT COUNT(DISTINCT visitor_id) AS visitors FROM site_visits
-      WHERE day >= ${sinceDay} AND path IN ('/register', '/login', '/onboarding')`),
+      WHERE ${sitePagesOnly} AND day >= ${sinceDay} AND path IN ('/register', '/login', '/onboarding')`),
     // Every owner-type user (invited staff are left out), with attribution.
     db.all(sql`
       SELECT u.id, u.created_at, u.visitor_id, u.signup_source, u.signup_medium, u.signup_campaign,

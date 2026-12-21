@@ -43,10 +43,10 @@ export default defineEventHandler(async (event) => {
       SELECT day, COUNT(DISTINCT visitor_id) AS visitors,
         COUNT(DISTINCT CASE WHEN country = 'IN' THEN visitor_id END) AS india,
         SUM(CASE WHEN is_landing = 1 THEN 1 ELSE 0 END) AS visits
-      FROM site_visits WHERE day >= ${since14} GROUP BY day ORDER BY day`) as Promise<Row[]>),
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${since14} GROUP BY day ORDER BY day`) as Promise<Row[]>),
     safe(() => db.all(sql`
       SELECT COALESCE(source, 'Direct') AS source, COUNT(DISTINCT visitor_id) AS visitors
-      FROM site_visits WHERE day >= ${since7} AND is_landing = 1 AND country = 'IN'
+      FROM site_visits WHERE ${sitePagesOnly} AND day >= ${since7} AND is_landing = 1 AND country = 'IN'
       GROUP BY 1 ORDER BY visitors DESC LIMIT 6`) as Promise<Row[]>),
     // Owners of businesses created in the last 28 days, with first-touch attribution.
     safe(() => db.all(sql`

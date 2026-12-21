@@ -7,6 +7,7 @@ export default defineEventHandler(async (event) => {
   const token = String(getRouterParam(event, "token") || "").replace(/\.pdf$/i, "");
   const receipt = await getReceiptByToken(token);
   if (!receipt) throw createError({ statusCode: 404, statusMessage: "Receipt not found" });
+  recordServerPageView(event, "/receipt/:token");
   const pdf = await renderReceiptPdf(receipt);
   setHeaders(event, {
     "Content-Type": "application/pdf",
