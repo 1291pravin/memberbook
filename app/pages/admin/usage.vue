@@ -2,9 +2,9 @@
   <div class="space-y-6">
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        <h1 class="text-2xl font-semibold text-slate-900">Usage</h1>
+        <h1 class="text-2xl font-semibold text-slate-900">Setup help &amp; usage</h1>
         <p class="mt-1 text-sm text-slate-600">
-          Signups, activation, and customer activity.
+          Owners who asked us to help them set up, plus signups, activation and activity across all businesses.
         </p>
       </div>
       <label class="w-full md:w-44">
@@ -432,7 +432,7 @@ const oldestNewSetupHelp = computed(() =>
   newSetupHelp.value.map(r => r.setup_help_consent_at).sort()[0] ?? null,
 );
 useHead({
-  title: computed(() => newSetupHelp.value.length ? `(${newSetupHelp.value.length}) Admin usage` : "Admin usage"),
+  title: computed(() => newSetupHelp.value.length ? `(${newSetupHelp.value.length}) Setup help · Admin` : "Setup help & usage · Admin"),
 });
 
 const handlingOrgId = ref<number | null>(null);

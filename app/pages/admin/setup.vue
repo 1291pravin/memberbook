@@ -156,6 +156,7 @@
 
 <script setup lang="ts">
 definePageMeta({ layout: "admin", middleware: "admin" });
+useHead({ title: "Set up & uploads · Admin" });
 
 interface SetupBusiness {
   id: number;

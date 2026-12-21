@@ -1,10 +1,10 @@
 <template>
-  <div class="admin-shell admin-glow flex min-h-screen items-center px-4 py-10">
+  <div class="admin-shell admin-glow flex min-h-screen items-center px-4 py-10" :class="{ 'admin-night': night }">
     <div class="mx-auto w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
       <div class="mb-6 flex items-center gap-2.5">
         <BrandMark :size="34" />
         <div>
-          <h1 class="text-lg font-semibold text-slate-900">MemberBook control room</h1>
+          <h1 class="text-lg font-semibold text-slate-900">MemberBook admin</h1>
           <p class="text-xs text-slate-600">Admin login</p>
         </div>
       </div>
@@ -38,10 +38,11 @@ definePageMeta({ layout: false });
 useSeoMeta({
   robots: "noindex, nofollow",
 });
-useHead({
-  htmlAttrs: { class: "admin-dark" },
-  meta: [{ name: "theme-color", content: "#0B0F14", key: "theme-color" }],
-});
+const { night } = useAdminTheme();
+useHead(() => ({
+  htmlAttrs: { class: night.value ? "admin-root admin-root--night" : "admin-root" },
+  meta: [{ name: "theme-color", content: night.value ? "#0B0F14" : "#FFFFFF", key: "theme-color" }],
+}));
 
 const route = useRoute();
 const password = ref("");

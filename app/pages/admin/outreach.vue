@@ -85,7 +85,7 @@
 
 <script setup lang="ts">
 definePageMeta({ layout: "admin", middleware: "admin" });
-useHead({ title: "Outreach" });
+useHead({ title: "Cold email · Admin" });
 
 type Lead = {
   id: number;

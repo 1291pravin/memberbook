@@ -90,8 +90,15 @@
           <AdminReminderList :org-id="id" />
 
           <AppCard title="Timeline">
-            <ol class="relative space-y-4 border-l border-slate-200 pl-5">
-              <li v-for="(t, i) in data.timeline" :key="i" class="relative">
+            <div v-if="ourLogins" class="-mt-1 mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+              <span>{{ showOurLogins ? "Showing" : "Hiding" }} {{ ourLogins }} {{ ourLogins === 1 ? "time" : "times" }} we logged in as the owner.</span>
+              <button type="button" class="cursor-pointer font-medium text-primary-700 hover:underline" @click="showOurLogins = !showOurLogins">
+                {{ showOurLogins ? "Hide them" : "Show them" }}
+              </button>
+            </div>
+            <p v-if="!shownTimeline.length" class="text-sm text-slate-600">Nothing here yet.</p>
+            <ol v-else class="relative space-y-4 border-l border-slate-200 pl-5">
+              <li v-for="(t, i) in shownTimeline" :key="i" class="relative">
                 <span class="absolute -left-[25px] top-1.5 h-2 w-2 rounded-full ring-4 ring-white" :class="timelineDot(t.kind)" aria-hidden="true" />
                 <p class="whitespace-pre-line break-words text-sm text-slate-800" :class="t.kind === 'note' ? 'rounded-lg bg-slate-50 px-3 py-2' : ''">{{ t.text }}</p>
                 <p class="mt-0.5 text-xs text-slate-600">{{ formatDateTime(t.at) }} · {{ timelineLabel(t.kind) }}</p>
@@ -298,6 +305,12 @@ const chartOptions = computed(() => ({
     y: { grid: { color: "rgba(148,163,184,0.12)" }, ticks: { color: "#94A3B8", font: { size: 11 }, precision: 0 }, beginAtZero: true },
   },
 }));
+
+// Our own "log in as owner" visits drown the owner's real events, so they start hidden.
+const OUR_LOGIN = "We logged in as the owner";
+const showOurLogins = ref(false);
+const ourLogins = computed(() => (data.value?.timeline ?? []).filter(t => t.kind === "admin" && t.text === OUR_LOGIN).length);
+const shownTimeline = computed(() => (data.value?.timeline ?? []).filter(t => showOurLogins.value || !(t.kind === "admin" && t.text === OUR_LOGIN)));
 
 function timelineDot(kind: string) {
   return { milestone: "bg-green-600", upload: "bg-primary-600", admin: "bg-slate-400", note: "bg-amber-500" }[kind] ?? "bg-slate-400";

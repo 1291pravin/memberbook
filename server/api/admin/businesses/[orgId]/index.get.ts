@@ -86,8 +86,10 @@ export default defineEventHandler(async (event) => {
       push(i.accepted_at, "milestone", "Owner took over the business");
     }
   }
+  const OUR_LOGIN_TEXT = "We logged in as the owner";
   const auditLabels: Record<string, string> = {
-    admin_autologin: "We logged in as the owner",
+    admin_autologin: OUR_LOGIN_TEXT,
+    autologin: OUR_LOGIN_TEXT,
     admin_setup_created: "We created this business",
     crm_updated: "Stage or follow-up changed",
   };
