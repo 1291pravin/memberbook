@@ -89,6 +89,31 @@ export default defineEventHandler(async (event) => {
       .select({ id: schema.memberSubscriptions.id })
       .from(schema.memberSubscriptions)
       .where(and(eq(schema.memberSubscriptions.orgId, orgId), or(...doomedSubscriptions)));
+    // Pay links (and what members did on them) and reminder logs point at the
+    // member and the fee period, so they go first.
+    const linkConditions = [
+      inArray(schema.paymentLinks.subscriptionId, doomedIds),
+      memberIds.length ? inArray(schema.paymentLinks.memberId, memberIds) : undefined,
+    ].filter(Boolean);
+    const doomedLinkIds = db
+      .select({ id: schema.paymentLinks.id })
+      .from(schema.paymentLinks)
+      .where(and(eq(schema.paymentLinks.orgId, orgId), or(...linkConditions)));
+    stmts.push(db.delete(schema.payLinkEvents).where(and(
+      eq(schema.payLinkEvents.orgId, orgId),
+      inArray(schema.payLinkEvents.linkId, doomedLinkIds),
+    )));
+    stmts.push(db.delete(schema.paymentLinks).where(and(
+      eq(schema.paymentLinks.orgId, orgId),
+      or(...linkConditions),
+    )));
+    stmts.push(db.delete(schema.reminderLogs).where(and(
+      eq(schema.reminderLogs.orgId, orgId),
+      or(
+        inArray(schema.reminderLogs.subscriptionId, doomedIds),
+        memberIds.length ? inArray(schema.reminderLogs.memberId, memberIds) : undefined,
+      ),
+    )));
     stmts.push(db.update(schema.payments).set({ subscriptionId: null }).where(and(
       eq(schema.payments.orgId, orgId),
       inArray(schema.payments.subscriptionId, doomedIds),
