@@ -96,7 +96,8 @@ export async function runReminderSends(budget: number): Promise<ReminderRunResul
     // The owner's schedule: first reminder `reminderStartDay` days after the fee
     // is due, then every `reminderGapDays` days, `reminderMaxCount` in all.
     const gapMs = org.reminderGapDays * 86400000 - 3600000; // an hour of slack for cron jitter
-    const items = await getCollections(id, reminderHorizon(org));
+    const samples = await sampleMemberIds(id);
+    const items = (await getCollections(id, reminderHorizon(org))).filter(i => !samples.has(i.memberId));
     // One fee reminder per member per day: a member with an old balance and a
     // renewal coming up would otherwise get two messages the same morning.
     const remindedToday = new Set(items

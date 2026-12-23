@@ -132,6 +132,23 @@ export async function missYouCandidates(orgId: number): Promise<Candidate[]> {
 }
 
 /**
+ * Members that are the sample data from onboarding. Their phone numbers are made up
+ * (9876543210...) and may belong to real people, so automatic messages never go to them.
+ */
+export async function sampleMemberIds(orgId: number): Promise<Set<number>> {
+  const [org] = await db.select({ demoDataIds: schema.organizations.demoDataIds })
+    .from(schema.organizations).where(eq(schema.organizations.id, orgId)).limit(1);
+  if (!org?.demoDataIds) return new Set();
+  try {
+    const ids = (JSON.parse(org.demoDataIds) as { memberIds?: number[] }).memberIds ?? [];
+    return new Set(ids.map(Number));
+  }
+  catch {
+    return new Set();
+  }
+}
+
+/**
  * Send today's birthday wishes and miss-you notes for one business, up to `cap`
  * messages. Returns how many went out.
  */
@@ -149,8 +166,10 @@ export async function sendMemberMessages(org: { id: number; name: string; type: 
   if (birthdayOk) for (const c of await birthdayCandidates(org.id)) jobs.push({ kind: "birthday", c });
   if (missYouOk) for (const c of await missYouCandidates(org.id)) jobs.push({ kind: "miss_you", c });
 
+  const samples = jobs.length ? await sampleMemberIds(org.id) : new Set<number>();
   for (const { kind, c } of jobs) {
     if (sent + failed >= cap) break; // each attempt is one subrequest
+    if (samples.has(c.memberId)) continue;
     const to = normalizeIndianPhone(c.phone);
     if (!to) continue;
     const result = kind === "birthday"
