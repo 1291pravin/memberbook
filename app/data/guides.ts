@@ -168,7 +168,7 @@ export const guides: Guide[] = [
     slug: "abhyasika-management-software",
     category: "library",
     title: "Abhyasika Management Software: Seats, Fees and Reminders",
-    metaTitle: "Abhyasika Management Software (Free) | MemberBook",
+    metaTitle: "Abhyasika Meaning in English & Free Abhyasika Management Software",
     description: "Free software for abhyasikas and study centres in Maharashtra: seat allotment by shift, monthly fee tracking, WhatsApp fee reminders with UPI, and a Marathi reminder template.",
     answer: "Abhyasika (अभ्यासिका) is the Marathi word for a self-study room: in English, a study centre or reading room where students rent a seat by the month. Abhyasika management software tracks each student's seat, shift and monthly fee, and reminds students on WhatsApp before the fee is due. MemberBook is free for abhyasikas, and below is a Marathi fee reminder you can copy.",
     content: `
@@ -203,6 +203,57 @@ UPI ने भरण्यासाठी: {लिंक}
     publishedISO: PUBLISHED,
     updatedISO: PUBLISHED,
     related: ["library-seat-management-software", "fee-reminder-message-templates", "self-study-library-fee-collection"],
+  },
+  {
+    slug: "library-seat-register-format",
+    category: "library",
+    title: "Library Seat Allotment Register Format (Free PDF and Excel)",
+    metaTitle: "Library Seat Register Format: Free PDF and Excel",
+    description: "Free seat allotment register for self-study libraries and abhyasikas: seat number, student, phone, shift, fee and paid-till date on one page. Download the printable PDF or the Excel sheet.",
+    answer: "A library seat register has one row per seat with the seat number, the student's name and phone, their shift (morning, evening or full day), joining date, monthly fee and the date their fee is paid till. The paid-till column tells you each morning whose fee is due.",
+    downloads: {
+      heading: "Download the free seat register",
+      text: "A blank register for 30 seats on one landscape A4 page. Print the PDF for the front desk, or use the Excel sheet, which has room for 200 seats and can be sorted by paid-till date.",
+      preview: "/templates/library-seat-register-preview.webp",
+      files: [
+        { label: "PDF (print)", href: "/templates/library-seat-register.pdf", kind: "pdf" },
+        { label: "Excel sheet", href: "/templates/library-seat-register.xlsx", kind: "excel" },
+      ],
+      tool: { label: "Get a library admission form", href: "/guides/library-admission-form-format" },
+    },
+    content: `
+<h2>Columns to keep</h2>
+<ol>
+  <li><strong>Seat No.</strong>: write it once and keep it, so a student always knows their seat</li>
+  <li><strong>Student name</strong> and <strong>phone</strong> (the WhatsApp number)</li>
+  <li><strong>Shift</strong>: M for morning, E for evening, Full for full day. Two half-shift students can share one seat</li>
+  <li><strong>Joined on</strong>: sets the monthly due date</li>
+  <li><strong>Monthly fee</strong> and <strong>Paid till</strong>: the date the current fee covers</li>
+  <li><strong>Locker</strong> number, if you rent lockers</li>
+</ol>
+
+<h2>Filled example</h2>
+<table>
+  <thead><tr><th>Seat</th><th>Student</th><th>Shift</th><th>Fee</th><th>Paid till</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Pooja Jadhav</td><td>Full</td><td>₹1,200</td><td>10 Jan</td></tr>
+    <tr><td>2</td><td>Amit Pawar</td><td>M</td><td>₹700</td><td>28 Dec</td></tr>
+    <tr><td>2</td><td>Neha Shinde</td><td>E</td><td>₹700</td><td>5 Jan</td></tr>
+    <tr><td>3</td><td>(empty)</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+<p>This is an illustration. Seat 2 is shared by a morning and an evening student, seat 3 is free to give to the next enquiry, and Amit's fee runs out first.</p>
+
+<h2>When paper stops working</h2>
+<p>With 60+ seats and two shifts, finding a free seat and checking every paid-till date each morning takes time. In MemberBook you set up your seats once, see which are free by shift, and students whose fee is due show up in Fees due with a one-tap WhatsApp reminder and a UPI pay link. It is free to start.</p>
+`,
+    faqs: [
+      { q: "Can I keep the seat register in Excel?", a: "Yes. Download the free Excel sheet above: 200 rows, one per seat. Sort by the Paid till column to see whose fee runs out first." },
+      { q: "How do I manage morning and evening shifts on one seat?", a: "Give the seat two rows with the same seat number, one marked M and one marked E. Each student keeps their own fee and paid-till date." },
+    ],
+    publishedISO: "2026-12-24",
+    updatedISO: "2026-12-24",
+    related: ["library-seat-management-software", "self-study-library-fee-collection", "library-admission-form-format"],
   },
   {
     slug: "self-study-library-fee-collection",
@@ -328,6 +379,56 @@ Dhanyavaad, {Institute}</div>
     publishedISO: PUBLISHED,
     updatedISO: PUBLISHED,
     related: ["coaching-admission-form-format", "fee-reminder-message-templates", "coaching-class-fee-management-software", "monthly-fee-register-format"],
+  },
+  {
+    slug: "student-attendance-register-format",
+    category: "coaching",
+    title: "Student Attendance Register Format for Coaching and Tuition (Free PDF and Excel)",
+    metaTitle: "Student Attendance Register Format: Free PDF and Excel",
+    description: "Free monthly student attendance register for coaching and tuition classes: roll number, student, parent phone and a box for each day. Download the printable PDF or the Excel sheet that totals attendance.",
+    answer: "A student attendance register has one row per student with the roll number, name and parent's phone, then one column for each day of the month (1 to 31) and a total at the end. Mark P for present and A for absent, and start a new page for each batch every month.",
+    downloads: {
+      heading: "Download the free attendance register",
+      text: "A blank monthly register for 25 students on one landscape A4 page. Print the PDF for each batch, or use the Excel sheet, which has room for 100 students and adds up each student's days present.",
+      preview: "/templates/student-attendance-register-preview.webp",
+      files: [
+        { label: "PDF (print)", href: "/templates/student-attendance-register.pdf", kind: "pdf" },
+        { label: "Excel sheet", href: "/templates/student-attendance-register.xlsx", kind: "excel" },
+      ],
+      tool: { label: "Get the monthly fee register too", href: "/guides/monthly-fee-register-format" },
+    },
+    content: `
+<h2>Columns to keep</h2>
+<ol>
+  <li><strong>Roll No.</strong></li>
+  <li><strong>Student name</strong></li>
+  <li><strong>Parent's phone</strong> (the WhatsApp number you message about absences and fees)</li>
+  <li><strong>Days 1 to 31</strong>: P for present, A for absent, leave holidays blank</li>
+  <li><strong>Total</strong> days present</li>
+</ol>
+<p>Write the batch and month at the top. Keep attendance and fees in separate registers: attendance changes daily, fees once a month.</p>
+
+<h2>Filled example</h2>
+<table>
+  <thead><tr><th>Roll</th><th>Student</th><th>1</th><th>2</th><th>3</th><th>Total</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Aarav Shah</td><td>P</td><td>P</td><td>P</td><td>3</td></tr>
+    <tr><td>2</td><td>Diya Patel</td><td>P</td><td>A</td><td>A</td><td>1</td></tr>
+    <tr><td>3</td><td>Kabir Rao</td><td>P</td><td>P</td><td>A</td><td>2</td></tr>
+  </tbody>
+</table>
+<p>This is an illustration. Diya missed two days in a row: a short message to her parent is worth sending.</p>
+
+<h2>Where MemberBook helps</h2>
+<p>MemberBook does not replace your class attendance register. It handles the other register: who has paid this month's fee. Each student's due date is tracked, parents get a WhatsApp reminder with a UPI pay link, and you see who still owes on one screen. It is free to start.</p>
+`,
+    faqs: [
+      { q: "Can I keep student attendance in Excel?", a: "Yes. Download the free Excel sheet above: 100 rows, a column for each day and a Total present column that counts the Ps. Copy the sheet for each batch and month." },
+      { q: "Should I keep one register for all batches?", a: "No. Use one page per batch per month. It keeps each page short and makes the monthly totals easy to read." },
+    ],
+    publishedISO: "2026-12-24",
+    updatedISO: "2026-12-24",
+    related: ["monthly-fee-register-format", "coaching-admission-form-format", "tuition-fee-reminder-message"],
   },
   {
     slug: "monthly-fee-register-format",
