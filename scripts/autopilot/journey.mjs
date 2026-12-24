@@ -163,8 +163,14 @@ async function clickFirst(locators) {
 }
 
 try {
-  await step("Sign up", async () => {
+  // Opening the page is its own step: since analytics loads late on purpose, "networkidle"
+  // (our signal that the form is ready) takes ~4 s, which made "Sign up" miss the 8 s check
+  // although the form and the API take under 1 s.
+  await step("Open the sign-up page", async () => {
     await page.goto(`${BASE}/register`, { waitUntil: "networkidle" });
+  });
+
+  await step("Sign up", async () => {
     await page.getByPlaceholder(/your name/i).fill("Robot Owner");
     await page.getByPlaceholder(/you@example/i).fill(email);
     await page.locator("input[type=password]").first().fill(password);
