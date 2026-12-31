@@ -130,6 +130,7 @@ export default defineNuxtConfig({
       { loc: "/tools/fee-reminder-message-generator", changefreq: "monthly", priority: 0.9 },
       { loc: "/tools/whatsapp-gym-renewal-reminder", changefreq: "monthly", priority: 0.8 },
       { loc: "/tools/tuition-fee-receipt-generator", changefreq: "monthly", priority: 0.8 },
+      { loc: "/tools/gym-fee-receipt-generator", changefreq: "monthly", priority: 0.8 },
       { loc: "/tools/gym-membership-revenue-calculator", changefreq: "monthly", priority: 0.8 },
       ...localPages.map(p => ({ loc: localPagePath(p), changefreq: "monthly" as const, priority: 0.7 })),
     ],
