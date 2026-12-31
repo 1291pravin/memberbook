@@ -1039,8 +1039,8 @@ UPI-তে এক ট্যাপে পেমেন্ট করুন: {লি
   {
     slug: "gym-fee-reminder-message",
     category: "gym",
-    title: "Gym Fee Reminder and Membership Renewal Message for WhatsApp (English, Hindi and Hinglish)",
-    metaTitle: "Gym Membership Renewal Message & Fee Reminder: WhatsApp Samples",
+    title: "Gym Fee Reminder Message for WhatsApp (English, Hindi and Hinglish)",
+    metaTitle: "Gym Fee Reminder Message for WhatsApp: Copy & Send",
     description: "Copy-paste gym membership renewal and fee reminder messages for WhatsApp in English, Hindi and Hinglish: before expiry, on the day and after. Friendly, short, with a UPI pay link.",
     answer: "A good gym fee reminder names the member, says when the membership ends, gives the renewal amount and includes a UPI pay link. Send it two or three days before expiry, again on the day, and once more a few days after.",
     content: `

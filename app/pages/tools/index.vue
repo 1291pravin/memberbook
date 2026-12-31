@@ -113,6 +113,12 @@ const liveTools = [
     cta: "Generate Message ->",
   },
   {
+    title: "Gym Fee Receipt Generator",
+    description: "Make a gym fee receipt or bill with the member, plan, period and valid-till date, and download it as a PDF.",
+    href: "/tools/gym-fee-receipt-generator",
+    cta: "Make a receipt ->",
+  },
+  {
     title: "Tuition Fee Receipt Generator",
     description: "Create professional tuition or coaching fee receipts and download PDF instantly.",
     href: "/tools/tuition-fee-receipt-generator",
