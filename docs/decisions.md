@@ -98,3 +98,4 @@ Format: `date | decision | why | measure | check on | outcome`
 2026-12-31 | Closed 10 Dec coaching receipt line: keep; position 8.4 -> 6.2, CTR 1.4% -> 2.4% in 19 days (9 clicks vs 8 in the 61 days before) | - | - | - | kept
 2026-12-31 | Closed 10 Dec gym income blog retitle: keep (no harm, no gain): CTR 0.2% -> 0.3%, 1 click in 19 days at position 3.6. Google likely answers it on its own page; no more work on this post | - | - | - | kept
 2026-12-31 | Interim: student attendance register guide 100 views in its first 5 days at position 6.5 (1 click); library seat register not shown yet; gym attendance register 42 views at position 5.9 | - | - | 2027-01-14 | interim
+2027-01-01 | Autopilot PR #178: deleting a fee period deletes its pay links, their events and reminder logs first (FK 500 whenever the period had a pay link; one owner tried 12 times on 31 Dec) | app_errors + live repro (500 on prod, 200 on preview) | no fee-period delete 5xx | 2027-01-08 | pending
